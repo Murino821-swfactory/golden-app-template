@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { showLook } from "@tokenwise/shared-ui";
+import { lookToShow } from "@/lib/want-page";
 import {
   CUSTOMER_TEXTS_TIMEOUT_MS,
   customerTexts,
@@ -36,7 +38,17 @@ export function CustomerTexts() {
       headers: { Accept: "application/json" },
     })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
-      .then((words: unknown) => settle(customerTexts.show(words).ok ? "ready" : "failed"))
+      .then((words: unknown) => {
+        const shown = customerTexts.show(words).ok;
+        // A page the visitor wanted ("Want this page") keeps the look they saved, and the tour of
+        // looks never paints over it (`look-tour.tsx`).
+        const look = shown ? lookToShow((words as { look?: unknown }).look) : null;
+        if (active && look) {
+          showLook(look);
+          root.setAttribute("data-look-saved", "");
+        }
+        settle(shown ? "ready" : "failed");
+      })
       .catch(() => settle("failed"))
       .finally(() => window.clearTimeout(timer));
 
