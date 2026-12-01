@@ -1,116 +1,111 @@
 /**
  * The hero asset database (films: T-460, 2026-11-17, after the cinematic landings of wismeo and
- * PropCheck; still scenes: founder, 2026-11-25): the pictures the editorial hero can lie on
- * instead of the light loop. An asset is shown in its own colours — like the AI hero image, it is
- * a picture, not light the palette tints (`components/editorial/hero-film.tsx`, placed by
- * `stage.css`).
+ * PropCheck; business scenes: founder, 2026-11-25 as stills, 2026-12-01 as films): the films the
+ * editorial hero can lie on instead of the light loop. A film is shown in its own colours — like
+ * the AI hero image, it is a picture, not light the palette tints
+ * (`components/editorial/hero-film.tsx`, placed by `stage.css`).
  *
- * `HERO_ASSETS` is the database: ONE RECORD PER PICTURE, and its order is the order "Change
- * image" walks. A record's `name` is its file name under `public/film/`. Two kinds:
+ * `HERO_ASSETS` is the database: ONE RECORD PER FILM, and its order is the order "Change image"
+ * walks. A record's `name` is its file name under `public/film/`.
  *
- * FILMS — real footage, told in TWO PARTS (founder, 2026-11-18): a film plays to the moment its
- * story pauses and rests there (`hold` — the van has arrived and the door stands open); the
- * visitor's first scroll plays the rest (the van drives away) and the film rests on its last
- * frame. They are the factory's own footage from HeyGen — the clean generations behind the videos
- * in its assets folder (the finished videos carry burnt-in captions, so they cannot lie under a
- * headline):
+ * Every film is told in TWO PARTS (founder, 2026-11-18): it plays to the moment its story pauses
+ * and rests there (`hold` — the van has arrived and the door stands open); the visitor's first
+ * scroll plays the rest (the van drives away) and the film rests on its last frame.
+ *
+ * THE FACTORY'S FOOTAGE — the clean generations behind the videos in its assets folder (the
+ * finished videos carry burnt-in captions, so they cannot lie under a headline):
  *   tower-dusk    (e617b644… wide, 55e6cf91… phone; the opening film of tokenwise.sk/how-it-works)
  *   tower-night   (65f6a98e… wide, c649205c… phone)
  *   bakery-oven   (77f8273f…, reel "what matters")
  *   bakery-house  (96f969a8…)
  *   rail-yard     (da77f618…, reel v5)
- * Each ships as a 1280 × 720 film, a 540 × 960 phone cut and the first frame of both as posters
- * (encoded by `scripts/film/encode.sh`, removed 2026-11-22 — git history), H.264 only; sources of
- * the last three are 9:16 only, so their wide cut is a band of the same shot.
+ * Sources of the last three are 9:16 only, so their wide cut is a band of the same shot.
  *
- * STILLS — ten scenes of businesses a visitor may recognise as their own, so the golden demo
- * reads as THEIR page whatever they do. Generated in ChatGPT on 2026-11-25 from one frame of a
- * prompt: a photorealistic 16:9 film still, 35 mm, available light; the upper 40 % calm, because
- * the headline stands there; the subject in the lower half and the central third; no people, no
- * text, no logos. Each ships as two WebP pictures: 1672 × 899 (the generation less a strip of
- * sky) and a 506 × 899 phone cut around its subject. No film, no hold.
+ * THE BUSINESS SCENES — ten businesses a visitor may recognise as their own, so the golden demo
+ * reads as THEIR page whatever they do. They were still pictures generated in ChatGPT on
+ * 2026-11-25 from one frame of a prompt (a photorealistic 16:9 film still, 35 mm, available
+ * light; the upper 40 % calm, because the headline stands there; the subject in the lower half
+ * and the central third; no text, no logos). On 2026-12-01 each was given motion in HeyGen Video
+ * (image-to-video, 1080p, 8 s, the still as the first frame, one locked-off take): someone
+ * arrives and does one thing — the film rests on it — then leaves, and one light changes for
+ * good. They are `bright`: lighter and busier than the factory's night footage, so they wear a
+ * denser veil (`stage.css`). HeyGen ids: cafe-blue-hour bb936abb…, thermal-pool 2dc022d0…,
+ * workshop-dusk 75d413f8…, ice-rink 24fcdb81…, riverside-office 4dc2752d…, depot-sunrise
+ * 0f369d77…, hillside-house d942f8e2…, flower-shop 1aaa9a3d…, vineyard-sunset 4b24792c…,
+ * mountain-guesthouse 4b951c40… (prompts and the production record: the Notion page "Golden demo —
+ * hero filmy z obrázkov" under Tokenwise Marketing Director).
  *
- * Adding an asset = its files in `public/film/` and one record here; a film also needs
- * `npm run schema`, because a config may name it.
+ * Each film ships as a 1280 × 720 film, a 540 × 960 phone cut and the first frame of both as
+ * posters, H.264 only, inside `FILM_BUDGET_BYTES` (`scripts/film/encode.sh`, removed 2026-11-22 —
+ * git history; the business scenes were encoded the same way, two-pass to fit the budget).
+ * Adding a film = its four files in `public/film/`, one record here and `npm run schema`, because a
+ * config may name it.
  *
- * A config names a FILM with `patterns.landing.film`; a config that names none keeps its light
- * loop and its export carries no asset at all (`scripts/prune-film.mjs`). The stills are only
- * what "Change image" shows a visitor. The content call never sets the key — the pictures are
- * the factory's, not a customer's.
+ * A config names a film with `patterns.landing.film`; a config that names none keeps its light
+ * loop and its export carries no film at all (`scripts/prune-film.mjs`). The content call never
+ * sets the key — the films are the factory's, not a customer's.
  */
-export type HeroAsset =
-  | {
-      name: string;
-      kind: "film";
-      /** What the picture shows — for whoever picks one, and for whoever adds the next. */
-      scene: string;
-      /**
-       * Where the film rests until the visitor's first scroll, in seconds — `[wide, phone]`,
-       * because the two cuts of a tower film are different takes. Read off the frames: the last
-       * moment before the second half of the story starts.
-       */
-      hold: readonly [number, number];
-    }
-  | { name: string; kind: "still"; scene: string };
+export interface HeroAsset {
+  name: string;
+  /** What the film shows — for whoever picks one, and for whoever adds the next. */
+  scene: string;
+  /**
+   * Where the film rests until the visitor's first scroll, in seconds — `[wide, phone]`,
+   * because the two cuts of a tower film are different takes. Read off the frames: the last
+   * moment before the second half of the story starts.
+   */
+  hold: readonly [number, number];
+  /** Lighter and busier than the factory's night footage: it wears the denser veil (`stage.css`). */
+  bright?: true;
+}
 
 export const HERO_ASSETS = [
-  { name: "tower-dusk", kind: "film", scene: "A van arrives at the tower at sunset and a door opens; the van leaves and a floor lights up", hold: [4.2, 4.2] },
-  { name: "cafe-blue-hour", kind: "still", scene: "A corner café at blue hour after rain: lit windows, two bistro tables, wet cobblestones" },
-  { name: "thermal-pool", kind: "still", scene: "An outdoor thermal pool at dawn: steam over turquoise water, two loungers on a wooden deck, misty hills" },
-  { name: "workshop-dusk", kind: "still", scene: "A carpenter's workshop at dusk with its doors open: a lit workbench, an unfinished chair, stacked timber" },
-  { name: "ice-rink", kind: "still", scene: "An empty ice hockey rink after resurfacing, seen from centre ice towards one goal" },
-  { name: "riverside-office", kind: "still", scene: "A glass-and-timber office pavilion on a riverbank at dusk, mirrored in the water" },
-  { name: "depot-sunrise", kind: "still", scene: "A small logistics depot at sunrise: an open loading bay with pallets, a white van at the dock" },
-  { name: "hillside-house", kind: "still", scene: "A timber-clad family house on a hillside at twilight, a stone path to its door, village lights in the valley" },
-  { name: "flower-shop", kind: "still", scene: "A flower shop front in morning light: buckets of tulips, peonies and eucalyptus by an open door" },
-  { name: "vineyard-sunset", kind: "still", scene: "Rows of autumn vines running down to a stone winery at sunset, a crate of grapes in front" },
-  { name: "mountain-guesthouse", kind: "still", scene: "A wooden mountain guesthouse in fresh snow at blue hour, every window lit, a ridge behind" },
-  { name: "tower-night", kind: "film", scene: "A helicopter lowers to the roof of the tower at night, takes a crate and flies away", hold: [4.0, 4.0] },
-  { name: "bakery-oven", kind: "film", scene: "A baker draws loaves from a wood oven", hold: [2.6, 2.6] },
-  { name: "bakery-house", kind: "film", scene: "A bakery at night with its front open, every floor at work", hold: [2.4, 2.4] },
-  { name: "rail-yard", kind: "film", scene: "A freight train leaves a rain-wet yard at night", hold: [2.2, 2.2] },
+  { name: "tower-dusk", scene: "A van arrives at the tower at sunset and a door opens; the van leaves and a floor lights up", hold: [4.2, 4.2] },
+  { name: "cafe-blue-hour", scene: "A waiter brings a cup to a terrace table of a corner café at blue hour after rain; he goes back in and the awning lights come on", hold: [3.3, 3.3], bright: true },
+  { name: "thermal-pool", scene: "A swimmer crosses a steaming thermal pool at dawn and rests between two loungers; the sun rises and he swims away", hold: [3.5, 3.5], bright: true },
+  { name: "workshop-dusk", scene: "A carpenter carries a finished chair from his bench to the open doors of his workshop at dusk; he goes back in and the wall lamps come on", hold: [4.4, 4.4], bright: true },
+  { name: "ice-rink", scene: "A hockey player sets a puck on the dot of an empty rink; he shoots, skates off and the arena lights come up", hold: [2.3, 2.3], bright: true },
+  { name: "riverside-office", scene: "A kayaker glides past a glass-and-timber office pavilion on a river at dusk; he paddles on and lanterns light the bank", hold: [3.1, 3.1], bright: true },
+  { name: "depot-sunrise", scene: "A worker sends off a white van at a small logistics depot at sunrise; the van leaves and sunlight floods the yard", hold: [2.5, 2.5], bright: true },
+  { name: "hillside-house", scene: "A woman sets a lantern beside the stone path of a hillside house at twilight; she goes in and the path lights come on", hold: [3.9, 3.9], bright: true },
+  { name: "flower-shop", scene: "A florist sets a bucket of sunflowers outside her shop in morning light; she goes in and the shop lamps come on", hold: [3.9, 3.9], bright: true },
+  { name: "vineyard-sunset", scene: "A winemaker sets a basket of grapes on the lane between the vines at sunset; he walks back and the winery lanterns come on", hold: [3.4, 3.4], bright: true },
+  { name: "mountain-guesthouse", scene: "An innkeeper sets a lantern at the steps of a snowy chalet at blue hour; he goes in, the porch lights come on and snow falls", hold: [3.9, 3.9], bright: true },
+  { name: "tower-night", scene: "A helicopter lowers to the roof of the tower at night, takes a crate and flies away", hold: [4.0, 4.0] },
+  { name: "bakery-oven", scene: "A baker draws loaves from a wood oven", hold: [2.6, 2.6] },
+  { name: "bakery-house", scene: "A bakery at night with its front open, every floor at work", hold: [2.4, 2.4] },
+  { name: "rail-yard", scene: "A freight train leaves a rain-wet yard at night", hold: [2.2, 2.2] },
 ] as const satisfies readonly HeroAsset[];
 
-type HeroAssetRecord = (typeof HERO_ASSETS)[number];
-type HeroFilmRecord = Extract<HeroAssetRecord, { kind: "film" }>;
-export type HeroAssetName = HeroAssetRecord["name"];
-export type HeroFilmName = HeroFilmRecord["name"];
-export type HeroStillName = Exclude<HeroAssetName, HeroFilmName>;
-
-const isFilm = (asset: HeroAssetRecord): asset is HeroFilmRecord => asset.kind === "film";
+export type HeroFilmName = (typeof HERO_ASSETS)[number]["name"];
+/** Every asset is a film; the name a hero's picture goes by. */
+export type HeroAssetName = HeroFilmName;
 
 /** The films, in the database's order — what a config may name. */
-export const HERO_FILMS = HERO_ASSETS.filter(isFilm).map((asset) => asset.name) as [HeroFilmName, ...HeroFilmName[]];
-/** The still scenes, in the database's order. */
-export const HERO_STILLS = HERO_ASSETS.filter((asset) => !isFilm(asset)).map((asset) => asset.name) as [HeroStillName, ...HeroStillName[]];
+export const HERO_FILMS = HERO_ASSETS.map((asset) => asset.name) as [HeroFilmName, ...HeroFilmName[]];
 
-/** One asset's record. Pure. */
-export function heroAsset(name: HeroAssetName): HeroAssetRecord {
+/** One film's record. Pure. */
+export function heroAsset(name: HeroFilmName): HeroAsset {
   return HERO_ASSETS.find((asset) => asset.name === name)!;
 }
 
-/** Whether this asset is a film (it plays) or a still scene (it is a picture only). Pure. */
-export function isHeroFilm(name: HeroAssetName): name is HeroFilmName {
-  return isFilm(heroAsset(name));
-}
-
-/** The film a config names, or `null` when it names none (or something stale, or a still). Pure. */
+/** The film a config names, or `null` when it names none (or something stale). Pure. */
 export function heroFilm(film: string | undefined): HeroFilmName | null {
   return (HERO_FILMS as readonly string[]).includes(film ?? "") ? (film as HeroFilmName) : null;
 }
 
-/** The next asset of the database, round and round — what "Change image" shows a visitor. Pure. */
-export function nextHeroAsset(current: HeroAssetName): HeroAssetName {
+/** The next film of the database, round and round — what "Change image" shows a visitor. Pure. */
+export function nextHeroAsset(current: HeroFilmName): HeroFilmName {
   return HERO_ASSETS[(HERO_ASSETS.findIndex((asset) => asset.name === current) + 1) % HERO_ASSETS.length]!.name;
 }
 
 /** The second at which this film's first part ends on this screen. Pure. */
 export function heroFilmHold(name: HeroFilmName, small: boolean): number {
-  return HERO_ASSETS.filter(isFilm).find((asset) => asset.name === name)!.hold[small ? 1 : 0];
+  return heroAsset(name).hold[small ? 1 : 0];
 }
 
 export interface HeroPictureFiles {
-  /** The wide picture: a still scene itself, or a film's first frame — what is painted before the film, and instead of it under reduced motion. */
+  /** The film's first frame, wide — what is painted before the film, and instead of it under reduced motion. */
   poster: string;
   /** The same for a phone (`FILM_SMALL_QUERY`). */
   posterSmall: string;
@@ -126,19 +121,11 @@ export interface HeroFilmFiles extends HeroPictureFiles {
 /** A phone, by the page's own `sm` breakpoint — the same line the light loops draw. */
 export const FILM_SMALL_QUERY = "(max-width: 639px)";
 
-/** The pictures of one asset under this build's base path — all a still has. */
-export function heroPictureFiles(basePath: string, name: HeroAssetName): HeroPictureFiles {
-  const base = `${basePath}/film/${name}`;
-  return { poster: `${base}.webp`, posterSmall: `${base}-sm.webp` };
-}
-
 /** One film's files under this build's base path. */
 export function heroFilmFiles(basePath: string, name: HeroFilmName): HeroFilmFiles {
   const base = `${basePath}/film/${name}`;
-  return { src: `${base}.mp4`, small: `${base}-sm.mp4`, ...heroPictureFiles(basePath, name) };
+  return { src: `${base}.mp4`, small: `${base}-sm.mp4`, poster: `${base}.webp`, posterSmall: `${base}-sm.webp` };
 }
 
 /** What one film's four files may weigh together. */
 export const FILM_BUDGET_BYTES = 1_000_000;
-/** What one still's two pictures may weigh together. */
-export const STILL_BUDGET_BYTES = 300_000;
