@@ -6,8 +6,8 @@ import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 /**
  * The veil over the hero's picture, on or off (founder, 2026-11-26: "a configuration that turns
  * the layer used today on and off; it does not touch the transparency"). The veil is the layer of
- * the page's own ground that keeps the words readable over a film or a still scene
- * (`.editorial-film::after`). One button in the header switches it; a first visit has it on, as
+ * the page's own ground that keeps the words readable over a film — the factory's night footage or
+ * a brighter business scene (`.editorial-film::after`). One button in the header switches it; a first visit has it on, as
  * the page has always been drawn; off, the picture shows in its own colours down to the short
  * strip where it runs into the page. The transparency's button (0 to 100 % in tens) is a second,
  * separate layer: neither control moves the other.
@@ -16,7 +16,7 @@ import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 type Veil = "on" | "off";
 
 const sections: readonly string[] = config.patterns.landing?.sections ?? [];
-/** A page whose hero opens on a picture: a film or, after "Change image", a still scene. */
+/** A page whose hero opens on a picture: a film, and after "Change image" the next one. */
 const PICTURE =
   landingPresentation(config) === "editorial" && sections.includes("hero") && heroFilm(config.patterns.landing?.film) !== null;
 
@@ -176,11 +176,11 @@ test.describe("the image veil — the hero's picture", () => {
     });
   }
 
-  test("off, a still scene shows in its own colours too", async ({ page }) => {
+  test("off, a bright business scene shows in its own colours too", async ({ page }) => {
     await openWith(page, { imageVeil: "off" });
     const hero = page.locator('[data-section="hero"]');
     await hero.locator("[data-hero-try] button[data-try='image']").click();
-    await expect(hero.locator("[data-hero-film]")).toHaveAttribute("data-hero-kind", "still");
+    await expect(hero.locator("[data-hero-film]")).toHaveAttribute("data-hero-bright", "");
     expectClear(await veilStops(page));
   });
 

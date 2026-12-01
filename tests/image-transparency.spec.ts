@@ -20,7 +20,7 @@ import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 
 const START = DEFAULT_IMAGE_TRANSPARENCY;
 const sections: readonly string[] = config.patterns.landing?.sections ?? [];
-/** A page whose hero opens on a picture: a film or, after "Change image", a still scene. */
+/** A page whose hero opens on a picture: a film, and after "Change image" the next one. */
 const PICTURE =
   landingPresentation(config) === "editorial" && sections.includes("hero") && heroFilm(config.patterns.landing?.film) !== null;
 
