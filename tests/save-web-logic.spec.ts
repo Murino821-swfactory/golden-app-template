@@ -1,0 +1,284 @@
+import { test, expect } from "@playwright/test";
+import { config } from "../lib/prototype-config";
+import {
+  PENDING_SAVE_MS,
+  lookToShow,
+  parsePendingSave,
+  saveApiUrl,
+  saveBody,
+  saveView,
+  savedAnswer,
+  savedLook,
+  savedPage,
+  sendSave,
+  signInToSave,
+  textChanges,
+  withTextChanges,
+  type SaveBody,
+} from "../lib/save-web";
+
+/**
+ * "Save this web" (founder, 2026-12-01): the golden demo is kept under the visitor's account —
+ * the words as they left them and the look on screen — after a sign-in with Google, and the
+ * customer portal opens with the link to it. No build and no model. The rules are pure.
+ */
+
+test.describe("text changes", () => {
+  test.afterEach(() => textChanges.clear());
+
+  test("a retyped line replaces the configured words it came from, whitespace as the page shows it", () => {
+    textChanges.record("Rest well.  Book your stay.", " Sleep well. Book a room. ");
+    expect(withTextChanges({ landing: { headline: "Rest well. Book your stay." } }, textChanges.get())).toEqual({
+      landing: { headline: "Sleep well. Book a room." },
+    });
+  });
+
+  test("a line edited twice leads from its first words to the newest", () => {
+    textChanges.record("Herbal massage", "Hay bath");
+    textChanges.record("Hay bath", "Hay bath with oils");
+    expect(withTextChanges(["Herbal massage"], textChanges.get())).toEqual(["Hay bath with oils"]);
+  });
+
+  test("a line typed back to its first words is no change", () => {
+    textChanges.record("Request a stay", "Book now");
+    textChanges.record("Book now", "Request a stay");
+    expect(textChanges.get().size).toBe(0);
+  });
+
+  test("an emptied line is no change: the page gave its words back", () => {
+    textChanges.record("Request a stay", "   ");
+    expect(textChanges.get().size).toBe(0);
+    // Edited, then emptied in the same editing: the page shows the first words again.
+    textChanges.record("Request a stay", "Book now");
+    textChanges.record("Request a stay", "Request a stay");
+    expect(textChanges.get().size).toBe(0);
+  });
+
+  test("a line left as it was in a later editing keeps the earlier edit", () => {
+    textChanges.record("Request a stay", "Book now");
+    // The next editing remembers the line as it then reads.
+    textChanges.record("Book now", "Book now");
+    expect([...textChanges.get()]).toEqual([["Request a stay", "Book now"]]);
+  });
+
+  test("reaches every string in lists and objects, and leaves the rest as it is", () => {
+    textChanges.record("Day visit", "Spa day");
+    const words = { items: [{ title: "Day visit", price: 40, tags: ["Day visit", "Villa stay"] }], on: true };
+    expect(withTextChanges(words, textChanges.get())).toEqual({
+      items: [{ title: "Spa day", price: 40, tags: ["Spa day", "Villa stay"] }],
+      on: true,
+    });
+  });
+});
+
+test.describe("savedLook", () => {
+  test("keeps the palette, face, side and action look on screen", () => {
+    expect(
+      savedLook({ scheme: "midnight-teal-ocean-mist", font: "outfit", appearance: "light", button: "glass", imageTransparency: "20" }, null)
+    ).toEqual({ scheme: "midnight-teal-ocean-mist", font: "outfit", appearance: "light", button: "glass" });
+  });
+
+  test("drops what is not one of the page's own ids", () => {
+    expect(savedLook({ scheme: "neon-pink", font: "comic", appearance: "dark", button: "wobble" }, null)).toEqual({
+      appearance: "dark",
+    });
+  });
+
+  test("a brand on screen is saved as its colours, never its pictures", () => {
+    const brand = { colors: ["#101820", "#f2aa4c", "#ffffff"], appearance: "dark" as const, font: null, image: { url: "blob:x", frameless: false }, logo: null };
+    expect(savedLook({ scheme: "brand", appearance: "dark" }, brand)).toEqual({
+      appearance: "dark",
+      brand: { colors: ["#101820", "#f2aa4c", "#ffffff"] },
+    });
+    // A brand the page no longer wears is not saved.
+    expect(savedLook({ scheme: "midnight-teal-ocean-mist", appearance: "dark" }, brand)).toEqual({
+      scheme: "midnight-teal-ocean-mist",
+      appearance: "dark",
+    });
+  });
+});
+
+test.describe("lookToShow", () => {
+  test("a saved look is put back on a preview link", () => {
+    expect(lookToShow({ scheme: "midnight-teal-ocean-mist", font: "outfit", appearance: "light", button: "glass", brand: { colors: ["#000000", "#ffffff"] } })).toEqual({
+      scheme: "midnight-teal-ocean-mist",
+      font: "outfit",
+      appearance: "light",
+      button: "glass",
+    });
+  });
+
+  test("nothing the page does not know is shown", () => {
+    expect(lookToShow({ scheme: "neon-pink", appearance: "sepia" })).toBeNull();
+    expect(lookToShow("dark")).toBeNull();
+    expect(lookToShow(undefined)).toBeNull();
+  });
+});
+
+test.describe("savedPage", () => {
+  // Written against the golden demo's own words; CI's fixtures (scripts/use-config.mjs) are
+  // not the demo, and minimal has no landing at all.
+  test.skip(config.patterns.landing?.tryIt !== true, "only the golden demo offers Save this web");
+  test.afterEach(() => textChanges.clear());
+
+  test("sends the name and every language's words, the visitor's edits in the language on screen", () => {
+    const shown = structuredClone(config);
+    shown.appName = "Stillwater Retreat";
+    shown.locales = ["en", "sk"];
+    shown.content = { en: structuredClone(config.content.en), sk: structuredClone(config.content.en) };
+    const headline = config.content.en.landing!.headline!;
+    textChanges.record(headline, "Rest well. Book your stay.");
+    textChanges.record("Stillwater Retreat", "Stillwater Spa");
+
+    const body = savedPage(shown, "en", textChanges.get(), { appearance: "dark" });
+    expect(body.appName).toBe("Stillwater Spa");
+    expect(Object.keys(body.content)).toEqual(["en", "sk"]);
+    expect((body.content.en as typeof config.content.en).landing!.headline).toBe("Rest well. Book your stay.");
+    // The other language keeps its words: the visitor edited the English page.
+    expect((body.content.sk as typeof config.content.en).landing!.headline).toBe(headline);
+    expect(body.look).toEqual({ appearance: "dark" });
+  });
+});
+
+const PAGE = { appName: "Stillwater Retreat", content: { en: { landing: { headline: "Rest well." } } }, look: { appearance: "dark" as const } };
+const BODY: SaveBody = saveBody(PAGE, "en", null, false);
+
+test.describe("saveBody", () => {
+  test("the page, the language on screen, the agreement and the answer about e-mails", () => {
+    expect(saveBody(PAGE, "sk", null, true)).toEqual({ page: PAGE, locale: "sk", terms: true, news: true });
+  });
+
+  test("a page opened from a preview link names the link, so that page is the one kept", () => {
+    expect(saveBody(PAGE, "en", "Pw7_previewToken-0001x", false)).toEqual({ page: PAGE, locale: "en", preview: "Pw7_previewToken-0001x", terms: true, news: false });
+  });
+});
+
+test.describe("saveView", () => {
+  test("nothing goes on before the terms are agreed", () => {
+    expect(saveView(false, false, "idle")).toEqual({ action: "signIn", enabled: false, busy: false, note: null });
+    expect(saveView(true, false, "idle")).toMatchObject({ action: "save", enabled: false });
+  });
+
+  test("a visitor signs in with Google to save; a signed-in one saves", () => {
+    expect(saveView(false, true, "idle")).toEqual({ action: "signIn", enabled: true, busy: false, note: null });
+    expect(saveView(true, true, "idle")).toEqual({ action: "save", enabled: true, busy: false, note: null });
+  });
+
+  test("while it is saving the action waits; what went wrong is said and can be tried again", () => {
+    expect(saveView(true, true, "working")).toEqual({ action: "save", enabled: false, busy: true, note: null });
+    for (const status of ["blocked", "escaping", "limit", "failed"] as const) {
+      expect(saveView(false, true, status)).toEqual({ action: "signIn", enabled: true, busy: false, note: status });
+    }
+  });
+});
+
+test.describe("signInToSave", () => {
+  const run = async (outcome: "signed-in" | "redirecting" | "escaping" | "cancelled" | "popup-blocked") => {
+    const stashed: (SaveBody | null)[] = [];
+    const result = await signInToSave({ signIn: async () => outcome, stash: (body) => void stashed.push(body) }, BODY);
+    return { result, stashed };
+  };
+
+  test("the page is put aside before the Google window opens, and taken back once the visitor is in", async () => {
+    expect(await run("signed-in")).toEqual({ result: "signed-in", stashed: [BODY, null] });
+  });
+
+  test("a sign-in that leaves the page keeps it aside: the save is finished on the way back", async () => {
+    expect(await run("redirecting")).toEqual({ result: "redirecting", stashed: [BODY] });
+  });
+
+  test("a closed or blocked window and an app's built-in browser save nothing and say which", async () => {
+    expect(await run("cancelled")).toEqual({ result: "cancelled", stashed: [BODY, null] });
+    expect(await run("popup-blocked")).toEqual({ result: "blocked", stashed: [BODY, null] });
+    expect(await run("escaping")).toEqual({ result: "escaping", stashed: [BODY, null] });
+  });
+
+  test("a sign-in that throws puts nothing aside for later", async () => {
+    const stashed: (SaveBody | null)[] = [];
+    const failing = signInToSave({ signIn: async () => Promise.reject(new Error("auth/network-request-failed")), stash: (body) => void stashed.push(body) }, BODY);
+    await expect(failing).rejects.toThrow("auth/network-request-failed");
+    expect(stashed).toEqual([BODY, null]);
+  });
+});
+
+test.describe("sendSave", () => {
+  const SAVED = { status: 200, body: { status: "saved", token: "t", path: "/demo/golden/?preview=t", portal: "/dashboard", skipped: 0 } };
+  const run = async (answer: { status: number; body: unknown } | Error, token: string | null = "id-token") => {
+    const posted: [string, SaveBody][] = [];
+    const went: string[] = [];
+    const result = await sendSave(
+      {
+        idToken: async () => token,
+        post: async (idToken, body) => {
+          posted.push([idToken, body]);
+          if (answer instanceof Error) throw answer;
+          return answer;
+        },
+        go: (url) => void went.push(url),
+      },
+      BODY
+    );
+    return { result, posted, went };
+  };
+
+  test("the page goes to the factory with the visitor's own token, and the portal opens", async () => {
+    expect(await run(SAVED)).toEqual({ result: "saved", posted: [["id-token", BODY]], went: ["/dashboard"] });
+  });
+
+  test("nobody signed in sends nothing", async () => {
+    expect(await run(SAVED, null)).toEqual({ result: "failed", posted: [], went: [] });
+  });
+
+  test("an account that keeps its ten webs is told so; any other refusal is a failure to try again", async () => {
+    expect((await run({ status: 409, body: { status: "limit", max: 10 } })).result).toBe("limit");
+    for (const answer of [{ status: 409, body: { status: "owned" } }, { status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
+      const { result, went } = await run(answer);
+      expect(result).toBe("failed");
+      expect(went).toEqual([]);
+    }
+  });
+
+  test("an answer that would lead off this site opens nothing", async () => {
+    const { result, went } = await run({ status: 200, body: { status: "saved", portal: "https://evil.example/dashboard" } });
+    expect(result).toBe("failed");
+    expect(went).toEqual([]);
+  });
+});
+
+test.describe("addresses and answers", () => {
+  test("the save is the site's own API unless the build names another", () => {
+    expect(saveApiUrl()).toBe("/api/saved-web");
+  });
+
+  test("a saved answer names the portal — a path on this site — and the lines kept as they were", () => {
+    expect(savedAnswer({ status: "saved", portal: "/dashboard", skipped: 2 })).toEqual({ portal: "/dashboard", skipped: 2 });
+    expect(savedAnswer({ status: "saved", portal: "/dashboard" })).toEqual({ portal: "/dashboard", skipped: 0 });
+    expect(savedAnswer({ status: "saved", portal: "//evil.example/dashboard" })).toBeNull();
+    expect(savedAnswer({ status: "saved", portal: "https://evil.example/x" })).toBeNull();
+    expect(savedAnswer({ status: "saved" })).toBeNull();
+    expect(savedAnswer({ status: "limit", portal: "/dashboard" })).toBeNull();
+    expect(savedAnswer(null)).toBeNull();
+  });
+});
+
+test.describe("a save put aside for a sign-in that leaves the page", () => {
+  const NOW = Date.UTC(2026, 11, 1, 22, 30);
+  const kept = (at: number, body: unknown = BODY) => JSON.stringify({ at, body });
+
+  test("is taken back whole within ten minutes", () => {
+    expect(PENDING_SAVE_MS).toBe(10 * 60_000);
+    expect(parsePendingSave(kept(NOW - 60_000), NOW)).toEqual(BODY);
+  });
+
+  test("is forgotten once it is older: a visitor who comes back tomorrow is not saved unasked", () => {
+    expect(parsePendingSave(kept(NOW - PENDING_SAVE_MS - 1), NOW)).toBeNull();
+    expect(parsePendingSave(kept(NOW + 60_000), NOW)).toBeNull();
+  });
+
+  test("is nothing when it is not a save with the terms agreed", () => {
+    expect(parsePendingSave(null, NOW)).toBeNull();
+    expect(parsePendingSave("not json", NOW)).toBeNull();
+    expect(parsePendingSave(kept(NOW, { page: PAGE, locale: "en", terms: false, news: false }), NOW)).toBeNull();
+    expect(parsePendingSave(kept(NOW, { locale: "en", terms: true }), NOW)).toBeNull();
+  });
+});

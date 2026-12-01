@@ -9,7 +9,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { IdeaChat } from "@/components/idea-chat";
 import { CustomerTexts } from "@/components/editorial/customer-texts";
-import { WantPage } from "@/components/editorial/want-page";
+import { SaveWeb } from "@/components/editorial/save-web";
 import { CUSTOMER_TEXTS_BOOTSTRAP } from "@/lib/customer-texts";
 import { config, initialButtonStyle } from "@/lib/prototype-config";
 import { landingMetadata } from "@/lib/seo";
@@ -133,9 +133,10 @@ export async function PrototypeShell({
             </div>
             {/* The idea chat's launcher floats over every page (founder, 2026-10-27). */}
             <IdeaChat />
-            {/* "Want this page" over a customer's preview (2026-11-29): the wizard that takes the
-                page into the customer's own Claude. It shows only while a customer's words are. */}
-            {tryIt && <WantPage />}
+            {/* "Save this web" on the golden demo (2026-12-01): one action, in sight from the first
+                moment, and the dialog whose Google sign-in saves the page and opens the customer
+                portal. A customer's own page is never saved from the page. */}
+            {tryIt && <SaveWeb />}
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

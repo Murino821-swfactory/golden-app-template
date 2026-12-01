@@ -26,10 +26,10 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | How transparent the hero's picture is (a header button, 0 to 100 % in tens; founder 2026-11-25) | `packages/shared-ui/src/theming/image-transparency.ts` (steps), `ImageTransparencySwitcher.tsx`, `imageTransparencyStore`; the fade itself is `components/editorial/stage.css` (`.editorial-film::before`, keyed by `html[data-image-transparency]`); texts `imageTransparency`, `changeImageTransparencyLabel` in all 8 bundles; tests `tests/image-transparency.spec.ts` |
 | "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
-| "Want this page" — a customer's preview into their own Claude: the action, a wizard of three steps (what they get, the terms, the install), the save and the plugin download (founder, 2026-11-27 and 2026-11-29) | `lib/want-page.ts` (pure: the visitor's edits, the look, what is sent, the wizard's table), `components/editorial/want-page.tsx` (mounted by `app/shell.tsx`, `tryIt` only), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `wantPage` in all 8 bundles; the save and the plugin are factory-web's — see "Want this page"; tests `tests/want-page-logic.spec.ts`, `tests/want-page.spec.ts` |
+| "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29) | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
-| Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
+| Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. On the golden demo (`tryIt`) the action still names `/login` but opens "Save this web" (`openSaveWeb`, 2026-12-01). The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
 | AI hero background (buttons, overlay) | `components/sections/hero-image-controls.tsx`, `lib/hero-image.ts`, `lib/hero-overlay.ts` — see "The AI hero image" below; `placement: "object"` draws it beside the words in the editorial hero |
 | Grid data (per visitor) | `lib/records.ts` (rules), `lib/records-firestore.ts` (writes), `hooks/use-records.ts` — see "Data: every visitor's own sandbox" |
 | Owner card + inbox | `lib/owner-contact.ts`, `hooks/use-owner-role.ts`, `app/[locale]/messages/page.tsx` — see "Owner card and inbox" |
@@ -541,44 +541,76 @@ golden demo with their words in it.
 - **Not yet (separate changes):** the language switcher still offers all eight languages (one
   without the customer's words falls back to the default); a preview's sample records seed the
   golden demo's sandbox on the dashboard; the pictures of "Change image" and "My brand" are not
-  saved ("Want this page" saves the words, the visitor's edits included, and the look).
+  saved ("Save this web" saves the words, the visitor's edits included, and the look).
 - Tests: `tests/customer-texts-logic.spec.ts` (the rules, the token, the API address),
   `tests/customer-texts.spec.ts` (the words and the name on the page, the unseen wait, no request
   without a valid token, a failed or refused answer leaves the demo visible).
 
-## "Want this page" — a customer's preview into their own Claude (2026-11-29)
+## "Save this web" — the golden demo kept under the visitor's account (2026-12-01)
 
-Founder (2026-11-27, decision 7 of the funnel walk: "Want this page saves the texts with the edits,
-the look, the pictures and the brand; the plugin is made from what is saved, then the file is
-downloaded and claude.ai opened"; 2026-11-29: "a CTA button and a popup with a wizard in three
-steps — you can install the prototype straight into your Claude and keep changing it; the terms;
-the upload into claude.ai"). `WantPage` (`components/editorial/want-page.tsx`, mounted by the shell
-for a `tryIt` build) floats one action over a page that wears a customer's words
-(`customerTexts.get()` — the golden demo itself never offers it) and opens a dialog:
+Founder, 2026-12-01: the path from the page to the customer portal has to fit one session. "After the
+CTA Save this web, or Get started, we open the customer portal straight away through a Google sign-in and
+save the web's current configuration in the background; the portal's main CTA is the link to the saved
+version." No build and no model: the saved web is this page with the visitor's words and look, at its own
+link. It replaced "Want this page" (2026-11-27/29) — a wizard that took a preview into the visitor's own
+Claude as a plugin, offered only on a page opened from a preview link, beside the logo, where the founder
+could hardly find it.
 
-1. **Your page** — what it becomes: a plugin in the customer's own Claude, changed in plain words.
-2. **Terms** — what is saved, that prototypes are public, that pictures are not saved; links to
-   tokenwise.sk's Terms and Privacy; no way on until the checkbox is ticked (`wantView`).
-3. **Install** — "Download tokenwise.plugin" `POST`s the page to the preview's own address
-   (`previewApiUrl(token)`, factory-web) and, on `{ status: "saved", plugin }`, fetches the plugin
-   (`/plugin/preview/<token>`) and saves it from a blob as `tokenwise.plugin` — fetched first, so a
-   refusal is said in the dialog instead of being saved as the file. "Open Claude" opens
-   `https://claude.ai/customize/plugins` in a new tab: Claude has no documented link into its
-   upload dialog, so Add → Upload plugin is the customer's click.
+`SaveWeb` (`components/editorial/save-web.tsx`, mounted by the shell for a `tryIt` build — a customer's own
+page is never saved from the page) shows **one action from the first moment, with or without a preview
+link**: fixed in the window's upper right just under the header from 640px (the bar itself is full of the
+page's controls), centred under the header on a phone and 36px tall there, so it clears the hero's
+eyebrow. The hero's and the closing band's "Get started" open the same dialog (`openSaveWeb` on their
+`<Link>`; the link still names `/login`, its look's answer to the click still plays, and Next's `<Link>`
+does nothing once the click is prevented). The dialog:
 
-What is sent (`wantBody`, pure): the app's name and every language's words the preview shows,
-with the visitor's edits applied in the language on screen, and the look (`savedLook`: palette,
-face, dark or light, the action's look — the config's own ids — and a brand's colours, never its
-pictures). **Edits are recorded as they happen** (`textChanges`): `lib/text-edit.ts` `restore`
-records each line's words when the caret leaves it, `EditableText` on blur; a line is matched to
-the words by its whole text (`withTextChanges`), an edit of an edit leads from the first words to
-the newest, and a line typed back (or emptied, so the page gave its words back) is no change. A
-line whose words are not one of the config's strings (a date beside a name) is the page's, not the
-customer's, and is not sent. **A saved look comes back:** the preview's answer then carries `look`,
-`customer-texts.tsx` shows it (`showLook`, shown, not stored) and marks `html[data-look-saved]`, and
-the tour of looks stops on it as on a brand. While "Change texts" is on, the action steps aside
-(`app/globals.css`). Texts: `wantPage` in all 8 bundles. Tests: `tests/want-page-logic.spec.ts`,
-`tests/want-page.spec.ts` (the factory played by `page.route`).
+- **What we keep** — the texts and the look; that the web gets its own link, which anyone who holds it can
+  open; that pictures are not saved.
+- **The terms**, in a checkbox with links to tokenwise.sk's Terms and Privacy: the action does nothing
+  before it is ticked (`saveView`), and the server refuses a save without it.
+- **E-mails about new features and the web's statistics**, in a second checkbox that is empty until the
+  visitor ticks it. Never ticked for them: it is the record of a consent.
+- **The action** — "Sign in with Google and save", or "Save and open my portal" for a visitor who is signed
+  in.
+
+**The save has two halves** (`lib/save-web.ts`, both pure with their effects injected):
+`signInToSave` puts the save aside (`pendingSave`, the tab's `sessionStorage`, good for ten minutes) and
+calls `signInWithGoogle`; `sendSave` sends the page with the visitor's ID token to `saveApiUrl()`
+(`NEXT_PUBLIC_SAVE_API`, else the site's `/api/saved-web` — factory-web) and, on
+`{status: "saved", portal}`, opens the portal (`portal` must be a path on this site). A blocked window may
+sign the visitor in by leaving the page (`redirecting`): the page comes back signed in and without its
+memory, finds the save it put aside, and finishes it in the dialog. An app's built-in browser, where Google
+signs nobody in, reopens the page in the phone's real browser with `?startLogin=1`: on the landing that
+mark opens the dialog, so the visitor goes on where they were (their edits were this browser's and are
+gone; a preview link is kept). A closed window is nothing; a blocked
+one and an app's built-in browser are said in the dialog with the sign-in page's own sentences
+(`auth.popupBlocked`, `auth.inAppEscaping`); an account that keeps its ten webs is told to save over one.
+
+**Firebase loads when the dialog opens, never with the page** (`prepareSignIn` in an effect on `open`): the
+Google window opens only inside the tap that asks for it, and an anonymous reader of the landing still
+downloads none of it (`tests/save-web.spec.ts` watches for the SDK, as `tests/sign-in.spec.ts` does).
+**Nothing is sent before the visitor is signed in** — the rule for every `/api/*` call of this template.
+
+What is sent (`savedPage`, `saveBody`, pure): the app's name and every language's words the page shows,
+with the visitor's edits applied in the language on screen; the look (`savedLook`: palette, face, dark or
+light, the action's look — the config's own ids — and a brand's colours, never its pictures); the language
+on screen (the saved web's link opens in it); the preview link the page was opened from, if any (that page
+is then the one kept); and the two answers of the dialog. **Edits are recorded as they happen**
+(`textChanges`): `lib/text-edit.ts` `restore` records each line's words when the caret leaves it,
+`EditableText` on blur; a line is matched to the words by its whole text (`withTextChanges`), an edit of an
+edit leads from the first words to the newest, and a line typed back (or emptied, so the page gave its
+words back) is no change. A line whose words are not one of the config's strings (a date beside a name) is
+the page's, not the customer's, and is not sent. **A saved look comes back:** the saved web's answer
+carries `look`, `customer-texts.tsx` shows it (`showLook`, shown, not stored) and marks
+`html[data-look-saved]`, and the tour of looks stops on it as on a brand. While "Change texts" is on, the
+action steps aside (`app/globals.css`). Texts: `saveWeb` in all 8 bundles.
+
+Tests: `tests/save-web-logic.spec.ts` (the edits, the look, the body, the dialog's table, both halves of
+the save with the sign-in and the factory injected, the save put aside), `tests/save-web.spec.ts` (the
+action on the demo and on a preview, its place, the dialog and the terms, the empty e-mail box, "Get
+started", no request and no Firebase before the visitor acts, the saved look). **The sign-in and the save
+are not run in a page test**: they need a Google account, and this repo has no way to play a signed-in
+visitor.
 
 ## The look of the landing's action (2026-11-25)
 

@@ -18,6 +18,7 @@ import { landingActionHref, landingActionPrefetch } from "@/lib/landing-action";
 import { formatPrice, listingCards, type ListingCard } from "@/lib/listings";
 import { localePath } from "@/lib/locale-routing";
 import { config, type IconId } from "@/lib/prototype-config";
+import { openSaveWeb } from "@/lib/save-web";
 import { cn } from "@/lib/utils";
 import { HeroFilm } from "./hero-film";
 import { LightLoop } from "./light-loop";
@@ -283,10 +284,11 @@ export function HeroSection() {
           {/* One next step, as the contract requires (tests/landing-action.spec.ts); the
               fold-cut frame below is the invitation to scroll. `data-cta`: the action wears
               the look the visitor chose (`html[data-button]`, shared-ui's buttons.css). Its
-              words and nothing else — the arrow left on 2026-11-25 (founder). */}
+              words and nothing else — the arrow left on 2026-11-25 (founder). On the golden
+              demo it opens "Save this web" (founder, 2026-12-01), as the closing band's does. */}
           {href && (
             <Button asChild size="lg" data-cta className="editorial-pill editorial-enter h-12 rounded-full px-6 text-sm [text-shadow:none]">
-              <Link href={href} prefetch={landingActionPrefetch(action)}>
+              <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined}>
                 {content.cta?.label ?? t("cta")}
               </Link>
             </Button>

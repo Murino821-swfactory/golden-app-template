@@ -1,0 +1,197 @@
+import { test, expect, type Page } from "@playwright/test";
+import { config } from "../lib/prototype-config";
+import { PRIVACY_URL, TERMS_URL } from "../lib/save-web";
+import { uiCopy } from "./ui-copy";
+
+/**
+ * "Save this web" (founder, 2026-12-01): the golden demo offers one action from the first moment,
+ * with or without a preview link; the page's "Get started" opens the same dialog. The visitor
+ * agrees to the terms and signs in with Google on the page; the page is then saved with the
+ * factory and the customer portal opens.
+ *
+ * What a page test can see is here: the action, the dialog, the terms, that nothing is asked of
+ * the factory or of Firebase before the visitor acts. The sign-in and the save themselves need a
+ * Google account — their rules are `tests/save-web-logic.spec.ts`, with the factory and the
+ * sign-in injected. The factory's preview API is played by `page.route`.
+ */
+
+const TOKEN = "Pw7_previewToken-0001x";
+const HEADLINE = "Rest well. Book your stay.";
+const APP_NAME = "Stillwater Retreat";
+const copy = uiCopy.saveWeb!;
+// An AuthEventType string that exists only inside the Firebase Auth SDK (tests/sign-in.spec.ts).
+const FIREBASE_AUTH_MARKER = "reauthViaRedirect";
+
+function customerTexts(extra: Record<string, unknown> = {}) {
+  const en = structuredClone(config.content.en);
+  en.landing!.headline = HEADLINE;
+  return { appName: APP_NAME, content: { en }, ...extra };
+}
+
+/** The factory: the preview's words (GET). Every request to the save's API is counted. */
+async function factory(page: Page, { words = customerTexts() as unknown, wordsStatus = 200 } = {}) {
+  const saves: string[] = [];
+  await page.route("**/api/prototype-preview/**", (route) => route.fulfill({ status: wordsStatus, contentType: "application/json", body: JSON.stringify(words) }));
+  await page.route("**/api/saved-web**", async (route) => {
+    saves.push(route.request().method());
+    await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ status: "signed-out" }) });
+  });
+  return { saves };
+}
+
+function watchFirebaseAuth(page: Page) {
+  const seen = { firebaseAuth: false };
+  page.on("response", async (response) => {
+    if (!response.url().includes("/_next/static/") || !response.url().endsWith(".js")) return;
+    try {
+      if ((await response.text()).includes(FIREBASE_AUTH_MARKER)) seen.firebaseAuth = true;
+    } catch {
+      // A response the browser already dropped is not the SDK arriving.
+    }
+  });
+  return seen;
+}
+
+const cta = (page: Page) => page.locator("[data-save-web]");
+const dialog = (page: Page) => page.locator("[data-save-dialog]");
+const action = (page: Page) => dialog(page).locator("[data-save-action]");
+
+async function openDemo(page: Page) {
+  await page.goto("./");
+  await expect(page.locator("main h1").first()).toBeVisible();
+}
+
+test.describe("\"Save this web\" on the golden demo", () => {
+  test.skip(config.patterns.landing?.tryIt !== true, "only the golden demo is saved from the page");
+
+  test("the golden demo offers it from the first moment, in the window's upper corner", async ({ page }, testInfo) => {
+    await factory(page);
+    await openDemo(page);
+    await expect(cta(page)).toBeVisible();
+    await expect(cta(page)).toHaveText(copy.cta!);
+    const box = (await cta(page).boundingBox())!;
+    const width = page.viewportSize()!.width;
+    // Under the header in every window; from 640px on its right, where an action is looked for.
+    expect(box.y).toBeGreaterThan(40);
+    expect(box.y).toBeLessThan(140);
+    if (testInfo.project.name === "chromium") expect(box.x + box.width / 2).toBeGreaterThan(width * 0.75);
+    // On a phone it hangs centred and clear of the hero's eyebrow under it.
+    else {
+      const eyebrow = (await page.locator("[data-section='hero'] [data-eyebrow]").first().boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(eyebrow.y);
+    }
+    // It stays in sight as the page is read.
+    await page.mouse.wheel(0, 2400);
+    await expect(cta(page)).toBeInViewport();
+  });
+
+  test("a customer's preview offers it too, and so does a preview whose words could not be shown", async ({ page }) => {
+    await factory(page);
+    await page.goto(`./?preview=${TOKEN}`);
+    await expect(page.locator("html")).toHaveAttribute("data-customer-texts", "ready");
+    await expect(cta(page)).toHaveText(copy.cta!);
+
+    await page.unroute("**/api/prototype-preview/**");
+    await page.route("**/api/prototype-preview/**", (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ status: "unknown" }) }));
+    await page.goto(`./?preview=${TOKEN}`);
+    await expect(page.locator("html")).toHaveAttribute("data-customer-texts", "failed");
+    await expect(cta(page)).toBeVisible();
+  });
+
+  test("the dialog says what is kept; nothing goes on before the terms are agreed", async ({ page }) => {
+    await factory(page);
+    await openDemo(page);
+    await cta(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page)).toContainText(copy.keepsPage!);
+    await expect(dialog(page)).toContainText(copy.keepsPictures!);
+
+    // A visitor signs in with Google to save. Both documents are a link away, in a new tab.
+    await expect(action(page)).toHaveText(copy.signIn!);
+    await expect(action(page)).toBeDisabled();
+    await expect(dialog(page).locator(`a[href="${TERMS_URL}"]`)).toHaveAttribute("target", "_blank");
+    await expect(dialog(page).locator(`a[href="${PRIVACY_URL}"]`)).toHaveAttribute("target", "_blank");
+    await dialog(page).locator("[data-save-agree]").check();
+    await expect(action(page)).toBeEnabled();
+    await dialog(page).locator("[data-save-agree]").uncheck();
+    await expect(action(page)).toBeDisabled();
+  });
+
+  test("e-mails about new features are the visitor's own tick, never one made for them", async ({ page }) => {
+    await factory(page);
+    await openDemo(page);
+    await cta(page).click();
+    const news = dialog(page).locator("[data-save-news]");
+    await expect(news).not.toBeChecked();
+    await expect(dialog(page)).toContainText(copy.news!);
+    // Agreeing to the terms does not tick it.
+    await dialog(page).locator("[data-save-agree]").check();
+    await expect(news).not.toBeChecked();
+  });
+
+  test("\"Get started\" — the hero's action and the closing band's — opens the same dialog", async ({ page }) => {
+    await factory(page);
+    await openDemo(page);
+    const start = page.url();
+    for (const section of ["hero", "cta"]) {
+      const link = page.locator(`[data-section="${section}"] a[data-cta]`);
+      await link.scrollIntoViewIfNeeded();
+      await link.click();
+      await expect(dialog(page)).toBeVisible();
+      // The template's own sign-in page is not where the demo's action leads any more.
+      expect(page.url()).toBe(start);
+      await page.keyboard.press("Escape");
+      await expect(dialog(page)).toBeHidden();
+    }
+  });
+
+  test("a visitor sent out of an app's built-in browser to sign in goes on in the dialog", async ({ page }) => {
+    await factory(page);
+    // `escapeInAppBrowser` reopens the page in the phone's real browser with this mark.
+    await page.goto(`./?preview=${TOKEN}&startLogin=1`);
+    await expect(dialog(page)).toBeVisible();
+    // The mark is spent: a reload does not open the dialog again, and the preview link is kept.
+    expect(new URL(page.url()).searchParams.get("startLogin")).toBeNull();
+    expect(new URL(page.url()).searchParams.get("preview")).toBe(TOKEN);
+  });
+
+  test("nothing is asked of the factory, and Firebase is not downloaded, before the visitor acts", async ({ page }) => {
+    const { saves } = await factory(page);
+    const seen = watchFirebaseAuth(page);
+    await openDemo(page);
+    await page.waitForLoadState("networkidle");
+    expect(seen.firebaseAuth).toBe(false);
+    // Opening the dialog is the act: the sign-in is made ready ahead of the tap that needs it.
+    await cta(page).click();
+    await expect.poll(() => seen.firebaseAuth, { timeout: 15_000 }).toBe(true);
+    await dialog(page).locator("[data-save-agree]").check();
+    expect(saves).toEqual([]);
+  });
+
+  test("while the visitor types into the page the action steps aside", async ({ page }) => {
+    await factory(page);
+    await openDemo(page);
+    await page.locator("[data-hero-try] button[data-try='texts']").click();
+    await expect(page.locator("html")).toHaveAttribute("data-try-editing", "");
+    await expect(cta(page)).toBeHidden();
+  });
+
+  test("a saved look comes back on the saved web's link, and the tour never paints over it", async ({ page }) => {
+    const look = { scheme: "midnight-teal-ocean-mist", font: "outfit", appearance: "light", button: "glass" };
+    await factory(page, { words: customerTexts({ look }) });
+    await page.goto(`./?preview=${TOKEN}`);
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-customer-texts", "ready");
+    await expect(html).toHaveAttribute("data-look-saved", "");
+    await expect(html).toHaveAttribute("data-scheme", look.scheme);
+    await expect(html).toHaveAttribute("data-font", look.font);
+    await expect(html).toHaveAttribute("data-appearance", "light");
+    await expect(html).toHaveAttribute("data-button", look.button);
+  });
+});
+
+test("a customer's own page offers no such action", async ({ page }) => {
+  test.skip(config.patterns.landing?.tryIt === true, "the golden demo is the page that is saved");
+  await page.goto("./");
+  await expect(page.locator("[data-save-web]")).toHaveCount(0);
+});

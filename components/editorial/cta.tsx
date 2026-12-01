@@ -7,6 +7,7 @@ import { useContent } from "@/hooks/use-content";
 import { landingActionHref, landingActionPrefetch } from "@/lib/landing-action";
 import { localePath } from "@/lib/locale-routing";
 import { config } from "@/lib/prototype-config";
+import { openSaveWeb } from "@/lib/save-web";
 import { BrandMark } from "./brand-mark";
 import { LightLoop } from "./light-loop";
 import { DISPLAY_H2 } from "./ui";
@@ -34,7 +35,7 @@ export function CtaSection() {
         <p className="mx-auto mt-3 max-w-2xl text-balance text-muted-foreground sm:text-lg">{copy?.subtitle ?? t("subtitle")}</p>
         {href && (
           <Button asChild size="lg" data-cta className="editorial-pill mt-8 h-12 rounded-full px-6 text-sm">
-            <Link href={href} prefetch={landingActionPrefetch(action)}>
+            <Link href={href} prefetch={landingActionPrefetch(action)} onClick={config.patterns.landing?.tryIt === true ? openSaveWeb : undefined}>
               {copy?.label ?? t("action")}
             </Link>
           </Button>
