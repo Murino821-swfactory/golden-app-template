@@ -111,6 +111,9 @@ test.describe("lookToShow", () => {
 });
 
 test.describe("wantBody", () => {
+  // Written against the golden demo's own words; CI's fixtures (scripts/use-config.mjs) are
+  // not the demo, and minimal has no landing at all.
+  test.skip(config.patterns.landing?.tryIt !== true, "only the golden demo offers Want this page");
   test.afterEach(() => textChanges.clear());
 
   test("sends the name and every language's words, the visitor's edits in the language on screen", () => {
