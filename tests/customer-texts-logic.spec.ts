@@ -22,6 +22,10 @@ function customerTexts(extra: Record<string, unknown> = {}) {
 }
 
 test.describe("withCustomerTexts", () => {
+  // These cases are written against the golden demo's own words. CI also builds the template
+  // with the fixtures (scripts/use-config.mjs), which are not the demo and carry no tryIt.
+  test.skip(config.patterns.landing?.tryIt !== true, "the customer's texts are the golden demo's only");
+
   test("puts the customer's words into the build's own structure", () => {
     const result = withCustomerTexts(config, customerTexts());
     expect(result.ok).toBe(true);
