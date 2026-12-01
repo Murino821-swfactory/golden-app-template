@@ -18,6 +18,7 @@
  * back where they stood, carrying the visitor's words (`restore`). Not while they type: a phone's
  * keyboard composes in the node it is typing into.
  */
+import { textChanges } from "./want-page";
 
 /* ── The one state: both "Change texts" buttons and the dock show and switch the same editing ── */
 
@@ -167,6 +168,8 @@ function restore(line: HTMLElement, { kept, words }: Line) {
     }
   }
   if (emptied) for (const [node, configured] of words) node.data = configured;
+  // "Want this page" saves the words as the visitor left them (`lib/want-page.ts`).
+  textChanges.record(words.map(([, configured]) => configured).join(""), line.textContent ?? "");
 }
 
 /* ── The editing ── */
