@@ -51,7 +51,8 @@ export function LookTour() {
           // Into the window's top half from below: the section's own top is still on screen.
           const arrived = was === false && isIntersecting && boundingClientRect.top >= 0;
           if (!arrived || !byHand || target === last) continue;
-          if (html.dataset.scheme === BRAND_SCHEME_ID) return stop();
+          // A brand, or the look a visitor saved with "Want this page", is never painted over.
+          if (html.dataset.scheme === BRAND_SCHEME_ID || html.hasAttribute("data-look-saved")) return stop();
           last = target;
           showLook(nextLook(lookOf(html)));
         }

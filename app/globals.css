@@ -265,3 +265,9 @@ html[data-customer-texts="loading"] footer {
     visibility: visible;
   }
 }
+
+/* "Want this page" (2026-11-29) floats over a customer's preview; while the visitor types into
+   the page ("Change texts") the dock owns the window's foot, so the action steps aside. */
+html[data-try-editing] .want-page-cta {
+  display: none;
+}
