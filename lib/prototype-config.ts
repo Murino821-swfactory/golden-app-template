@@ -30,7 +30,7 @@ import { z } from "zod";
 import rawConfig from "../prototype.config.json";
 import { BUTTON_STYLE_IDS, COLOR_SCHEME_IDS, DEFAULT_BUTTON_STYLE, FONT_IDS, LEGACY_SCHEME_IDS, type ButtonStyleId, type FontId } from "@tokenwise/shared-ui/theming";
 import { HERO_ARCHETYPES, HERO_LOOPS } from "./editorial";
-import { HERO_FILMS } from "./hero-film";
+import { HERO_ASSETS, HERO_FILMS } from "./hero-film";
 
 /** Re-exported, not restated: `color-schemes.ts` owns both the ids and their pairs, so a
  * sixteenth palette is one edit. A second literal here is how P5 happened. */
@@ -329,7 +329,9 @@ export const PATTERN_SCHEMAS = {
     film: z
       .enum(HERO_FILMS)
       .optional()
-      .describe("Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films of its tower; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. tower-dusk: a van arrives at the tower at sunset and a door opens, then the van leaves; tower-night: a helicopter takes a crate off the roof; bakery-oven: a baker draws loaves from a wood oven; bakery-house: a bakery at night with every floor at work; rail-yard: a freight train leaves a rain-wet yard. Reduced motion and no JavaScript show the first frame."),
+      .describe(
+        `Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. ${HERO_ASSETS.map((asset) => `${asset.name}: ${asset.scene}.`).join(" ")} Reduced motion and no JavaScript show the first frame.`
+      ),
     tryIt: z
       .boolean()
       .optional()

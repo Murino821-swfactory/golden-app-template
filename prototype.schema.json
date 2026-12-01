@@ -197,10 +197,20 @@
           ]
         },
         "film": {
-          "description": "Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films of its tower; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. tower-dusk: a van arrives at the tower at sunset and a door opens, then the van leaves; tower-night: a helicopter takes a crate off the roof; bakery-oven: a baker draws loaves from a wood oven; bakery-house: a bakery at night with every floor at work; rail-yard: a freight train leaves a rain-wet yard. Reduced motion and no JavaScript show the first frame.",
+          "description": "Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. tower-dusk: A van arrives at the tower at sunset and a door opens; the van leaves and a floor lights up. cafe-blue-hour: A waiter brings a cup to a terrace table of a corner café at blue hour after rain; he goes back in and the awning lights come on. thermal-pool: A swimmer crosses a steaming thermal pool at dawn and rests between two loungers; the sun rises and he swims away. workshop-dusk: A carpenter carries a finished chair from his bench to the open doors of his workshop at dusk; he goes back in and the wall lamps come on. ice-rink: A hockey player sets a puck on the dot of an empty rink; he shoots, skates off and the arena lights come up. riverside-office: A kayaker glides past a glass-and-timber office pavilion on a river at dusk; he paddles on and lanterns light the bank. depot-sunrise: A worker sends off a white van at a small logistics depot at sunrise; the van leaves and sunlight floods the yard. hillside-house: A woman sets a lantern beside the stone path of a hillside house at twilight; she goes in and the path lights come on. flower-shop: A florist sets a bucket of sunflowers outside her shop in morning light; she goes in and the shop lamps come on. vineyard-sunset: A winemaker sets a basket of grapes on the lane between the vines at sunset; he walks back and the winery lanterns come on. mountain-guesthouse: An innkeeper sets a lantern at the steps of a snowy chalet at blue hour; he goes in, the porch lights come on and snow falls. tower-night: A helicopter lowers to the roof of the tower at night, takes a crate and flies away. bakery-oven: A baker draws loaves from a wood oven. bakery-house: A bakery at night with its front open, every floor at work. rail-yard: A freight train leaves a rain-wet yard at night. Reduced motion and no JavaScript show the first frame.",
           "type": "string",
           "enum": [
             "tower-dusk",
+            "cafe-blue-hour",
+            "thermal-pool",
+            "workshop-dusk",
+            "ice-rink",
+            "riverside-office",
+            "depot-sunrise",
+            "hillside-house",
+            "flower-shop",
+            "vineyard-sunset",
+            "mountain-guesthouse",
             "tower-night",
             "bakery-oven",
             "bakery-house",
@@ -1320,10 +1330,20 @@
                 ]
               },
               "film": {
-                "description": "Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films of its tower; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. tower-dusk: a van arrives at the tower at sunset and a door opens, then the van leaves; tower-night: a helicopter takes a crate off the roof; bakery-oven: a baker draws loaves from a wood oven; bakery-house: a bakery at night with every floor at work; rail-yard: a freight train leaves a rain-wet yard. Reduced motion and no JavaScript show the first frame.",
+                "description": "Leave out — the content call never sets this. Real footage behind the hero instead of the light loop, played once (the factory's own films; the golden demo wears one). Told in two parts: it rests where its story pauses and the visitor's first scroll plays the rest. tower-dusk: A van arrives at the tower at sunset and a door opens; the van leaves and a floor lights up. cafe-blue-hour: A waiter brings a cup to a terrace table of a corner café at blue hour after rain; he goes back in and the awning lights come on. thermal-pool: A swimmer crosses a steaming thermal pool at dawn and rests between two loungers; the sun rises and he swims away. workshop-dusk: A carpenter carries a finished chair from his bench to the open doors of his workshop at dusk; he goes back in and the wall lamps come on. ice-rink: A hockey player sets a puck on the dot of an empty rink; he shoots, skates off and the arena lights come up. riverside-office: A kayaker glides past a glass-and-timber office pavilion on a river at dusk; he paddles on and lanterns light the bank. depot-sunrise: A worker sends off a white van at a small logistics depot at sunrise; the van leaves and sunlight floods the yard. hillside-house: A woman sets a lantern beside the stone path of a hillside house at twilight; she goes in and the path lights come on. flower-shop: A florist sets a bucket of sunflowers outside her shop in morning light; she goes in and the shop lamps come on. vineyard-sunset: A winemaker sets a basket of grapes on the lane between the vines at sunset; he walks back and the winery lanterns come on. mountain-guesthouse: An innkeeper sets a lantern at the steps of a snowy chalet at blue hour; he goes in, the porch lights come on and snow falls. tower-night: A helicopter lowers to the roof of the tower at night, takes a crate and flies away. bakery-oven: A baker draws loaves from a wood oven. bakery-house: A bakery at night with its front open, every floor at work. rail-yard: A freight train leaves a rain-wet yard at night. Reduced motion and no JavaScript show the first frame.",
                 "type": "string",
                 "enum": [
                   "tower-dusk",
+                  "cafe-blue-hour",
+                  "thermal-pool",
+                  "workshop-dusk",
+                  "ice-rink",
+                  "riverside-office",
+                  "depot-sunrise",
+                  "hillside-house",
+                  "flower-shop",
+                  "vineyard-sunset",
+                  "mountain-guesthouse",
                   "tower-night",
                   "bakery-oven",
                   "bakery-house",

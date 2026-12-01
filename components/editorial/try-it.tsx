@@ -76,7 +76,6 @@ function TextDock() {
 
 export type TryHint =
   | "tryImageHint"
-  | "tryStillHint"
   | "tryTextsHint"
   | "tryBrandWorking"
   | "tryBrandHint"
