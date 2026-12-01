@@ -1029,10 +1029,12 @@ copy contract, same `data-section` markers — the suites that read the page kee
   captions — `tower-dusk`, `tower-night`, `bakery-oven`, `bakery-house`, `rail-yard` (sources kept
   in `~/Video/golden-hero-films/` and `~/Video/how-it-works-video/assets/films/` on the founder's
   PC) — and ten business scenes (next paragraph); what each shows and its HeyGen id: the header of
-  `lib/hero-film.ts`. Each is a 1280 × 720 film, a
-  540 × 960 phone cut and two posters, H.264 only, inside `FILM_BUDGET_BYTES`
-  (adding one = encode it the same way — the encoder left on 2026-11-22 and is in git history —, a
-  record in `HERO_ASSETS` with its `hold`, `npm run schema`). `scripts/prune-film.mjs` (npm
+  `lib/hero-film.ts`. Each is a wide film, a 9:16 phone cut and two posters, H.264 only, no sound,
+  inside `FILM_BUDGET_BYTES`; the factory's five are 1280 × 720 and 540 × 960 (adding one = encode
+  it the same way — the encoder left on 2026-11-22 and is in git history —, a record in
+  `HERO_ASSETS` with its `hold`, `npm run schema`). The 1 MB budget of T-460 rested on "every
+  prototype ships the library", which stopped being true when `prune-film.mjs` arrived the next
+  day; it was never a founder decision. `scripts/prune-film.mjs` (npm
   `postbuild`) removes `out/film` from every export whose config shows no film, so a customer's
   prototype ships none.
   **The asset database (founder, 2026-11-25: "Change image must draw on a database of assets";
@@ -1048,7 +1050,11 @@ copy contract, same `data-section` markers — the suites that read the page kee
   logos) and on 2026-12-01 were given motion in HeyGen Video (image-to-video, the still as the
   first frame, one locked-off 8 s take): someone arrives and does one thing — the film rests on it
   — then leaves, and one light changes for good. Their phone cut is centred on the action, not on
-  the old still's subject. They are told in two parts like every film; `bright` marks them
+  the old still's subject. **They ship at full quality (founder, 2026-12-01, after comparing the
+  page with HeyGen's masters: "maximum quality"):** nothing is scaled — 1920 × 1080 cut from the
+  2008 × 1080 master (CRF 19), a native 608 × 1080 phone cut (CRF 23), posters of the same sizes
+  (WebP 80); about 9–13 MB per film's four files, of which a visitor downloads one cut and its
+  poster, of the film on screen only. They are told in two parts like every film; `bright` marks them
   `data-hero-bright`, and `stage.css` lays a denser veil behind the copy, because they are lighter
   than the night footage and the subheadline has to stay readable. Tests:
   `tests/hero-film.spec.ts` (the database, the files and nothing else in `public/film/`, the
