@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { config, landingPresentation, prototypeConfigSchema } from "../lib/prototype-config";
 import {
   FILM_BUDGET_BYTES,
   FILM_SMALL_QUERY,
+  POSTER_BUDGET_BYTES,
   HERO_ASSETS,
   HERO_FILMS,
   heroAsset,
@@ -27,6 +28,35 @@ import en from "../messages/en.json";
  * subheadline editable in place). Both are local to the visitor's browser: no request, no cost,
  * nothing saved.
  */
+
+/**
+ * The size of an MP4's video track, read from its header: the `tkhd` box of the track that has a
+ * picture (16.16 fixed point), and whether any track is sound (`hdlr` of type `soun`). Only the
+ * boxes before `mdat` are read — the films are encoded with +faststart, so `moov` comes first.
+ */
+function mp4Video(buf: Buffer): { width: number; height: number; sound: boolean } {
+  const mdat = buf.indexOf("mdat");
+  const head = mdat > 0 ? buf.subarray(0, mdat) : buf;
+  let width = 0;
+  let height = 0;
+  for (let at = head.indexOf("tkhd"); at >= 0; at = head.indexOf("tkhd", at + 4)) {
+    const version = head[at + 4];
+    const box = at + 8 + (version === 1 ? 32 : 20) + 52;
+    const w = head.readUInt32BE(box) / 65536;
+    const h = head.readUInt32BE(box + 4) / 65536;
+    if (w > 0 && h > 0) [width, height] = [w, h];
+  }
+  return { width, height, sound: head.indexOf("soun") >= 0 };
+}
+
+/** The size of a WebP picture, from its first chunk (lossy `VP8 `, lossless `VP8L` or extended `VP8X`). */
+function webpSize(buf: Buffer): { width: number; height: number } {
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8 ") return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (chunk === "VP8X") return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  const bits = buf.readUInt32LE(21);
+  return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+}
 
 const sections: readonly string[] = config.patterns.landing?.sections ?? [];
 const editorial = landingPresentation(config) === "editorial";
@@ -166,8 +196,25 @@ test.describe("hero film — pure rules", () => {
       expect(src + small + poster + posterSmall, name).toBeLessThanOrEqual(FILM_BUDGET_BYTES);
       // A phone never pays for the desktop cut.
       expect(small, name).toBeLessThan(src);
-      expect(posterSmall, name).toBeLessThan(60_000);
-      expect(poster, name).toBeLessThan(60_000);
+      expect(posterSmall, name).toBeLessThan(POSTER_BUDGET_BYTES);
+      expect(poster, name).toBeLessThan(POSTER_BUDGET_BYTES);
+    }
+  });
+
+  test("the ten business scenes ship at full quality: a 1920 × 1080 film, a native 608 × 1080 phone cut, posters of the same size, no sound", () => {
+    // Founder, 2026-12-01, after comparing the page with HeyGen's masters: maximum quality. The
+    // masters are 2008 × 1080, so 1920 × 1080 is their full height on a desktop and 608 × 1080 the
+    // full height of the phone's 9:16 cut — neither is scaled. The masters carry sound; the hero
+    // never does.
+    const scenes = HERO_ASSETS.filter((asset) => "bright" in asset && asset.bright).map((asset) => asset.name);
+    expect(scenes).toHaveLength(10);
+    for (const name of scenes) {
+      const files = heroFilmFiles("", name);
+      const read = (path: string) => readFileSync(resolve(__dirname, "../public", `.${path}`));
+      expect(mp4Video(read(files.src)), files.src).toEqual({ width: 1920, height: 1080, sound: false });
+      expect(mp4Video(read(files.small)), files.small).toEqual({ width: 608, height: 1080, sound: false });
+      expect(webpSize(read(files.poster)), files.poster).toEqual({ width: 1920, height: 1080 });
+      expect(webpSize(read(files.posterSmall)), files.posterSmall).toEqual({ width: 608, height: 1080 });
     }
   });
 
