@@ -37,11 +37,13 @@
  *
  * Each film ships as a wide film, a 9:16 phone cut and the first frame of both as posters, H.264
  * only, no sound, inside `FILM_BUDGET_BYTES`. The factory's footage is 1280 × 720 and 540 × 960
- * (`scripts/film/encode.sh`, removed 2026-11-22 — git history). The business scenes are at FULL
- * QUALITY (founder, 2026-12-01, after comparing the page with HeyGen's masters: "maximum
- * quality"): nothing is scaled — 1920 × 1080 cut from the 2008 × 1080 master (CRF 19) and a native
- * 608 × 1080 phone cut (CRF 23), libx264 veryslow, posters WebP quality 80. A visitor downloads
- * only the cut their screen gets, of the film on screen. Adding a film = its four files in
+ * (`scripts/film/encode.sh`, removed 2026-11-22 — git history). The business scenes are VARIANT B
+ * (2026-12-01, for the founder to try against full quality, PR #144): 1920 × 1080 cut from the
+ * 2008 × 1080 master, unscaled, at 2.5 Mb/s, and a 540 × 960 phone cut at 0.7 Mb/s, two-pass
+ * libx264 veryslow, posters WebP quality 80. On emulated weak 4G (1.6 Mb/s, 150 ms) full quality's
+ * phone cut froze for 0.5–1.0 s before the film's pause and B's did not; on a 1920 px screen B and
+ * the master were hard to tell apart at 1:1. A visitor downloads only the cut their screen gets, of
+ * the film on screen. Adding a film = its four files in
  * `public/film/`, one record here and `npm run schema`, because a config may name it.
  *
  * A config names a film with `patterns.landing.film`; a config that names none keeps its light
@@ -132,11 +134,11 @@ export function heroFilmFiles(basePath: string, name: HeroFilmName): HeroFilmFil
 
 /**
  * What one film's four files may weigh together — a guard against a file nobody meant to ship (an
- * unencoded master, a second copy), not a quality target: the business scenes are at full quality
- * (founder, 2026-12-01), the heaviest 13.1 MB. Until then 1 MB (T-460), which rested on "every
- * prototype ships the library" — untrue since `scripts/prune-film.mjs` (2026-11-18).
+ * unencoded master, a second copy), not a quality target: a business scene in variant B weighs
+ * about 3.4 MB. Until 2026-12-01 1 MB (T-460), which rested on "every prototype ships the library"
+ * — untrue since `scripts/prune-film.mjs` (2026-11-18).
  */
-export const FILM_BUDGET_BYTES = 14_000_000;
+export const FILM_BUDGET_BYTES = 4_000_000;
 
 /** What one poster may weigh: it is the picture a visitor sees before the film, and instead of it under reduced motion. */
 export const POSTER_BUDGET_BYTES = 250_000;

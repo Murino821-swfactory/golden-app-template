@@ -201,20 +201,23 @@ test.describe("hero film — pure rules", () => {
     }
   });
 
-  test("the ten business scenes ship at full quality: a 1920 × 1080 film, a native 608 × 1080 phone cut, posters of the same size, no sound", () => {
-    // Founder, 2026-12-01, after comparing the page with HeyGen's masters: maximum quality. The
-    // masters are 2008 × 1080, so 1920 × 1080 is their full height on a desktop and 608 × 1080 the
-    // full height of the phone's 9:16 cut — neither is scaled. The masters carry sound; the hero
-    // never does.
+  test("the ten business scenes ship as variant B: a 1920 × 1080 film, a 540 × 960 phone cut light enough for weak 4G, posters of the same size, no sound", () => {
+    // Variant B (2026-12-01), the founder's comparison against full quality (C, PR #144). The
+    // masters are 2008 × 1080: the desktop film is their full height, unscaled, at 2.5 Mb/s; the
+    // phone's 9:16 cut is scaled to 540 × 960 at 0.7 Mb/s. Measured on emulated weak 4G (1.6 Mb/s,
+    // 150 ms): C's 1.7–1.9 MB phone cut froze for 0.5–1.0 s before the film's pause, B's 0.7 MB
+    // did not — so the phone cut stays under 0.8 MB. The masters carry sound; the hero never does.
     const scenes = HERO_ASSETS.filter((asset) => "bright" in asset && asset.bright).map((asset) => asset.name);
     expect(scenes).toHaveLength(10);
     for (const name of scenes) {
       const files = heroFilmFiles("", name);
-      const read = (path: string) => readFileSync(resolve(__dirname, "../public", `.${path}`));
+      const path = (file: string) => resolve(__dirname, "../public", `.${file}`);
+      const read = (file: string) => readFileSync(path(file));
       expect(mp4Video(read(files.src)), files.src).toEqual({ width: 1920, height: 1080, sound: false });
-      expect(mp4Video(read(files.small)), files.small).toEqual({ width: 608, height: 1080, sound: false });
+      expect(mp4Video(read(files.small)), files.small).toEqual({ width: 540, height: 960, sound: false });
       expect(webpSize(read(files.poster)), files.poster).toEqual({ width: 1920, height: 1080 });
-      expect(webpSize(read(files.posterSmall)), files.posterSmall).toEqual({ width: 608, height: 1080 });
+      expect(webpSize(read(files.posterSmall)), files.posterSmall).toEqual({ width: 540, height: 960 });
+      expect(statSync(path(files.small)).size, files.small).toBeLessThan(800_000);
     }
   });
 

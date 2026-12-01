@@ -1050,11 +1050,13 @@ copy contract, same `data-section` markers — the suites that read the page kee
   logos) and on 2026-12-01 were given motion in HeyGen Video (image-to-video, the still as the
   first frame, one locked-off 8 s take): someone arrives and does one thing — the film rests on it
   — then leaves, and one light changes for good. Their phone cut is centred on the action, not on
-  the old still's subject. **They ship at full quality (founder, 2026-12-01, after comparing the
-  page with HeyGen's masters: "maximum quality"):** nothing is scaled — 1920 × 1080 cut from the
-  2008 × 1080 master (CRF 19), a native 608 × 1080 phone cut (CRF 23), posters of the same sizes
-  (WebP 80); about 9–13 MB per film's four files, of which a visitor downloads one cut and its
-  poster, of the film on screen only. They are told in two parts like every film; `bright` marks them
+  the old still's subject. **They ship as variant B (2026-12-01, the founder's comparison against
+  full quality, PR #144):** 1920 × 1080 cut from the 2008 × 1080 master, unscaled, at 2.5 Mb/s, a
+  540 × 960 phone cut at 0.7 Mb/s (two-pass), posters of the same sizes (WebP 80); about 3.4 MB
+  per film's four files, of which a visitor downloads one cut and its poster, of the film on
+  screen only. Why not full quality: on emulated weak 4G (1.6 Mb/s, 150 ms) its 1.7–1.9 MB phone
+  cut froze for 0.5–1.0 s before the film's pause and B's 0.7 MB did not, so
+  `tests/hero-film.spec.ts` keeps the phone cut under 0.8 MB. They are told in two parts like every film; `bright` marks them
   `data-hero-bright`, and `stage.css` lays a denser veil behind the copy, because they are lighter
   than the night footage and the subheadline has to stay readable. Tests:
   `tests/hero-film.spec.ts` (the database, the files and nothing else in `public/film/`, the
