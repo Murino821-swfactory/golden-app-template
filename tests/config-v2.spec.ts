@@ -204,7 +204,11 @@ test.describe("kpis and boardBy", () => {
 test("every checked-in fixture and the shipped config still parse", () => {
   const files = [
     "prototype.config.json",
-    ...readdirSync(resolve(root, "fixtures")).map((f) => `fixtures/${f}`),
+    // Only the prototype configs: fixtures/customer-texts/ holds preview payloads, which
+    // tests/customer-texts-logic.spec.ts checks against their own rules.
+    ...readdirSync(resolve(root, "fixtures"))
+      .filter((f) => f.endsWith(".config.json"))
+      .map((f) => `fixtures/${f}`),
   ];
   for (const file of files) {
     expect(problems(JSON.parse(readFileSync(resolve(root, file), "utf8"))), file).toBe("");
