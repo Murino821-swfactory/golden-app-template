@@ -39,7 +39,9 @@ test.describe("Smoke tests", () => {
   test("CTA shows the configured label", async ({ page }) => {
     test.skip(!cta, "cta pattern not enabled in this config");
     await page.goto("./");
-    await expect(page.getByRole("link", { name: copy.cta!.label }).first()).toBeVisible();
+    // The golden demo's action is "Save this web" (founder, 2026-12-02).
+    const label = config.patterns.landing?.tryIt === true ? uiCopy.saveWeb!.cta! : copy.cta!.label;
+    await expect(page.getByRole("link", { name: label }).first()).toBeVisible();
   });
 
   test("landing page has no console errors", async ({ page }) => {

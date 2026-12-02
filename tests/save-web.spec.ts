@@ -52,7 +52,8 @@ function watchFirebaseAuth(page: Page) {
   return seen;
 }
 
-const cta = (page: Page) => page.locator("[data-save-web]");
+/** The hero's action: on the golden demo it is "Save this web" (founder, 2026-12-02). */
+const cta = (page: Page) => page.locator("[data-section='hero'] [data-save-web]");
 const dialog = (page: Page) => page.locator("[data-save-dialog]");
 const action = (page: Page) => dialog(page).locator("[data-save-action]");
 
@@ -64,25 +65,20 @@ async function openDemo(page: Page) {
 test.describe("\"Save this web\" on the golden demo", () => {
   test.skip(config.patterns.landing?.tryIt !== true, "only the golden demo is saved from the page");
 
-  test("the golden demo offers it from the first moment, in the window's upper corner", async ({ page }, testInfo) => {
+  test("the golden demo offers it where \"Get started\" stood — the hero's action, larger — and nowhere else (founder, 2026-12-02)", async ({ page }) => {
     await factory(page);
     await openDemo(page);
     await expect(cta(page)).toBeVisible();
     await expect(cta(page)).toHaveText(copy.cta!);
+    // It is the hero's own action, not a button floating over the page.
+    await expect(page.locator("[data-section='hero'] a[data-cta]")).toHaveAttribute("data-save-web", "");
+    await expect(page.locator("[data-save-web-float]")).toHaveCount(0);
+    // A little larger than an ordinary prototype's action (h-12, 14px).
     const box = (await cta(page).boundingBox())!;
-    const width = page.viewportSize()!.width;
-    // Under the header in every window; from 640px on its right, where an action is looked for.
-    expect(box.y).toBeGreaterThan(40);
-    expect(box.y).toBeLessThan(140);
-    if (testInfo.project.name === "chromium") expect(box.x + box.width / 2).toBeGreaterThan(width * 0.75);
-    // On a phone it hangs centred and clear of the hero's eyebrow under it.
-    else {
-      const eyebrow = (await page.locator("[data-section='hero'] [data-eyebrow]").first().boundingBox())!;
-      expect(box.y + box.height).toBeLessThanOrEqual(eyebrow.y);
-    }
-    // It stays in sight as the page is read.
-    await page.mouse.wheel(0, 2400);
-    await expect(cta(page)).toBeInViewport();
+    expect(box.height).toBeGreaterThanOrEqual(56);
+    expect(await cta(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+    // The closing band's action says the same.
+    await expect(page.locator("[data-section='cta'] a[data-cta]")).toHaveText(copy.cta!);
   });
 
   test("a customer's preview offers it too, and so does a preview whose words could not be shown", async ({ page }) => {
@@ -129,7 +125,7 @@ test.describe("\"Save this web\" on the golden demo", () => {
     await expect(news).not.toBeChecked();
   });
 
-  test("\"Get started\" — the hero's action and the closing band's — opens the same dialog", async ({ page }) => {
+  test("the hero's action and the closing band's open the dialog, not the template's sign-in page", async ({ page }) => {
     await factory(page);
     await openDemo(page);
     const start = page.url();
@@ -168,12 +164,25 @@ test.describe("\"Save this web\" on the golden demo", () => {
     expect(saves).toEqual([]);
   });
 
-  test("while the visitor types into the page the action steps aside", async ({ page }) => {
+  test("the header's sign-in figure opens the dialog too, not the template's sign-in page", async ({ page }) => {
     await factory(page);
     await openDemo(page);
-    await page.locator("[data-hero-try] button[data-try='texts']").click();
-    await expect(page.locator("html")).toHaveAttribute("data-try-editing", "");
-    await expect(cta(page)).toBeHidden();
+    const start = page.url();
+    const figure = page.locator("header a[data-shared-control='user']");
+    await expect(figure).toBeVisible();
+    await figure.click();
+    await expect(dialog(page)).toBeVisible();
+    expect(page.url()).toBe(start);
+  });
+
+  test("tokenwise.sk's chat, on this site, can ask an open demo for the dialog", async ({ page }) => {
+    await factory(page);
+    await openDemo(page);
+    // The chat asks long after the page has loaded; here the page may still be hydrating, so ask until it listens.
+    await expect(async () => {
+      await page.evaluate(() => window.postMessage({ type: "tokenwise:save-web" }, window.location.origin));
+      await expect(dialog(page)).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
   });
 
   test("a saved look comes back on the saved web's link, and the tour never paints over it", async ({ page }) => {

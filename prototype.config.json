@@ -143,7 +143,7 @@
       "description": "Composable starter: landing, Google sign-in, dashboard, records grid and map — configured, not generated.",
       "landing": {
         "headline": "One configuration. A working prototype.",
-        "subheadline": "Explore the landing, sign in, and try a records workflow. Each chapter is an existing component, filled with the same content that powers search and AI discovery.",
+        "subheadline": "This is a demo of our prototype: change its texts, colours, font and pictures any way you like. To keep your edited web, press “Save this web” and sign in with your Google account.",
         "features": [
           {
             "icon": "star",
@@ -322,7 +322,7 @@
       "description": "Skladateľný štartér: úvodná stránka, prihlásenie cez Google, prehľad, tabuľka záznamov a mapa — nakonfigurované, nie generované.",
       "landing": {
         "headline": "Jedna konfigurácia. Funkčný prototyp.",
-        "subheadline": "Prejdite si úvodnú stránku, prihláste sa a vyskúšajte prácu so záznamami. Každá kapitola je hotový komponent, naplnený tým istým obsahom, ktorý čítajú vyhľadávače aj AI.",
+        "subheadline": "Toto je demo nášho prototypu: upravte si jeho texty, farby, písmo a obrázky, ako chcete. Ak si chcete upravený web ponechať, stlačte „Uložiť tento web“ a prihláste sa svojím účtom Google.",
         "features": [
           {
             "icon": "star",
@@ -501,7 +501,7 @@
       "description": "Skládací startér: úvodní stránka, přihlášení přes Google, přehled, tabulka záznamů a mapa — nakonfigurováno, ne generováno.",
       "landing": {
         "headline": "Jedna konfigurace. Funkční prototyp.",
-        "subheadline": "Projděte si úvodní stránku, přihlaste se a vyzkoušejte práci se záznamy. Každá kapitola je hotová komponenta, naplněná stejným obsahem, který čtou vyhledávače i AI.",
+        "subheadline": "Tohle je demo našeho prototypu: upravte si jeho texty, barvy, písmo a obrázky, jak chcete. Pokud si chcete upravený web ponechat, stiskněte „Uložit tento web“ a přihlaste se svým účtem Google.",
         "features": [
           {
             "icon": "star",
@@ -680,7 +680,7 @@
       "description": "Baukasten-Starter: Landingpage, Google-Anmeldung, Übersicht, Datentabelle und Karte — konfiguriert, nicht generiert.",
       "landing": {
         "headline": "Eine Konfiguration. Ein funktionierender Prototyp.",
-        "subheadline": "Sehen Sie sich die Landingpage an, melden Sie sich an und probieren Sie die Arbeit mit Einträgen aus. Jedes Kapitel ist eine fertige Komponente, gefüllt mit demselben Inhalt, den Suchmaschinen und KI lesen.",
+        "subheadline": "Das ist eine Demo unseres Prototyps: Ändern Sie Texte, Farben, Schrift und Bilder, wie Sie möchten. Um Ihre bearbeitete Website zu behalten, klicken Sie auf „Diese Website speichern“ und melden Sie sich mit Ihrem Google-Konto an.",
         "features": [
           {
             "icon": "star",
@@ -859,7 +859,7 @@
       "description": "Składany starter: strona startowa, logowanie przez Google, panel, tabela rekordów i mapa — skonfigurowane, nie wygenerowane.",
       "landing": {
         "headline": "Jedna konfiguracja. Działający prototyp.",
-        "subheadline": "Przejrzyj stronę startową, zaloguj się i wypróbuj pracę z rekordami. Każdy rozdział to gotowy komponent, wypełniony tą samą treścią, którą czytają wyszukiwarki i AI.",
+        "subheadline": "To demo naszego prototypu: zmień jego teksty, kolory, czcionkę i zdjęcia, jak chcesz. Aby zachować swoją stronę po zmianach, kliknij „Zapisz tę stronę” i zaloguj się kontem Google.",
         "features": [
           {
             "icon": "star",
@@ -1038,7 +1038,7 @@
       "description": "Összerakható kiindulás: nyitóoldal, Google-bejelentkezés, áttekintés, rekordtáblázat és térkép — beállítva, nem generálva.",
       "landing": {
         "headline": "Egy konfiguráció. Egy működő prototípus.",
-        "subheadline": "Nézze meg a nyitóoldalt, jelentkezzen be, és próbálja ki a rekordok kezelését. Minden fejezet kész komponens, ugyanazzal a tartalommal kitöltve, amelyet a keresők és az MI is olvasnak.",
+        "subheadline": "Ez a prototípusunk demója: alakítsa át a szövegeit, színeit, betűtípusát és képeit, ahogy szeretné. Ha meg szeretné tartani a szerkesztett weboldalt, kattintson a „Weboldal mentése” gombra, és jelentkezzen be Google-fiókjával.",
         "features": [
           {
             "icon": "star",
@@ -1217,7 +1217,7 @@
       "description": "Base modulaire : page d'accueil, connexion Google, tableau de bord, grille d'enregistrements et carte — configurée, pas générée.",
       "landing": {
         "headline": "Une configuration. Un prototype qui fonctionne.",
-        "subheadline": "Parcourez la page d'accueil, connectez-vous et essayez la gestion des enregistrements. Chaque chapitre est un composant existant, rempli du même contenu que lisent les moteurs de recherche et les IA.",
+        "subheadline": "Voici une démo de notre prototype : modifiez ses textes, couleurs, police et images comme vous le souhaitez. Pour garder votre site modifié, cliquez sur « Enregistrer ce site » et connectez-vous avec votre compte Google.",
         "features": [
           {
             "icon": "star",
@@ -1396,7 +1396,7 @@
       "description": "Base componible: página de inicio, acceso con Google, panel, tabla de registros y mapa — configurada, no generada.",
       "landing": {
         "headline": "Una configuración. Un prototipo que funciona.",
-        "subheadline": "Recorre la página de inicio, inicia sesión y prueba el trabajo con registros. Cada capítulo es un componente existente, con el mismo contenido que leen los buscadores y la IA.",
+        "subheadline": "Esta es una demo de nuestro prototipo: cambia sus textos, colores, fuente e imágenes como quieras. Para conservar tu web editada, pulsa «Guardar esta web» e inicia sesión con tu cuenta de Google.",
         "features": [
           {
             "icon": "star",
