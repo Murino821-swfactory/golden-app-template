@@ -60,7 +60,7 @@
     "tryTextsHint": "Kliknite na ktorýkoľvek text na stránke a napíšte vlastný. Na vašej stránke AI prepíše všetky texty podľa jedného pokynu.",
     "tryBrand": "Môj brand",
     "tryBrandWorking": "Čítam váš obrázok…",
-    "tryBrandHint": "Vaše farby, písmo a obrázok sú na stránke – len v tomto prehliadači, nič sa neodosiela. Pridajte logo ako priehľadný PNG a bude hore na stránke.",
+    "tryBrandHint": "Vaše farby, písmo a obrázok sú na stránke – len v tomto prehliadači, kým nestlačíte „Uložiť tento web“. Pridajte logo ako priehľadný PNG a bude hore na stránke.",
     "tryBrandFailed": "Tento obrázok sa nedá prečítať. Skúste PNG, JPG alebo WebP do 15 MB.",
     "tryTextsDock": "Kliknite na ktorýkoľvek text a prepíšte ho"
   },
@@ -327,7 +327,7 @@
     "keepsLead": "Čo uložíme",
     "keepsPage": "Vaše texty, farby, písmo, tmavý alebo svetlý režim a vzhľad tlačidla tak, ako sú teraz na obrazovke.",
     "keepsLink": "Váš web dostane vlastný odkaz. Uvidí ho každý, kto odkaz má.",
-    "keepsPictures": "Obrázky, ktoré ste pridali, zatiaľ ostávajú v tomto prehliadači a neukladajú sa.",
+    "keepsPictures": "Aj vaše obrázky: obrázok a logo, ktoré ste pridali cez „Môj brand“, a obrázky, ktoré ste vybrali cez „Zmeniť obraz“.",
     "termsAgree": "Súhlasím s <terms>obchodnými podmienkami</terms> a so <privacy>zásadami ochrany súkromia</privacy>.",
     "news": "Posielajte mi e-maily o nových funkciách a štatistikách môjho webu.",
     "signIn": "Prihlásiť sa cez Google a uložiť",

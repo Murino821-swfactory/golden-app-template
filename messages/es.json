@@ -60,7 +60,7 @@
     "tryTextsHint": "Haga clic en cualquier texto de la página y escriba el suyo. En su página, la IA reescribe todos los textos a partir de una sola instrucción.",
     "tryBrand": "Mi marca",
     "tryBrandWorking": "Leyendo su imagen…",
-    "tryBrandHint": "Sus colores, su tipografía y su imagen están en la página, solo en este navegador; no se envía nada. Añada su logotipo como PNG transparente para colocarlo arriba de la página.",
+    "tryBrandHint": "Sus colores, su tipografía y su imagen están en la página, solo en este navegador hasta que pulse «Guardar esta web». Añada su logotipo como PNG transparente para colocarlo arriba de la página.",
     "tryBrandFailed": "No se pudo leer esta imagen. Pruebe un PNG, JPG o WebP de menos de 15 MB.",
     "tryTextsDock": "Haga clic en cualquier texto y escriba el suyo"
   },
@@ -327,7 +327,7 @@
     "keepsLead": "Qué guardamos",
     "keepsPage": "Tus textos, colores, tipografía, modo oscuro o claro y el aspecto del botón, tal como están ahora en pantalla.",
     "keepsLink": "Tu web recibe su propio enlace. Cualquiera que tenga el enlace puede verla.",
-    "keepsPictures": "Las imágenes que añadiste se quedan por ahora en este navegador y no se guardan.",
+    "keepsPictures": "También tus imágenes: la imagen y el logotipo que añadiste con «Mi marca» y las imágenes que elegiste con «Cambiar imagen».",
     "termsAgree": "Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.",
     "news": "Enviadme correos sobre nuevas funciones y las estadísticas de mi web.",
     "signIn": "Iniciar sesión con Google y guardar",

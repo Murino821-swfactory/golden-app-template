@@ -3,8 +3,10 @@
  * The golden demo's "My brand" key (founder, 2026-11-27): the visitor drops their own picture
  * — a screenshot of their website, a brand board, a photo — and, if they have one, their logo
  * on a transparent background; the page takes on their brand at once. The demo's rule holds
- * (T-460): it all happens in this browser — no request, no cost, nothing saved. A reload brings
- * the demo back.
+ * (T-460): it all happens in this browser — no request, no cost. A reload brings the demo back;
+ * "Save this web" keeps the brand with the web, its picture and logo included (founder,
+ * 2026-12-02 — `lib/save-pictures.ts` reads their bytes, kept here as `blob`), and a saved web's
+ * link puts it back (`showSavedBrand`).
  *
  * What lands where: the palette → `cssBlocksForBrand` as the `brand` scheme (the thirty
  * palettes' own rule and AA gate); the side → `html[data-appearance]`; the headline's face →
@@ -27,13 +29,15 @@ import {
   type PaletteReading,
   type Pixels,
 } from "@/lib/brand-extract";
+import type { SavedBrand } from "@/lib/save-web";
 
 export interface BrandTry {
   colors: string[];
   appearance: "dark" | "light";
   font: { id: string; name: string; weight: number } | null;
-  image: { url: string; frameless: boolean } | null;
-  logo: { url: string } | null;
+  /** `blob`: the bytes the page shows, for "Save this web"; none for a saved web's own picture. */
+  image: { url: string; frameless: boolean; blob?: Blob } | null;
+  logo: { url: string; blob?: Blob } | null;
 }
 
 // ── The store the hero reads (outside React: the DOM changes with it) ───────────────────
@@ -100,14 +104,14 @@ function pixelsOf(image: HTMLImageElement): Pixels {
   return { data: context.getImageData(0, 0, width, height).data, width, height };
 }
 
-async function urlOfPixels(px: Pixels): Promise<string> {
+async function blobOfPixels(px: Pixels): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = px.width;
   canvas.height = px.height;
   canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(px.data), px.width, px.height), 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("The cut-out could not be drawn.");
-  return URL.createObjectURL(blob);
+  return blob;
 }
 
 /** The page's ten faces, at the weights each one has. */
@@ -176,7 +180,7 @@ export async function insertBrand(files: readonly File[]): Promise<BrandTry> {
   const read = loaded.map(({ image, url }, i) => {
     const px = pixelsOf(image);
     const svg = usable[i]!.type === "image/svg+xml";
-    return { px, url, logo: svg || isTransparent(px) };
+    return { px, url, file: usable[i]!, logo: svg || isTransparent(px) };
   });
   const picture = read.find((r) => !r.logo) ?? null;
   const logo = read.find((r) => r.logo) ?? null;
@@ -203,24 +207,50 @@ export async function insertBrand(files: readonly File[]): Promise<BrandTry> {
     // A page or a graphic stands on one flat colour: its key visual is cut out. A photo is shown whole.
     const box = palette.backgroundShare >= 0.35 ? keyVisualBox(picture.px, palette.background) : null;
     if (box) {
-      image = { url: await urlOfPixels(cutOut(picture.px, box, palette.background, palette.appearance === "dark")), frameless: true };
+      const cut = await blobOfPixels(cutOut(picture.px, box, palette.background, palette.appearance === "dark"));
+      image = { url: URL.createObjectURL(cut), frameless: true, blob: cut };
       URL.revokeObjectURL(picture.url);
     } else {
-      image = { url: picture.url, frameless: false };
+      image = { url: picture.url, frameless: false, blob: picture.file };
     }
   }
 
-  apply(css, palette, font, colors.length > 2);
+  apply(css, palette.appearance, font, colors.length > 2);
   const names = new Map<string, string>(FONT_FAMILIES.map((family) => [family.id, family.name]));
   const next: BrandTry = {
     colors,
     appearance: palette.appearance,
     font: font ? { id: font.font, name: names.get(font.font) ?? font.font, weight: font.weight } : null,
     image,
-    logo: logo ? { url: logo.url } : null,
+    logo: logo ? { url: logo.url, blob: logo.file } : null,
   };
   publish(next);
   return next;
+}
+
+/**
+ * A saved web's brand, put back on its link (`components/editorial/customer-texts.tsx`): the
+ * palette, the side, the headline's weight, and the picture and logo from their addresses on this
+ * site. The rest of the saved look — the face, the action's look, a palette chosen after the brand
+ * — is put on after it (`showLook`). Nothing is stored, as with "My brand" itself.
+ */
+export function showSavedBrand(saved: SavedBrand, fontId: string | undefined): void {
+  let shown: { css: string; colors: string[] };
+  try {
+    shown = brandCss(saved.colors);
+  } catch {
+    return; // Colours no page would ship: the saved web shows its other looks.
+  }
+  const weight = saved.weight ? { font: fontId ?? "", weight: saved.weight } : null;
+  apply(shown.css, saved.appearance, weight, shown.colors.length > 2);
+  const names = new Map<string, string>(FONT_FAMILIES.map((family) => [family.id, family.name]));
+  publish({
+    colors: shown.colors,
+    appearance: saved.appearance,
+    font: saved.weight && fontId ? { id: fontId, name: names.get(fontId) ?? fontId, weight: saved.weight } : null,
+    image: saved.image ? { url: saved.image.src, frameless: !saved.image.frame } : null,
+    logo: saved.logo ? { url: saved.logo } : null,
+  });
 }
 
 /** A logo drawn mostly in light ink needs a dark page under it. */
@@ -238,7 +268,7 @@ function isLightMark(px: Pixels): boolean {
 /** Writes the brand onto the document, exactly where the header's switches write — but keeps it
  * out of localStorage: the demo saves nothing, and a stored `brand` scheme would point at CSS
  * that is gone after a reload. The switches' events still fire, so their icons follow. */
-function apply(css: string, palette: PaletteReading, font: FontMatch | null, accented: boolean): void {
+function apply(css: string, appearance: "dark" | "light", font: Pick<FontMatch, "font" | "weight"> | null, accented: boolean): void {
   const html = document.documentElement;
   let style = document.getElementById("brand-try-css");
   if (!style) {
@@ -248,11 +278,11 @@ function apply(css: string, palette: PaletteReading, font: FontMatch | null, acc
   }
   style.textContent = css;
   html.dataset.scheme = "brand";
-  html.dataset.appearance = palette.appearance;
-  html.classList.toggle("dark", palette.appearance === "dark");
-  html.dataset.button = palette.appearance === "dark" ? "orbit" : "glow";
+  html.dataset.appearance = appearance;
+  html.classList.toggle("dark", appearance === "dark");
+  html.dataset.button = appearance === "dark" ? "orbit" : "glow";
   if (font) {
-    html.dataset.font = font.font;
+    if (font.font) html.dataset.font = font.font;
     html.dataset.brandDisplay = "";
     html.style.setProperty("--brand-display-weight", String(font.weight));
   }

@@ -24,7 +24,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Header (logo, colour, font, dark/light, button look, image transparency, image veil, language, cart, user) | `packages/shared-ui` — **one PR changes tokenwise.sk and every prototype**; bump its version. `components/layout/header.tsx` is only the adapter |
 | The look of the landing's action — the CTA button (glow, block, glass, orbit, marker) and its answer to the click | `prototype.config.json` → `theme.button` (omit = glow); the looks in `packages/shared-ui/buttons.css` and `src/theming/button-styles.ts`, the click in `src/theming/action-press.ts`; the action itself is whatever carries `data-cta` — see "The look of the landing's action" below |
 | How transparent the hero's picture is (a header button, 0 to 100 % in tens; founder 2026-11-25) | `packages/shared-ui/src/theming/image-transparency.ts` (steps), `ImageTransparencySwitcher.tsx`, `imageTransparencyStore`; the fade itself is `components/editorial/stage.css` (`.editorial-film::before`, keyed by `html[data-image-transparency]`); texts `imageTransparency`, `changeImageTransparencyLabel` in all 8 bundles; tests `tests/image-transparency.spec.ts` |
-| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
+| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored until "Save this web", which keeps the picture and logo too — `showSavedBrand` puts a saved brand back), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
 | "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
@@ -540,8 +540,8 @@ golden demo with their words in it.
   left on the build's: SEO metadata (`lib/seo.ts`) and the owner's inbox.
 - **Not yet (separate changes):** the language switcher still offers all eight languages (one
   without the customer's words falls back to the default); a preview's sample records seed the
-  golden demo's sandbox on the dashboard; the pictures of "Change image" and "My brand" are not
-  saved ("Save this web" saves the words, the visitor's edits included, and the look).
+  golden demo's sandbox on the dashboard. ("Save this web" saves the words, the visitor's edits
+  included, the look and — since 2026-12-02 — the pictures of "Change image" and "My brand".)
 - Tests: `tests/customer-texts-logic.spec.ts` (the rules, the token, the API address),
   `tests/customer-texts.spec.ts` (the words and the name on the page, the unseen wait, no request
   without a valid token, a failed or refused answer leaves the demo visible).
@@ -570,7 +570,8 @@ instead of loading it again, which would lose the edits. The hero's lead (`landi
 languages) says the demo is to be changed and how it is kept, naming the action. The dialog:
 
 - **What we keep** — the texts and the look; that the web gets its own link, which anyone who holds it can
-  open; that pictures are not saved.
+  open; the pictures too — "My brand"'s picture and logo and the ones picked with "Change image"
+  (`keepsPictures`, founder 2026-12-02: "obrázok sa neuloží" — until then it said they were not saved).
 - **The terms**, in a checkbox with links to tokenwise.sk's Terms and Privacy: the action does nothing
   before it is ticked (`saveView`), and the server refuses a save without it.
 - **E-mails about new features and the web's statistics**, in a second checkbox that is empty until the
@@ -598,7 +599,9 @@ downloads none of it (`tests/save-web.spec.ts` watches for the SDK, as `tests/si
 
 What is sent (`savedPage`, `saveBody`, pure): the app's name and every language's words the page shows,
 with the visitor's edits applied in the language on screen; the look (`savedLook`: palette, face, dark or
-light, the action's look — the config's own ids — and a brand's colours, never its pictures); the language
+light, the action's look — the config's own ids —, the hero's film and each card's picture where the visitor
+changed them (`lib/try-pictures.ts`, the store "Change image" writes), and a brand put in with "My brand"
+whenever it is on the page: its colours and headline weight, beside it the palette on screen); the language
 on screen (the saved web's link opens in it); the preview link the page was opened from, if any (that page
 is then the one kept); and the two answers of the dialog. **Edits are recorded as they happen**
 (`textChanges`): `lib/text-edit.ts` `restore` records each line's words when the caret leaves it,
@@ -609,10 +612,29 @@ the page's, not the customer's, and is not sent. **A saved look comes back:** th
 carries `look`, `customer-texts.tsx` shows it (`showLook`, shown, not stored) and marks
 `html[data-look-saved]`, and the tour of looks stops on it as on a brand. Texts: `saveWeb` in all 8 bundles.
 
+**The pictures are saved with the web (founder, 2026-12-02).** "My brand"'s picture and logo travel beside
+the page as bytes — `SaveBody.pictures` `{image?: {data, frame}, logo?: {data}}`, base64 — made ready by
+`lib/save-pictures.ts` while the dialog is read (the Google window opens inside the tap, so the tap awaits
+nothing; the save waits for them only after the sign-in). A picture that already fits (WebP, PNG or JPEG,
+≤ 1.4 MB / 1920 px; a logo ≤ 480 kB / 800 px) goes as it is, so a saved picture saved again is the same
+file; anything else — a large photo, an SVG logo — is drawn again smaller as a WebP (a PNG or JPEG where
+the browser draws none), keeping see-through parts. The bytes come from `BrandTry.image.blob` /
+`logo.blob`, kept when the brand was put in: tokenwise.sk's CSP (`connect-src 'self'`) refuses fetching a
+`blob:` address; a saved web's own picture is fetched back from this site. factory-web keeps them in the
+prototypes bucket and writes their addresses into the saved look — `brand.image {src, frame}`,
+`brand.logo`, always `/api/saved-web/<token>/<32 hex>.<webp|png|jpg>` — and `savedBrandToShow` takes no
+other address. On the saved web's link `customer-texts.tsx` puts back the brand first (`showSavedBrand`:
+palette, side, headline weight, picture, logo), then the rest of the look (`showLook`), then the film and
+the cards' pictures (`savedPicturesToShow` → `tryPictures.show`). A save put aside for a sign-in that leaves
+the page keeps its pictures when the tab has room for them, else it is put aside without them
+(`pendingSaveTexts`).
+
 Tests: `tests/save-web-logic.spec.ts` (the edits, the look, the body, the dialog's table, both halves of
 the save with the sign-in and the factory injected, the save put aside), `tests/save-web.spec.ts` (the
 action on the demo and on a preview, its place, the dialog and the terms, the empty e-mail box, "Get
-started", no request and no Firebase before the visitor acts, the saved look). **The sign-in and the save
+started", no request and no Firebase before the visitor acts, the saved look, a saved brand's picture and
+logo, the saved film and cards' pictures), `tests/save-pictures-logic.spec.ts` (what is sent as it is, what is
+drawn again). **The sign-in and the save
 are not run in a page test**: they need a Google account, and this repo has no way to play a signed-in
 visitor.
 
