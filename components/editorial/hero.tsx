@@ -156,6 +156,7 @@ function HeroOffers({ cards }: { cards: ListingCard[] }) {
 
 export function HeroSection() {
   const t = useTranslations("landing");
+  const saveT = useTranslations("saveWeb");
   const locale = useLocale();
   const content = useContent();
   const appName = useAppName();
@@ -286,10 +287,17 @@ export function HeroSection() {
               the look the visitor chose (`html[data-button]`, shared-ui's buttons.css). Its
               words and nothing else — the arrow left on 2026-11-25 (founder). On the golden
               demo it opens "Save this web" (founder, 2026-12-01), as the closing band's does. */}
+          {/* On the golden demo the action IS "Save this web", a little larger (founder,
+              2026-12-02: where "Get started" stood); `data-save-web` marks it. */}
           {href && (
-            <Button asChild size="lg" data-cta className="editorial-pill editorial-enter h-12 rounded-full px-6 text-sm [text-shadow:none]">
-              <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined}>
-                {content.cta?.label ?? t("cta")}
+            <Button
+              asChild
+              size="lg"
+              data-cta
+              className={`editorial-pill editorial-enter rounded-full [text-shadow:none] ${tryIt ? "h-14 px-8 text-base font-semibold" : "h-12 px-6 text-sm"}`}
+            >
+              <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined} data-save-web={tryIt ? "" : undefined}>
+                {tryIt ? saveT("cta") : (content.cta?.label ?? t("cta"))}
               </Link>
             </Button>
           )}

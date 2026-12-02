@@ -1,7 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { config } from "../lib/prototype-config";
 import {
   PENDING_SAVE_MS,
+  SAVE_WEB_MESSAGE,
+  isSaveWebRequest,
   lookToShow,
   parsePendingSave,
   saveApiUrl,
@@ -280,5 +284,35 @@ test.describe("a save put aside for a sign-in that leaves the page", () => {
     expect(parsePendingSave("not json", NOW)).toBeNull();
     expect(parsePendingSave(kept(NOW, { page: PAGE, locale: "en", terms: false, news: false }), NOW)).toBeNull();
     expect(parsePendingSave(kept(NOW, { locale: "en", terms: true }), NOW)).toBeNull();
+  });
+});
+
+test.describe("the project chat asks for the dialog (founder, 2026-12-02)", () => {
+  // tokenwise.sk's chat opened this page in a new tab and offers "Sign in with Google to save":
+  // it asks this tab for the dialog instead of loading the page again, which would lose the edits.
+  const own = "https://tokenwise.sk";
+
+  test("a request from the page's own site opens the dialog", () => {
+    expect(isSaveWebRequest({ type: SAVE_WEB_MESSAGE }, own, own)).toBe(true);
+  });
+
+  test("anything else, or a request from another site, is not one", () => {
+    expect(isSaveWebRequest({ type: SAVE_WEB_MESSAGE }, "https://evil.example", own)).toBe(false);
+    expect(isSaveWebRequest({ type: "other" }, own, own)).toBe(false);
+    expect(isSaveWebRequest(SAVE_WEB_MESSAGE, own, own)).toBe(false);
+    expect(isSaveWebRequest(null, own, own)).toBe(false);
+  });
+});
+
+test.describe("the golden demo says how its web is kept (founder, 2026-12-02)", () => {
+  test.skip(config.patterns.landing?.tryIt !== true, "only the golden demo offers Save this web");
+
+  test("in every language the hero's lead names the action that keeps the edited web", () => {
+    for (const locale of config.locales) {
+      const bundle = JSON.parse(readFileSync(resolve(__dirname, `../messages/${locale}.json`), "utf8")) as { saveWeb: { cta: string } };
+      const lead = config.content[locale]?.landing?.subheadline ?? "";
+      expect(lead, locale).toContain(bundle.saveWeb.cta);
+      expect(lead, locale).not.toMatch(/records workflow|AI discovery/);
+    }
   });
 });

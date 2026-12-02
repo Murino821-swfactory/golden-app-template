@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { config, contentFor } from "../lib/prototype-config";
 import { landingActionHref, landingActionPrefetch } from "../lib/landing-action";
+import { uiCopy } from "./ui-copy";
 
 test("landing next step follows the configured action, including customer routes", () => {
   expect(landingActionHref({ landing: { sections: ["hero"] }, cta: { href: "/analyze" } })).toBe("/analyze");
@@ -47,7 +48,9 @@ test("the hero offers the customer's configured next step", async ({ page }) => 
   await expect(action).toHaveCount(1);
   const renderedHref = await action.getAttribute("href");
   expect(renderedHref).toBe(href.startsWith("/") ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${href}` : href);
-  if (contentFor(config).cta) await expect(action).toHaveText(contentFor(config).cta!.label);
+  // The golden demo's action is "Save this web" (founder, 2026-12-02); a customer's page says its own words.
+  if (config.patterns.landing?.tryIt === true) await expect(action).toHaveText(uiCopy.saveWeb!.cta!);
+  else if (contentFor(config).cta) await expect(action).toHaveText(contentFor(config).cta!.label);
 });
 
 test("landing anchor CTAs have real targets", async ({ page }) => {
