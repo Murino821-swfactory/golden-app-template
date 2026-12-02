@@ -21,6 +21,8 @@ import { DISPLAY_H2 } from "./ui";
  */
 export function CtaSection() {
   const t = useTranslations("cta");
+  const saveT = useTranslations("saveWeb");
+  const tryIt = config.patterns.landing?.tryIt === true;
   const locale = useLocale();
   const copy = useContent().cta;
   const action = landingActionHref(config.patterns);
@@ -34,9 +36,10 @@ export function CtaSection() {
         <h2 className={`${DISPLAY_H2} mx-auto`}>{copy?.title ?? t("title")}</h2>
         <p className="mx-auto mt-3 max-w-2xl text-balance text-muted-foreground sm:text-lg">{copy?.subtitle ?? t("subtitle")}</p>
         {href && (
-          <Button asChild size="lg" data-cta className="editorial-pill mt-8 h-12 rounded-full px-6 text-sm">
-            <Link href={href} prefetch={landingActionPrefetch(action)} onClick={config.patterns.landing?.tryIt === true ? openSaveWeb : undefined}>
-              {copy?.label ?? t("action")}
+          // The golden demo's closing action is "Save this web" too, as large as the hero's (2026-12-02).
+          <Button asChild size="lg" data-cta className={`editorial-pill mt-8 rounded-full ${tryIt ? "h-14 px-8 text-base font-semibold" : "h-12 px-6 text-sm"}`}>
+            <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined}>
+              {tryIt ? saveT("cta") : (copy?.label ?? t("action"))}
             </Link>
           </Button>
         )}

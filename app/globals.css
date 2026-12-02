@@ -265,9 +265,3 @@ html[data-customer-texts="loading"] footer {
     visibility: visible;
   }
 }
-
-/* "Save this web" (2026-12-01) floats over the golden demo; while the visitor types into the
-   page ("Change texts") every press is a caret, so the action steps aside. */
-html[data-try-editing] .save-web-cta {
-  display: none;
-}

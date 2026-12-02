@@ -257,6 +257,17 @@ export function openSaveWeb(event: { preventDefault(): void }): void {
   saveDialog.open();
 }
 
+/**
+ * tokenwise.sk's project chat opens this page in a new tab and offers "Sign in with Google to
+ * save" (founder, 2026-12-02). Its button asks this tab for the dialog with a message rather than
+ * loading the page again, which would lose the visitor's edits. Only the page's own site may ask.
+ */
+export const SAVE_WEB_MESSAGE = "tokenwise:save-web";
+
+export function isSaveWebRequest(data: unknown, origin: string, ownOrigin: string): boolean {
+  return origin === ownOrigin && typeof data === "object" && data !== null && (data as { type?: unknown }).type === SAVE_WEB_MESSAGE;
+}
+
 // ── The save: sign in, then send ───────────────────────────────────────────────────────────
 
 /** What `signInWithGoogle` answers (`lib/sign-in-policy.ts` `SignInOutcome`). */
