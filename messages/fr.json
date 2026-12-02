@@ -60,7 +60,7 @@
     "tryTextsHint": "Cliquez sur n'importe quel texte de la page et écrivez le vôtre. Sur votre page, l'IA réécrit tous les textes à partir d'une seule consigne.",
     "tryBrand": "Ma marque",
     "tryBrandWorking": "Lecture de votre image…",
-    "tryBrandHint": "Vos couleurs, votre police et votre image sont sur la page – dans ce navigateur seulement, rien n'est envoyé. Ajoutez votre logo en PNG transparent pour le placer en haut de la page.",
+    "tryBrandHint": "Vos couleurs, votre police et votre image sont sur la page – dans ce navigateur seulement, jusqu'à ce que vous appuyiez sur « Enregistrer ce site ». Ajoutez votre logo en PNG transparent pour le placer en haut de la page.",
     "tryBrandFailed": "Cette image n'a pas pu être lue. Essayez un PNG, JPG ou WebP de moins de 15 Mo.",
     "tryTextsDock": "Cliquez sur n'importe quel texte et écrivez le vôtre"
   },
@@ -327,7 +327,7 @@
     "keepsLead": "Ce que nous gardons",
     "keepsPage": "Vos textes, vos couleurs, votre police, le mode sombre ou clair et l'apparence du bouton, tels qu'ils sont à l'écran maintenant.",
     "keepsLink": "Votre site reçoit son propre lien. Toute personne qui a le lien peut le voir.",
-    "keepsPictures": "Les images que vous avez ajoutées restent pour l'instant dans ce navigateur et ne sont pas enregistrées.",
+    "keepsPictures": "Vos images aussi : l'image et le logo ajoutés avec « Ma marque » et les images choisies avec « Changer l'image ».",
     "termsAgree": "J'accepte les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>.",
     "news": "Envoyez-moi des e-mails sur les nouvelles fonctionnalités et les statistiques de mon site.",
     "signIn": "Se connecter avec Google et enregistrer",
