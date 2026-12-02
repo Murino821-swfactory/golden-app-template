@@ -404,8 +404,12 @@ test.describe("the action's look — the click", () => {
     });
     expect(held.pressed).toBe(true);
     expect(held.url).toBe(startUrl);
-    // Then it goes where the action leads.
-    if (ACTION!.startsWith("#")) await expect(page).toHaveURL(new RegExp(`${ACTION}$`));
+    // Then it goes where the action leads. On the golden demo that is "Save this web" (founder,
+    // 2026-12-01): the dialog opens and the page stays, whatever route the link names.
+    if (config.patterns.landing?.tryIt === true) {
+      await expect(page.locator("[data-save-dialog]")).toBeVisible();
+      expect(page.url()).toBe(startUrl);
+    } else if (ACTION!.startsWith("#")) await expect(page).toHaveURL(new RegExp(`${ACTION}$`));
     else if (ACTION!.startsWith("/")) await expect(page).toHaveURL(new RegExp(`${ACTION!.slice(1)}/?$`));
     await expect.poll(async () => (await clicks(page)).length).toBe(2);
     const log = await clicks(page);

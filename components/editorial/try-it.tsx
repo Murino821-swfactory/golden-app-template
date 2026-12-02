@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Image as ImageIcon, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
 import { BRAND_ACCEPT } from "@/lib/brand-try";
 import { editTexts, textEdit } from "@/lib/text-edit";
-import { textChanges } from "@/lib/want-page";
+import { textChanges } from "@/lib/save-web";
 import { cn } from "@/lib/utils";
 
 /**
@@ -271,7 +271,7 @@ export function EditableText({
       onBlur={(event: FocusEvent<HTMLElement>) => {
         const typed = event.currentTarget.textContent?.trim() || null;
         setOwn(typed);
-        // "Want this page" saves the words as the visitor left them; an emptied line shows `text`.
+        // "Save this web" saves the words as the visitor left them; an emptied line shows `text`.
         textChanges.record(text, typed ?? text);
       }}
     >
