@@ -488,6 +488,13 @@ combination of colour, transparency, font, CTA and dark & light mode; the langua
 - **Which look:** `nextLook` (`lib/look-tour.ts`, pure): every control changes — a palette, a
   face, a look of the action and a transparency step drawn at random from the ones not on
   screen, and the other side. Never the language.
+- **At the end of the page, only the colour** (founder, 2026-12-03: "when I come to the end and
+  cannot scroll any further, change only the colours"): no section is left to arrive, so each
+  further scroll down by hand puts on another palette (`nextColour`, pure) and nothing else. One
+  gesture is one colour: a wheel gesture begins after a 250 ms pause and counts only if the page
+  already stood at its end (`atTheEnd`, pure) — the scroll that brings it down is not one; a swipe
+  counts after 24 px up from a touch that began at the end. Not while a dialog or the menu is open,
+  nor over the header. The visitor's pick, a brand and reduced motion end it as above.
 - **Shown, not kept:** `showLook` stores nothing, so a reload opens on the visitor's own look (or
   the config's first-visit look), and tokenwise.sk — the same origin — never inherits a look
   nobody chose.
@@ -500,7 +507,9 @@ combination of colour, transparency, font, CTA and dark & light mode; the langua
 - **Reduced motion:** no tour. `html[data-look-tour]` says the tour is listening.
 - Tests: `tests/look-tour.spec.ts` (each section by hand, all five change, the language stays; the
   header follows; nothing stored; reload; jumps and scrolling up; the visitor's pick, the veil and
-  "My brand"; a brand put on another way; reduced motion; no tour without `tryIt`),
+  "My brand"; a brand put on another way; at the end only the colour, one gesture one colour, a
+  swipe on a phone, not in the open menu, the pick still ends it; reduced motion; no tour without
+  `tryIt`),
   `tests/look-tour-logic.spec.ts`.
 
 ## A customer's texts on the golden demo (2026-11-27)
