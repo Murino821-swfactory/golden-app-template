@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import { showLook } from "@tokenwise/shared-ui";
-import { lookToShow } from "@/lib/save-web";
+import { showSavedBrand } from "@/lib/brand-try";
+import { galleryStore } from "@/lib/gallery";
+import { lookToShow, savedBrandToShow, savedPicturesToShow } from "@/lib/save-web";
+import { tryPictures } from "@/lib/try-pictures";
 import {
   CUSTOMER_TEXTS_TIMEOUT_MS,
   customerTexts,
@@ -18,6 +21,7 @@ import {
  * shell's bootstrap, so the demo's own words never flash first — `app/globals.css` keeps the
  * page unseen), `ready`, or `failed` — a failed request, a timeout or words that may not be
  * shown leave the demo as it is. Mounted by the shell for a `tryIt` build only; renders nothing.
+ * A saved web's answer also carries its look and the gallery's photos (2026-12-03), put back here.
  */
 export function CustomerTexts() {
   useEffect(() => {
@@ -41,12 +45,21 @@ export function CustomerTexts() {
       .then((words: unknown) => {
         const shown = customerTexts.show(words).ok;
         // A page the visitor saved ("Save this web") keeps the look they saved, and the tour of
-        // looks never paints over it (`look-tour.tsx`).
-        const look = shown ? lookToShow((words as { look?: unknown }).look) : null;
-        if (active && look) {
-          showLook(look);
+        // looks never paints over it (`look-tour.tsx`). Its brand goes on first — the palette, the
+        // picture and the logo — so a face, an action's look or a palette chosen after it wins.
+        const saved = shown ? (words as { look?: unknown }).look : undefined;
+        const look = lookToShow(saved);
+        const brand = savedBrandToShow(saved);
+        const pictures = savedPicturesToShow(saved);
+        if (active && (look || brand || pictures)) {
+          if (brand) showSavedBrand(brand, look?.font);
+          if (look) showLook(look);
+          if (pictures) tryPictures.show(pictures);
           root.setAttribute("data-look-saved", "");
         }
+        // The gallery's photos the customer saved with the web (`lib/gallery.ts`), in their places.
+        const gallery = shown ? (words as { gallery?: unknown }).gallery : undefined;
+        if (active && gallery !== undefined) galleryStore.show(gallery);
         settle(shown ? "ready" : "failed");
       })
       .catch(() => settle("failed"))

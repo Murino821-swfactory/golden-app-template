@@ -7,16 +7,26 @@ import {
   SAVE_WEB_MESSAGE,
   isSaveWebRequest,
   lookToShow,
+  openSaveWeb,
   parsePendingSave,
+  pendingSaveTexts,
   saveApiUrl,
   saveBody,
+  saveDialog,
+  saveRequest,
+  saveRoute,
   saveView,
   savedAnswer,
   savedLook,
+  savedBrandToShow,
   savedPage,
+  savedPicturesToShow,
   sendSave,
+  sendVersion,
   signInToSave,
   textChanges,
+  versionBody,
+  withPreview,
   withTextChanges,
   type SaveBody,
 } from "../lib/save-web";
@@ -88,17 +98,30 @@ test.describe("savedLook", () => {
     });
   });
 
-  test("a brand on screen is saved as its colours, never its pictures", () => {
-    const brand = { colors: ["#101820", "#f2aa4c", "#ffffff"], appearance: "dark" as const, font: null, image: { url: "blob:x", frameless: false }, logo: null };
+  test("a brand is saved with its colours and its headline's weight — under another palette too, with that palette", () => {
+    const colors = ["#101820", "#f2aa4c", "#ffffff"];
+    const brand = { colors, font: { id: "montserrat", name: "Montserrat", weight: 700 } };
     expect(savedLook({ scheme: "brand", appearance: "dark" }, brand)).toEqual({
       appearance: "dark",
-      brand: { colors: ["#101820", "#f2aa4c", "#ffffff"] },
+      brand: { colors, display: { weight: 700 } },
     });
-    // A brand the page no longer wears is not saved.
-    expect(savedLook({ scheme: "midnight-teal-ocean-mist", appearance: "dark" }, brand)).toEqual({
+    // "Change colour" after "My brand": the picture is still on the page, so the brand is kept —
+    // and the palette on screen with it.
+    expect(savedLook({ scheme: "midnight-teal-ocean-mist", appearance: "dark" }, { colors, font: null })).toEqual({
       scheme: "midnight-teal-ocean-mist",
       appearance: "dark",
+      brand: { colors },
     });
+    expect(savedLook({ scheme: "brand", appearance: "dark" }, { colors: ["#101820"], font: null })).toEqual({ appearance: "dark" });
+  });
+
+  test("the hero's film and the cards' pictures the visitor picked are saved; what they did not touch is not", () => {
+    expect(savedLook({ appearance: "dark" }, null, { film: "cafe-blue-hour", cards: { 0: "orbit-tiles", 2: "pulse-ring" } })).toEqual({
+      appearance: "dark",
+      film: "cafe-blue-hour",
+      cards: ["orbit-tiles", null, "pulse-ring"],
+    });
+    expect(savedLook({ appearance: "dark" }, null, { film: null, cards: {} })).toEqual({ appearance: "dark" });
   });
 });
 
@@ -116,6 +139,46 @@ test.describe("lookToShow", () => {
     expect(lookToShow({ scheme: "neon-pink", appearance: "sepia" })).toBeNull();
     expect(lookToShow("dark")).toBeNull();
     expect(lookToShow(undefined)).toBeNull();
+  });
+});
+
+test.describe("a saved web's pictures come back (founder, 2026-12-02)", () => {
+  const SRC = `/api/saved-web/${"Pw7_previewToken-0001x"}/${"a".repeat(32)}.webp`;
+  const LOGO = SRC.replace(".webp", ".png");
+  const COLORS = ["#040501", "#f5f5f4", "#789513", "#4e5d0b"];
+
+  test("a saved brand comes back with its picture, its logo and its headline's weight", () => {
+    expect(savedBrandToShow({ appearance: "light", brand: { colors: COLORS, display: { weight: 700 }, image: { src: SRC, frame: false }, logo: LOGO } })).toEqual({
+      colors: COLORS,
+      appearance: "light",
+      weight: 700,
+      image: { src: SRC, frame: false },
+      logo: LOGO,
+    });
+    expect(savedBrandToShow({ brand: { colors: COLORS } })).toEqual({ colors: COLORS, appearance: "dark" });
+  });
+
+  test("a picture comes only from the saved web's own folder on this site", () => {
+    const foreign = { appearance: "dark", brand: { colors: COLORS, image: { src: "https://evil.example/x.webp", frame: true }, logo: "javascript:alert(1)" } };
+    expect(savedBrandToShow(foreign)).toEqual({ colors: COLORS, appearance: "dark" });
+    for (const src of ["//evil.example/api/saved-web/x/y.webp", `/api/saved-web/short/${"a".repeat(32)}.webp`, SRC.replace(".webp", ".svg"), `${SRC}?x=1`]) {
+      expect(savedBrandToShow({ brand: { colors: COLORS, logo: src } })).toEqual({ colors: COLORS, appearance: "dark" });
+    }
+  });
+
+  test("no brand, or one of fewer than two colours, is nothing to put back", () => {
+    expect(savedBrandToShow({ appearance: "dark" })).toBeNull();
+    expect(savedBrandToShow({ brand: { colors: ["#000000"] } })).toBeNull();
+    expect(savedBrandToShow("brand")).toBeNull();
+  });
+
+  test("the hero's film and the cards' pictures come back when they are the page's own", () => {
+    expect(savedPicturesToShow({ film: "cafe-blue-hour", cards: ["orbit-tiles", null, "pulse-ring", "a-loop-nobody-made"] })).toEqual({
+      film: "cafe-blue-hour",
+      cards: { 0: "orbit-tiles", 2: "pulse-ring" },
+    });
+    expect(savedPicturesToShow({ film: "a-film-nobody-made", cards: "orbit-tiles" })).toBeNull();
+    expect(savedPicturesToShow(undefined)).toBeNull();
   });
 });
 
@@ -154,6 +217,12 @@ test.describe("saveBody", () => {
 
   test("a page opened from a preview link names the link, so that page is the one kept", () => {
     expect(saveBody(PAGE, "en", "Pw7_previewToken-0001x", false)).toEqual({ page: PAGE, locale: "en", preview: "Pw7_previewToken-0001x", terms: true, news: false });
+  });
+
+  test("the brand's pictures go beside the page, and only when there are some", () => {
+    const pictures = { image: { data: "UklGRg==", frame: false }, logo: { data: "iVBORw==" } };
+    expect(saveBody(PAGE, "en", null, false, pictures)).toEqual({ page: PAGE, locale: "en", terms: true, news: false, pictures });
+    expect(saveBody(PAGE, "en", null, false, {})).toEqual({ page: PAGE, locale: "en", terms: true, news: false });
   });
 });
 
@@ -247,6 +316,42 @@ test.describe("sendSave", () => {
     expect(result).toBe("failed");
     expect(went).toEqual([]);
   });
+
+  // The gallery (2026-12-03): the photos are uploaded once the visitor is signed in, and the page
+  // is sent with their stored addresses.
+  const GALLERY = { cards: [null, "https://firebasestorage.googleapis.com/v0/b/b/o/p1?alt=media&token=t"], photos: [] };
+  const withUpload = async (upload: () => Promise<typeof GALLERY | null>, token: string | null = "id-token") => {
+    const posted: SaveBody[] = [];
+    let uploads = 0;
+    const result = await sendSave(
+      {
+        idToken: async () => token,
+        upload: () => (uploads++, upload()),
+        post: async (_idToken, body) => (posted.push(body), SAVED),
+        go: () => undefined,
+      },
+      BODY
+    );
+    return { result, posted, uploads };
+  };
+
+  test("the gallery's photos go up after the sign-in, and the page carries their stored addresses", async () => {
+    const { result, posted } = await withUpload(async () => GALLERY);
+    expect(result).toBe("saved");
+    expect(posted).toEqual([{ ...BODY, page: { ...BODY.page, gallery: GALLERY } }]);
+  });
+
+  test("a page with no photos is sent as it is", async () => {
+    expect(await withUpload(async () => null)).toEqual({ result: "saved", posted: [BODY], uploads: 1 });
+  });
+
+  test("an upload that fails saves nothing: the visitor tries again", async () => {
+    expect(await withUpload(async () => Promise.reject(new Error("storage/unauthorized")))).toEqual({ result: "failed", posted: [], uploads: 1 });
+  });
+
+  test("nobody signed in uploads nothing", async () => {
+    expect(await withUpload(async () => GALLERY, null)).toEqual({ result: "failed", posted: [], uploads: 0 });
+  });
 });
 
 test.describe("addresses and answers", () => {
@@ -285,6 +390,19 @@ test.describe("a save put aside for a sign-in that leaves the page", () => {
     expect(parsePendingSave(kept(NOW, { page: PAGE, locale: "en", terms: false, news: false }), NOW)).toBeNull();
     expect(parsePendingSave(kept(NOW, { locale: "en", terms: true }), NOW)).toBeNull();
   });
+
+  test("keeps its pictures, and is put aside without them when the tab has no room for them", () => {
+    const pictures = { image: { data: "UklGRg==", frame: true } };
+    const withPictures = saveBody(PAGE, "en", null, false, pictures);
+    const texts = pendingSaveTexts(withPictures, NOW);
+    // First the whole save, then the same save without its pictures — never the other way round.
+    expect(texts.map((text) => parsePendingSave(text, NOW))).toEqual([withPictures, BODY]);
+    expect(pendingSaveTexts(BODY, NOW).map((text) => parsePendingSave(text, NOW))).toEqual([BODY]);
+  });
+
+  test("a picture put aside that is not one is dropped, the save is kept", () => {
+    expect(parsePendingSave(kept(NOW, { ...BODY, pictures: { image: { data: 7 } } }), NOW)).toEqual(BODY);
+  });
 });
 
 test.describe("the project chat asks for the dialog (founder, 2026-12-02)", () => {
@@ -314,5 +432,126 @@ test.describe("the golden demo says how its web is kept (founder, 2026-12-02)", 
       expect(lead, locale).toContain(bundle.saveWeb.cta);
       expect(lead, locale).not.toMatch(/records workflow|AI discovery/);
     }
+  });
+});
+
+// ── A new version of the customer's own web (founder, 2026-12-03) ──────────────────────────
+// "If I went all the way to the customer portal, opened my web, made changes and clicked Save
+// this web, it must not ask me to sign in but save a new version straight away." Chosen the same
+// day: a new version at a new link, the previous one under "Earlier webs"; the customer stays on
+// the page with "Saved ✓".
+
+test.describe("where a click on Save this web goes", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+
+  test("the customer's own web, opened signed in, is saved at once as a new version", () => {
+    expect(saveRoute(true, TOKEN)).toBe("version");
+  });
+
+  test("a visitor who is not signed in, or a page that is no saved web, asks in the dialog", () => {
+    expect(saveRoute(false, TOKEN)).toBe("dialog");
+    expect(saveRoute(false, null)).toBe("dialog");
+    expect(saveRoute(true, null)).toBe("dialog");
+  });
+
+  test("the page's action asks; with nobody to decide, the dialog opens", () => {
+    saveRequest.handle(null);
+    saveDialog.close();
+    openSaveWeb({ preventDefault: () => undefined });
+    expect(saveDialog.get()).toBe(true);
+    saveDialog.close();
+  });
+
+  test("the page's action is decided by its handler, which may open no dialog at all", () => {
+    let asked = 0;
+    saveRequest.handle(() => void asked++);
+    saveDialog.close();
+    let prevented = false;
+    openSaveWeb({ preventDefault: () => void (prevented = true) });
+    expect({ asked, prevented, open: saveDialog.get() }).toEqual({ asked: 1, prevented: true, open: false });
+    saveRequest.handle(null);
+  });
+});
+
+test.describe("versionBody", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+
+  test("the page, the language on screen and the web it is a version of — no agreement asked again, no e-mail answer", () => {
+    expect(versionBody(PAGE, "sk", TOKEN)).toEqual({ page: PAGE, locale: "sk", preview: TOKEN, version: true });
+  });
+
+  test("the brand's pictures go beside the page, and only when there are some", () => {
+    const pictures = { image: { data: "UklGRg==", frame: true } };
+    expect(versionBody(PAGE, "en", TOKEN, pictures)).toEqual({ page: PAGE, locale: "en", preview: TOKEN, version: true, pictures });
+    expect(versionBody(PAGE, "en", TOKEN, {})).toEqual({ page: PAGE, locale: "en", preview: TOKEN, version: true });
+  });
+});
+
+test.describe("sendVersion", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+  const NEW = "Nw8_newVersionToken-0002y";
+  const VERSION = versionBody(PAGE, "en", TOKEN);
+  const SAVED = { status: 200, body: { status: "saved", token: NEW, path: `/demo/golden/?preview=${NEW}`, portal: "/dashboard", skipped: 0 } };
+  const run = async (answer: { status: number; body: unknown } | Error, token: string | null = "id-token", upload?: () => Promise<unknown>) => {
+    const posted: [string, unknown][] = [];
+    const result = await sendVersion(
+      {
+        idToken: async () => token,
+        ...(upload ? { upload: upload as () => Promise<null> } : {}),
+        post: async (idToken, body) => {
+          posted.push([idToken, body]);
+          if (answer instanceof Error) throw answer;
+          return answer;
+        },
+      },
+      VERSION
+    );
+    return { result, posted };
+  };
+
+  test("the version goes to the factory with the visitor's own token; the answer names the new web and the portal", async () => {
+    expect(await run(SAVED)).toEqual({ result: { status: "saved", preview: NEW, portal: "/dashboard" }, posted: [["id-token", VERSION]] });
+  });
+
+  test("a web that is not the visitor's, or no agreement on record, is asked in the dialog", async () => {
+    expect((await run({ status: 409, body: { status: "not-yours" } })).result).toEqual({ status: "dialog" });
+    // A factory that does not know versions yet asks for the agreement: the dialog, as before.
+    expect((await run({ status: 400, body: { status: "terms" } })).result).toEqual({ status: "dialog" });
+  });
+
+  test("a full account is told so; any other refusal is a failure to try again", async () => {
+    expect((await run({ status: 409, body: { status: "limit", max: 10 } })).result).toEqual({ status: "limit" });
+    for (const answer of [{ status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
+      expect((await run(answer)).result).toEqual({ status: "failed" });
+    }
+  });
+
+  test("an answer that would lead off this site, or names no web, is a failure", async () => {
+    expect((await run({ status: 200, body: { ...SAVED.body, portal: "https://evil.example/dashboard" } })).result).toEqual({ status: "failed" });
+    expect((await run({ status: 200, body: { ...SAVED.body, token: "../x" } })).result).toEqual({ status: "failed" });
+  });
+
+  test("nobody signed in sends nothing", async () => {
+    expect(await run(SAVED, null)).toEqual({ result: { status: "failed" }, posted: [] });
+  });
+
+  test("the gallery's photos go up first, and the version carries their stored addresses", async () => {
+    const gallery = { cards: [null], photos: ["https://firebasestorage.googleapis.com/v0/b/b/o/p1?alt=media&token=t"] };
+    const { result, posted } = await run(SAVED, "id-token", async () => gallery);
+    expect(result).toEqual({ status: "saved", preview: NEW, portal: "/dashboard" });
+    expect(posted).toEqual([["id-token", { ...VERSION, page: { ...VERSION.page, gallery } }]]);
+  });
+
+  test("an upload that fails saves nothing", async () => {
+    expect(await run(SAVED, "id-token", async () => Promise.reject(new Error("storage/unauthorized")))).toEqual({ result: { status: "failed" }, posted: [] });
+  });
+});
+
+test.describe("the page's address after a new version", () => {
+  test("names the new web, so a reload and the next save start from it", () => {
+    expect(withPreview("https://tokenwise.sk/demo/golden/sk?preview=old_token_000000000001&x=1#blog", "Nw8_newVersionToken-0002y")).toBe(
+      "/demo/golden/sk?preview=Nw8_newVersionToken-0002y&x=1#blog"
+    );
+    expect(withPreview("https://tokenwise.sk/demo/golden/", "Nw8_newVersionToken-0002y")).toBe("/demo/golden/?preview=Nw8_newVersionToken-0002y");
   });
 });

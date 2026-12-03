@@ -60,9 +60,19 @@
     "tryTextsHint": "Klicken Sie auf einen beliebigen Text der Seite und schreiben Sie Ihren eigenen. Auf Ihrer Seite schreibt die KI alle Texte nach einer Anweisung um.",
     "tryBrand": "Meine Marke",
     "tryBrandWorking": "Ihr Bild wird gelesen…",
-    "tryBrandHint": "Ihre Farben, Ihre Schrift und Ihr Bild sind auf der Seite – nur in diesem Browser, nichts wird gesendet. Fügen Sie Ihr Logo als transparentes PNG hinzu, dann steht es oben auf der Seite.",
+    "tryBrandHint": "Ihre Farben, Ihre Schrift und Ihr Bild sind auf der Seite – nur in diesem Browser, bis Sie „Diese Website speichern“ drücken. Fügen Sie Ihr Logo als transparentes PNG hinzu, dann steht es oben auf der Seite.",
     "tryBrandFailed": "Dieses Bild ließ sich nicht lesen. Versuchen Sie PNG, JPG oder WebP unter 15 MB.",
-    "tryTextsDock": "Beliebigen Text anklicken und überschreiben"
+    "tryTextsDock": "Beliebigen Text anklicken und überschreiben",
+    "galleryInsert": "Foto einfügen",
+    "galleryChange": "Foto ändern",
+    "galleryRemove": "Foto entfernen",
+    "galleryAdd": "Fotos hinzufügen",
+    "galleryLabel": "Ihre Fotos",
+    "galleryPhotoAlt": "Ihr Foto {n}",
+    "galleryWorking": "Ihre Fotos werden vorbereitet…",
+    "galleryHint": "Ihre Fotos sind in diesem Browser auf der Seite. Speichern Sie die Website, dann bleiben sie darin.",
+    "galleryFailed": "Diese Datei ließ sich nicht als Foto lesen. Versuchen Sie JPG, PNG oder WebP unter 25 MB.",
+    "galleryFull": "Die Galerie fasst {max} Fotos. Entfernen Sie eines, um ein weiteres hinzuzufügen."
   },
   "features": {
     "title": "Funktionen",
@@ -273,6 +283,12 @@
     "showMap": "Auf der Karte zeigen",
     "hideMap": "Karte ausblenden"
   },
+  "blog": {
+    "readArticle": "Artikel lesen",
+    "minutesRead": "{minutes} Min. Lesezeit",
+    "allArticles": "Alle Artikel",
+    "moreArticles": "Weitere Artikel"
+  },
   "map": {
     "title": "Interaktive Karte",
     "loadError": "Die Karte konnte nicht geladen werden.",
@@ -327,7 +343,7 @@
     "keepsLead": "Was wir speichern",
     "keepsPage": "Ihre Texte, Farben, Schrift, Dunkel oder Hell und das Aussehen der Schaltfläche, so wie sie jetzt auf dem Bildschirm sind.",
     "keepsLink": "Ihre Website bekommt einen eigenen Link. Wer den Link hat, kann sie sehen.",
-    "keepsPictures": "Bilder, die Sie hinzugefügt haben, bleiben vorerst in diesem Browser und werden nicht gespeichert.",
+    "keepsPictures": "Auch Ihre Bilder: das Bild und das Logo, die Sie mit „Meine Marke“ hinzugefügt haben, die Bilder, die Sie mit „Bild ändern“ gewählt haben, und die Fotos in Ihrer Galerie.",
     "termsAgree": "Ich stimme den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
     "news": "Senden Sie mir E-Mails zu neuen Funktionen und zur Statistik meiner Website.",
     "signIn": "Mit Google anmelden und speichern",
@@ -335,6 +351,9 @@
     "working": "Ihre Website wird gespeichert…",
     "limit": "Sie haben bereits zehn Websites gespeichert. Öffnen Sie eine davon im Portal und speichern Sie sie erneut.",
     "failed": "Die Website konnte nicht gespeichert werden. Versuchen Sie es in einer Minute erneut.",
+    "versionWorking": "Eine neue Version Ihrer Website wird gespeichert…",
+    "versionSaved": "Gespeichert ✓ Das ist jetzt die neueste Version in Ihrem Portal.",
+    "backToPortal": "Zurück zu meinem Portal",
     "close": "Schließen"
   }
 }

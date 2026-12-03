@@ -15,12 +15,22 @@
  *
  * What is saved: the name and the words the page shows — with the visitor's own edits ("Change
  * texts", recorded here as they happen) — and the look on screen: palette, typeface, dark or light,
- * the action's look, and a brand's colours. Pictures are not: a picture the visitor dropped lives
- * only in their browser, and a saved web has no storage for files.
+ * the action's look, the hero's film and the cards' pictures the visitor picked ("Change image"),
+ * and a brand ("My brand"): its colours, its headline's weight, and — beside the page, as bytes
+ * (`lib/save-pictures.ts`) — its picture and logo (founder, 2026-12-02: "obrázok sa neuloží"). The
+ * factory keeps the pictures with the web and the saved look names them at the site's own
+ * addresses (`/api/saved-web/<token>/<file>`), which a saved web's link puts back on the page.
+ * Since 2026-12-03 also the photos of the features section's gallery (`lib/gallery.ts`): uploaded
+ * once the visitor is signed in (`SendDeps.upload`) and sent as their stored addresses.
+ *
+ * A new version (founder, 2026-12-03): the customer who opened their own saved web from the portal,
+ * signed in, is not asked again — "Save this web" saves the page at once as a NEW version of that web
+ * at a new link (`saveRoute`, `versionBody`, `sendVersion`), the previous one stays under the portal's
+ * "Earlier webs", and the customer stays on the page with "Saved ✓" (`versionSave`). The factory
+ * decides whose web it is: a web that is not the visitor's sends them to the dialog after all.
  */
 import {
   APPEARANCES,
-  BRAND_SCHEME_ID,
   BUTTON_STYLE_IDS,
   COLOR_SCHEME_IDS,
   FONT_IDS,
@@ -29,7 +39,12 @@ import {
   type ColorSchemeId,
   type FontId,
 } from "@tokenwise/shared-ui/theming";
+import { CARD_LOOPS, type CardLoopName } from "./editorial";
+import type { SavedGallery } from "./gallery";
+import { HERO_FILMS, type HeroFilmName } from "./hero-film";
+import { PREVIEW_TOKEN } from "./customer-texts";
 import type { PrototypeConfig } from "./prototype-config";
+import type { TryPictures } from "./try-pictures";
 
 export const TERMS_URL = "https://tokenwise.sk/terms";
 export const PRIVACY_URL = "https://tokenwise.sk/privacy";
@@ -102,24 +117,39 @@ export interface LookOnScreen {
 }
 
 /** The look a saved page keeps: the config's own keys (`theme.colorScheme`, `theme.appearance`,
- * `theme.button`, `patterns.landing.font`, `theme.brand.colors`). */
+ * `theme.button`, `patterns.landing.font`, `patterns.landing.film`, `theme.brand`), and the cards'
+ * pictures by card. A brand's picture and logo travel beside it (`SaveBody.pictures`); the factory
+ * writes their addresses into the look it keeps. */
 export interface SavedLook {
   scheme?: ColorSchemeId;
   font?: FontId;
   appearance: Appearance;
   button?: ButtonStyleId;
-  brand?: { colors: string[] };
+  film?: HeroFilmName;
+  /** Each feature card's picture, by card; null where the card wears what it started with. */
+  cards?: (CardLoopName | null)[];
+  brand?: { colors: string[]; display?: { weight: number } };
+}
+
+/** What `savedLook` reads of a brand put in with "My brand" (`lib/brand-try.ts` `BrandTry`). */
+export interface BrandOnScreen {
+  colors: readonly string[];
+  font: { weight: number } | null;
 }
 
 const oneOf = <T extends string>(ids: readonly T[], value: string | undefined): T | undefined =>
   value !== undefined && (ids as readonly string[]).includes(value) ? (value as T) : undefined;
 
+const HEX = /^#?[0-9A-Fa-f]{6}$/;
+
 /**
  * Pure: the look to keep. Only the page's own ids; the picture's transparency is a visitor's
- * control, not a config key. A brand on screen is kept as its colours (`theme.brand.colors`,
- * 2–19), never its pictures, which exist only in this browser.
+ * control, not a config key. A brand put in with "My brand" is kept with its colours (2–19) and its
+ * headline's weight whenever it is on the page — its picture stays on the page under another
+ * palette too, so that palette is kept beside it. The film and the cards' pictures are kept only
+ * where the visitor changed them.
  */
-export function savedLook(screen: LookOnScreen, brand: { colors: readonly string[] } | null): SavedLook {
+export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pictures?: TryPictures): SavedLook {
   const look: SavedLook = { appearance: oneOf(APPEARANCES, screen.appearance) ?? "dark" };
   const scheme = oneOf(COLOR_SCHEME_IDS, screen.scheme);
   const font = oneOf(FONT_IDS, screen.font);
@@ -127,9 +157,18 @@ export function savedLook(screen: LookOnScreen, brand: { colors: readonly string
   if (scheme) look.scheme = scheme;
   if (font) look.font = font;
   if (button) look.button = button;
-  if (screen.scheme === BRAND_SCHEME_ID && brand) {
-    const colors = brand.colors.filter((color) => /^#?[0-9A-Fa-f]{6}$/.test(color)).slice(0, 19);
-    if (colors.length >= 2) look.brand = { colors };
+  const film = pictures?.film ? oneOf(HERO_FILMS, pictures.film) : undefined;
+  if (film) look.film = film;
+  const indexes = Object.keys(pictures?.cards ?? {}).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < 12);
+  if (pictures && indexes.length) {
+    look.cards = Array.from({ length: Math.max(...indexes) + 1 }, (_, i) => oneOf(CARD_LOOPS, pictures.cards[i]) ?? null);
+  }
+  if (brand) {
+    const colors = brand.colors.filter((color) => HEX.test(color)).slice(0, 19);
+    if (colors.length >= 2) {
+      look.brand = { colors };
+      if (brand.font) look.brand.display = { weight: brand.font.weight };
+    }
   }
   return look;
 }
@@ -154,12 +193,64 @@ export function lookToShow(value: unknown): Partial<Pick<SavedLook, "scheme" | "
   return Object.keys(look).length ? look : null;
 }
 
+// ── A saved web's pictures, put back ───────────────────────────────────────────────────────
+
+/** A picture the factory keeps with a saved web: its own folder on this site, a name of its bytes. */
+const SAVED_PICTURE = /^\/api\/saved-web\/[A-Za-z0-9_-]{20,64}\/[a-f0-9]{32}\.(webp|png|jpg)$/;
+
+export interface SavedBrand {
+  colors: string[];
+  appearance: Appearance;
+  weight?: number;
+  image?: { src: string; frame: boolean };
+  logo?: string;
+}
+
+/**
+ * Pure: the brand a saved web's look carries → the brand to put back on the page ("My brand",
+ * `lib/brand-try.ts` `showSavedBrand`), or null. A picture comes only from the saved web's own
+ * folder on this site: an address that is anything else is dropped, the brand kept.
+ */
+export function savedBrandToShow(value: unknown): SavedBrand | null {
+  if (!isRecord(value) || !isRecord(value.brand) || !Array.isArray(value.brand.colors)) return null;
+  const brand = value.brand;
+  const colors = (brand.colors as unknown[]).filter((c): c is string => typeof c === "string" && HEX.test(c)).slice(0, 19);
+  if (colors.length < 2) return null;
+  const shown: SavedBrand = { colors, appearance: oneOf(APPEARANCES, typeof value.appearance === "string" ? value.appearance : undefined) ?? "dark" };
+  const weight = isRecord(brand.display) ? brand.display.weight : undefined;
+  if (typeof weight === "number" && Number.isInteger(weight) && weight >= 100 && weight <= 900) shown.weight = weight;
+  if (isRecord(brand.image) && typeof brand.image.src === "string" && SAVED_PICTURE.test(brand.image.src)) {
+    shown.image = { src: brand.image.src, frame: brand.image.frame !== false };
+  }
+  if (typeof brand.logo === "string" && SAVED_PICTURE.test(brand.logo)) shown.logo = brand.logo;
+  return shown;
+}
+
+/** Pure: the hero's film and the cards' pictures a saved look carries, where they are the page's own. */
+export function savedPicturesToShow(value: unknown): Partial<TryPictures> | null {
+  if (!isRecord(value)) return null;
+  const shown: { film?: HeroFilmName; cards?: Record<number, CardLoopName> } = {};
+  const film = oneOf(HERO_FILMS, typeof value.film === "string" ? value.film : undefined);
+  if (film) shown.film = film;
+  if (Array.isArray(value.cards)) {
+    const cards: Record<number, CardLoopName> = {};
+    value.cards.slice(0, 12).forEach((card, i) => {
+      const loop = oneOf(CARD_LOOPS, typeof card === "string" ? card : undefined);
+      if (loop) cards[i] = loop;
+    });
+    if (Object.keys(cards).length) shown.cards = cards;
+  }
+  return Object.keys(shown).length ? shown : null;
+}
+
 // ── What is sent ───────────────────────────────────────────────────────────────────────────
 
 export interface SavedPage {
   appName: string;
   content: Record<string, unknown>;
   look: SavedLook;
+  /** The gallery's stored photos (factory-web `saved-web-gallery.ts`); absent: no photos. */
+  gallery?: SavedGallery;
 }
 
 /**
@@ -175,6 +266,16 @@ export function savedPage(shown: PrototypeConfig, locale: string, edits: Readonl
   return { appName: edits.get(normalize(shown.appName)) ?? shown.appName, content, look };
 }
 
+/**
+ * A brand's picture and logo, as bytes (base64) — the factory keeps them with the web
+ * (factory-web saved-web-core.ts `parseSavePictures`: WebP, PNG or JPEG, read off their bytes).
+ * `frame: false` is a cut-out key visual, shown without the hero's frame.
+ */
+export interface SavePictures {
+  image?: { data: string; frame: boolean };
+  logo?: { data: string };
+}
+
 /** What the factory is sent (factory-web saved-web-core.ts `parseSaveRequest`). */
 export interface SaveBody {
   page: SavedPage;
@@ -186,11 +287,14 @@ export interface SaveBody {
   terms: true;
   /** E-mails about new features and the web's statistics: the visitor's own tick, never assumed. */
   news: boolean;
+  /** "My brand"'s picture and logo, when the page wears them. */
+  pictures?: SavePictures;
 }
 
 /** Pure: a save's body. It exists only once the terms are agreed, so `terms` is always true. */
-export function saveBody(page: SavedPage, locale: string, preview: string | null, news: boolean): SaveBody {
-  return { page, locale, ...(preview ? { preview } : {}), terms: true, news };
+export function saveBody(page: SavedPage, locale: string, preview: string | null, news: boolean, pictures?: SavePictures): SaveBody {
+  const sent = pictures && (pictures.image || pictures.logo) ? { pictures } : {};
+  return { page, locale, ...(preview ? { preview } : {}), terms: true, news, ...sent };
 }
 
 /** Pure: the factory's answer to a save → the customer portal's address — a path on this site,
@@ -247,14 +351,31 @@ export const saveDialog = {
 };
 
 /**
- * The page's "Get started" on the golden demo (hero, closing band): the dialog, not the template's
- * own sign-in page the link names. The link stays a link — its look's answer to the click plays
- * first (`action-press.ts` holds the click, then lets it through to this), and a page whose
- * scripts never loaded still leads somewhere.
+ * What a click on the page's own action does is decided by `SaveWeb` (`components/editorial/
+ * save-web.tsx`): the dialog, or — for the customer's own web, opened signed in — a new version at
+ * once (2026-12-03). With nobody to decide (the component is not mounted), the dialog opens.
+ */
+let requestHandler: (() => void) | null = null;
+
+export const saveRequest = {
+  ask(): void {
+    if (requestHandler) requestHandler();
+    else saveDialog.open();
+  },
+  handle(handler: (() => void) | null): void {
+    requestHandler = handler;
+  },
+};
+
+/**
+ * The page's "Get started" on the golden demo (hero, closing band): "Save this web", not the
+ * template's own sign-in page the link names. The link stays a link — its look's answer to the
+ * click plays first (`action-press.ts` holds the click, then lets it through to this), and a page
+ * whose scripts never loaded still leads somewhere.
  */
 export function openSaveWeb(event: { preventDefault(): void }): void {
   event.preventDefault();
-  saveDialog.open();
+  saveRequest.ask();
 }
 
 /**
@@ -299,20 +420,34 @@ export async function signInToSave(deps: SignInDeps, body: SaveBody): Promise<"s
   return outcome === "popup-blocked" ? "blocked" : outcome;
 }
 
-export interface SendDeps {
+export interface SendDeps<B = SaveBody> {
   /** The signed-in visitor's Firebase ID token, or null. */
   idToken(): Promise<string | null>;
-  post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }>;
+  /**
+   * The gallery's photos, uploaded into the signed-in visitor's own folder: their stored addresses,
+   * or null when the page has none. A failed upload fails the save (`lib/gallery.ts` `uploadPhotos`).
+   */
+  upload?(): Promise<SavedGallery | null>;
+  post(idToken: string, body: B): Promise<{ status: number; body: unknown }>;
   /** Opens the customer portal. */
   go(url: string): void;
 }
 
-/** The second half: the page goes to the factory with the visitor's token, and the portal opens. */
+/** The gallery's photos go up once the visitor is signed in; the page then names their addresses. */
+async function withUploadedGallery<T extends { page: SavedPage }>(upload: SendDeps["upload"], body: T): Promise<T> {
+  const gallery = upload ? await upload() : null;
+  return gallery ? { ...body, page: { ...body.page, gallery } } : body;
+}
+
+/**
+ * The second half: the gallery's photos go up, then the page goes to the factory with the
+ * visitor's token, and the portal opens.
+ */
 export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" | "limit" | "failed"> {
   try {
     const idToken = await deps.idToken();
     if (!idToken) return "failed";
-    const response = await deps.post(idToken, body);
+    const response = await deps.post(idToken, await withUploadedGallery(deps.upload, body));
     const answer = response.status === 200 ? savedAnswer(response.body) : null;
     if (answer) {
       deps.go(answer.portal);
@@ -323,6 +458,92 @@ export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" 
     return "failed";
   }
 }
+
+// ── A new version of the customer's own web (founder, 2026-12-03) ─────────────────────────
+
+/**
+ * Pure: where a click on "Save this web" goes. A signed-in visitor on a saved web's link is, as far
+ * as the page can tell, the customer back from the portal: the page is saved at once as a new
+ * version. Anything else — nobody signed in, the golden demo itself — asks in the dialog, which
+ * holds the terms and the sign-in. Whose web it is, the factory decides (`sendVersion`).
+ */
+export function saveRoute(signedIn: boolean, preview: string | null): "version" | "dialog" {
+  return signedIn && preview ? "version" : "dialog";
+}
+
+/**
+ * What the factory is sent for a new version (factory-web saved-web.ts, `version: true`): the page
+ * as `SaveBody` carries it and the web it is a version of. No agreement and no e-mail answer: the
+ * customer gave both when the web was first saved, and the factory keeps them on their record.
+ */
+export interface VersionBody {
+  page: SavedPage;
+  locale: string;
+  /** The saved web the page was opened from: the new version is a version of it. */
+  preview: string;
+  version: true;
+  pictures?: SavePictures;
+}
+
+/** Pure: a new version's body. */
+export function versionBody(page: SavedPage, locale: string, preview: string, pictures?: SavePictures): VersionBody {
+  const sent = pictures && (pictures.image || pictures.logo) ? { pictures } : {};
+  return { page, locale, preview, version: true, ...sent };
+}
+
+/** `dialog`: not the visitor's web, or no agreement on record — the dialog asks after all. */
+export type VersionOutcome = { status: "saved"; preview: string; portal: string } | { status: "dialog" | "limit" | "failed" };
+
+/** Pure: the factory's answer to a new version → the new web's token and the portal, both on this site. */
+export function versionAnswer(value: unknown): { preview: string; portal: string } | null {
+  const saved = savedAnswer(value);
+  if (!saved || !isRecord(value) || typeof value.token !== "string" || !PREVIEW_TOKEN.test(value.token)) return null;
+  return { preview: value.token, portal: saved.portal };
+}
+
+/** A new version: the gallery's photos go up, then the page goes to the factory with the visitor's token. */
+export async function sendVersion(deps: Omit<SendDeps<VersionBody>, "go">, body: VersionBody): Promise<VersionOutcome> {
+  try {
+    const idToken = await deps.idToken();
+    if (!idToken) return { status: "failed" };
+    const response = await deps.post(idToken, await withUploadedGallery(deps.upload, body));
+    const answer = response.status === 200 ? versionAnswer(response.body) : null;
+    if (answer) return { status: "saved", ...answer };
+    const refusal = isRecord(response.body) ? response.body.status : null;
+    if ((response.status === 409 && refusal === "not-yours") || (response.status === 400 && refusal === "terms")) return { status: "dialog" };
+    return { status: response.status === 409 && refusal === "limit" ? "limit" : "failed" };
+  } catch {
+    return { status: "failed" };
+  }
+}
+
+/**
+ * Pure: the page's own address with the new version's link — what the page then says it is, so a
+ * reload shows the newest and the next save is a version of it. A path on this site, never another.
+ */
+export function withPreview(href: string, token: string): string {
+  const url = new URL(href);
+  url.searchParams.set("preview", token);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** What the page says while and after it saves a version: the note at the window's foot. */
+export type VersionSaveState = { status: "idle" | "working" | "limit" | "failed" } | { status: "saved"; portal: string };
+
+let versionState: VersionSaveState = { status: "idle" };
+const versionListeners = new Set<() => void>();
+
+export const versionSave = {
+  get: (): VersionSaveState => versionState,
+  set(next: VersionSaveState): void {
+    versionState = next;
+    versionListeners.forEach((listener) => listener());
+  },
+  subscribe(listener: () => void): () => void {
+    versionListeners.add(listener);
+    return () => void versionListeners.delete(listener);
+  },
+};
 
 // ── A save put aside for a sign-in that leaves the page ────────────────────────────────────
 
@@ -343,15 +564,44 @@ export function parsePendingSave(text: string | null, now: number): SaveBody | n
   const body = kept.body;
   if (!isRecord(body) || body.terms !== true || typeof body.locale !== "string" || typeof body.news !== "boolean") return null;
   if (!isRecord(body.page) || typeof body.page.appName !== "string" || !isRecord(body.page.content) || !isRecord(body.page.look)) return null;
+  // Pictures that are not pictures are dropped; the save is still the visitor's.
+  if (body.pictures !== undefined && !picturesKept(body.pictures)) delete body.pictures;
   return body as unknown as SaveBody;
+}
+
+function picturesKept(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const data = (v: unknown) => v === undefined || (isRecord(v) && typeof v.data === "string" && v.data.length > 0);
+  return data(value.image) && data(value.logo) && (value.image !== undefined || value.logo !== undefined);
+}
+
+/**
+ * Pure: what is put aside, best first — the whole save, then the same save without its pictures,
+ * which a tab's storage (a few MB) may have no room for. A save put aside without them still keeps
+ * the words and the look.
+ */
+export function pendingSaveTexts(body: SaveBody, now: number): string[] {
+  const texts = [JSON.stringify({ at: now, body })];
+  if (body.pictures) {
+    const rest: SaveBody = { ...body };
+    delete rest.pictures;
+    texts.push(JSON.stringify({ at: now, body: rest }));
+  }
+  return texts;
 }
 
 /** The tab's own storage: it survives the trip to Google and back, and nothing else. */
 export const pendingSave = {
   put(body: SaveBody | null): void {
     try {
-      if (body) sessionStorage.setItem(PENDING_SAVE_KEY, JSON.stringify({ at: Date.now(), body }));
-      else sessionStorage.removeItem(PENDING_SAVE_KEY);
+      if (!body) return void sessionStorage.removeItem(PENDING_SAVE_KEY);
+      for (const text of pendingSaveTexts(body, Date.now())) {
+        try {
+          return void sessionStorage.setItem(PENDING_SAVE_KEY, text);
+        } catch {
+          // No room for the pictures: the next text is the save without them.
+        }
+      }
     } catch {
       // Storage may be blocked (private mode): the save then needs the window, not the redirect.
     }

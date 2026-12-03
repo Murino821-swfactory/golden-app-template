@@ -1,6 +1,7 @@
 import type { Metadata, MetadataRoute } from "next";
 import { config, contentFor, type PrototypeConfig } from "./prototype-config";
 import { localeHref } from "./locale-routing";
+import { articleRoute, blogArticle, blogArticles } from "./blog";
 
 /** The publisher supplies the real origin (the harness already does). Never infer a
  * customer's host from its app name. Unconfigured local builds keep relative canonicals. */
@@ -20,11 +21,11 @@ export function publicUrl(locale: string, route = "/"): string {
   return origin ? new URL(path, origin).href : path;
 }
 
-export function languageAlternates(): Record<string, string> | undefined {
+export function languageAlternates(route = "/"): Record<string, string> | undefined {
   if (config.locales.length < 2) return undefined;
   return Object.fromEntries([
-    ...config.locales.map((id) => [id, publicUrl(id)]),
-    ["x-default", publicUrl(config.defaultLocale)],
+    ...config.locales.map((id) => [id, publicUrl(id, route)]),
+    ["x-default", publicUrl(config.defaultLocale, route)],
   ]);
 }
 
@@ -43,6 +44,56 @@ export function landingMetadata(locale: string): Metadata {
     },
     twitter: { card: "summary", title: config.appName, description: copy.description },
   };
+}
+
+/**
+ * An article's page (the blog, 2026-12-03): its own title, description and canonical, the same
+ * article in every other language, and Open Graph as an article with the day it was published.
+ * Like the landing's, it is the build's words — a preview's are shown in the browser only.
+ */
+export function articleMetadata(locale: string, slug: string): Metadata {
+  const article = blogArticle(config, locale, slug);
+  if (!article) return { robots: { index: false, follow: false } };
+  const origin = siteOrigin();
+  const route = articleRoute(slug);
+  const title = `${article.title} · ${config.appName}`;
+  return {
+    ...(origin ? { metadataBase: new URL(origin) } : {}),
+    title,
+    description: article.excerpt,
+    alternates: { canonical: publicUrl(locale, route), languages: languageAlternates(route) },
+    openGraph: {
+      type: "article", title: article.title, description: article.excerpt,
+      siteName: config.appName, url: publicUrl(locale, route), locale,
+      alternateLocale: config.locales.filter((id) => id !== locale),
+      publishedTime: article.date,
+    },
+    twitter: { card: "summary", title: article.title, description: article.excerpt },
+  };
+}
+
+/**
+ * BlogPosting for search and AI engines: the headline, what it says, the day and the language.
+ * No author and no publisher — the template would have to invent them from an app name, and
+ * golden rule 3 forbids an identity the customer never gave. `<` is escaped so no words can
+ * close the script tag.
+ */
+export function articleJsonLd(locale: string, slug: string, source: PrototypeConfig = config): string | null {
+  const article = blogArticle(source, locale, slug);
+  if (!article) return null;
+  const url = publicUrl(locale, articleRoute(slug));
+  const doc = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.date,
+    inLanguage: locale,
+    wordCount: article.body.join(" ").split(/\s+/).filter(Boolean).length,
+    isPartOf: { "@type": "Blog", name: contentFor(source, locale).blog?.heading ?? source.appName },
+    ...(siteOrigin() ? { url, mainEntityOfPage: url } : {}),
+  };
+  return JSON.stringify(doc).replace(/</g, "\\u003c");
 }
 
 export const privateMetadata: Metadata = {
@@ -67,10 +118,13 @@ export function landingJsonLd(locale: string): string {
 
 export function publicSitemap(): MetadataRoute.Sitemap {
   if (!siteOrigin()) return []; // a preview cannot claim a production domain
-  return config.locales.map((locale) => ({
-    url: publicUrl(locale),
-    ...(languageAlternates() ? { alternates: { languages: languageAlternates() } } : {}),
-  }));
+  const routes = ["/", ...(config.patterns.blog?.articles ?? []).map(({ slug }) => articleRoute(slug))];
+  return routes.flatMap((route) =>
+    config.locales.map((locale) => ({
+      url: publicUrl(locale, route),
+      ...(languageAlternates(route) ? { alternates: { languages: languageAlternates(route) } } : {}),
+    }))
+  );
 }
 
 /** Only text from sections that actually render. No prices, testimonials, private records
@@ -88,6 +142,7 @@ export function llmsText(source: PrototypeConfig = config): string {
     if (sections.has("useCases")) for (const item of copy.useCases?.items ?? []) lines.push(`### ${item.title}`, "", item.situation, "", item.action, "");
     if (sections.has("comparison") && copy.comparison) for (const row of copy.comparison.rows) lines.push(`### ${row.topic}`, "", `${copy.comparison.beforeLabel}: ${row.before}`, "", `${copy.comparison.afterLabel}: ${row.after}`, "");
     if (sections.has("faq")) for (const item of copy.landing?.faq?.items ?? []) lines.push(`### ${item.question}`, "", item.answer, "");
+    if (sections.has("blog")) for (const article of blogArticles(source, locale)) lines.push(`### [${article.title}](${publicUrl(locale, articleRoute(article.slug))})`, "", article.excerpt, "");
   }
   return lines.join("\n").trimEnd() + "\n";
 }

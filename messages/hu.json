@@ -60,9 +60,19 @@
     "tryTextsHint": "Kattintson az oldal bármelyik szövegére, és írja be a sajátját. Az Ön oldalán az AI egyetlen utasítás alapján minden szöveget átír.",
     "tryBrand": "Saját márka",
     "tryBrandWorking": "Olvasom a képét…",
-    "tryBrandHint": "Az Ön színei, betűtípusa és képe az oldalon vannak – csak ebben a böngészőben, semmi sem kerül elküldésre. Adja hozzá logóját átlátszó PNG-ként, és az oldal tetejére kerül.",
+    "tryBrandHint": "Az Ön színei, betűtípusa és képe az oldalon vannak – csak ebben a böngészőben, amíg meg nem nyomja a „Weboldal mentése” gombot. Adja hozzá logóját átlátszó PNG-ként, és az oldal tetejére kerül.",
     "tryBrandFailed": "Ezt a képet nem sikerült beolvasni. Próbáljon PNG, JPG vagy WebP fájlt 15 MB alatt.",
-    "tryTextsDock": "Kattintson bármelyik szövegre, és írja át"
+    "tryTextsDock": "Kattintson bármelyik szövegre, és írja át",
+    "galleryInsert": "Fotó beszúrása",
+    "galleryChange": "Fotó cseréje",
+    "galleryRemove": "Fotó törlése",
+    "galleryAdd": "Fotók hozzáadása",
+    "galleryLabel": "Az Ön fotói",
+    "galleryPhotoAlt": "Az Ön fotója {n}",
+    "galleryWorking": "A fotók előkészítése…",
+    "galleryHint": "A fotói ebben a böngészőben vannak az oldalon. Mentse el a weboldalt, és megmaradnak benne.",
+    "galleryFailed": "Ezt a fájlt nem sikerült fotóként beolvasni. Próbáljon JPG, PNG vagy WebP fájlt 25 MB alatt.",
+    "galleryFull": "A galériába {max} fotó fér. Töröljön egyet, hogy újat adhasson hozzá."
   },
   "features": {
     "title": "Funkciók",
@@ -273,6 +283,12 @@
     "showMap": "Megjelenítés térképen",
     "hideMap": "Térkép elrejtése"
   },
+  "blog": {
+    "readArticle": "Elolvasom a cikket",
+    "minutesRead": "{minutes} perc olvasás",
+    "allArticles": "Összes cikk",
+    "moreArticles": "További cikkek"
+  },
   "map": {
     "title": "Interaktív térkép",
     "loadError": "A térképet nem sikerült betölteni.",
@@ -327,7 +343,7 @@
     "keepsLead": "Amit elmentünk",
     "keepsPage": "A szövegeit, a színeket, a betűtípust, a sötét vagy világos módot és a gomb megjelenését — úgy, ahogy most a képernyőn vannak.",
     "keepsLink": "A weboldala saját hivatkozást kap. Bárki láthatja, akinél megvan a hivatkozás.",
-    "keepsPictures": "A hozzáadott képek egyelőre ebben a böngészőben maradnak, és nem mentjük őket.",
+    "keepsPictures": "A képeit is: a „Saját márka” gombbal hozzáadott képet és logót, a „Kép cseréje” gombbal választott képeket és a galériába tett fotókat.",
     "termsAgree": "Elfogadom a <terms>Felhasználási feltételeket</terms> és az <privacy>Adatvédelmi szabályzatot</privacy>.",
     "news": "Kérek e-mailt az új funkciókról és a weboldalam statisztikáiról.",
     "signIn": "Bejelentkezés Google-fiókkal és mentés",
@@ -335,6 +351,9 @@
     "working": "A weboldal mentése…",
     "limit": "Már tíz weboldalt tárol. Nyisson meg egyet a portálon, és mentse újra.",
     "failed": "Nem sikerült menteni a weboldalt. Próbálja újra egy perc múlva.",
+    "versionWorking": "A weboldal új verziójának mentése…",
+    "versionSaved": "Mentve ✓ Ez most a legújabb verzió a portálján.",
+    "backToPortal": "Vissza a portálomra",
     "close": "Bezárás"
   }
 }

@@ -60,9 +60,19 @@
     "tryTextsHint": "Haga clic en cualquier texto de la página y escriba el suyo. En su página, la IA reescribe todos los textos a partir de una sola instrucción.",
     "tryBrand": "Mi marca",
     "tryBrandWorking": "Leyendo su imagen…",
-    "tryBrandHint": "Sus colores, su tipografía y su imagen están en la página, solo en este navegador; no se envía nada. Añada su logotipo como PNG transparente para colocarlo arriba de la página.",
+    "tryBrandHint": "Sus colores, su tipografía y su imagen están en la página, solo en este navegador hasta que pulse «Guardar esta web». Añada su logotipo como PNG transparente para colocarlo arriba de la página.",
     "tryBrandFailed": "No se pudo leer esta imagen. Pruebe un PNG, JPG o WebP de menos de 15 MB.",
-    "tryTextsDock": "Haga clic en cualquier texto y escriba el suyo"
+    "tryTextsDock": "Haga clic en cualquier texto y escriba el suyo",
+    "galleryInsert": "Insertar foto",
+    "galleryChange": "Cambiar foto",
+    "galleryRemove": "Quitar foto",
+    "galleryAdd": "Añadir fotos",
+    "galleryLabel": "Tus fotos",
+    "galleryPhotoAlt": "Tu foto {n}",
+    "galleryWorking": "Preparando tus fotos…",
+    "galleryHint": "Tus fotos están en la página, en este navegador. Guarda la web y se quedarán en ella.",
+    "galleryFailed": "No se pudo leer este archivo como foto. Prueba con JPG, PNG o WebP de menos de 25 MB.",
+    "galleryFull": "La galería admite {max} fotos. Quita una para añadir otra."
   },
   "features": {
     "title": "Funciones",
@@ -273,6 +283,12 @@
     "showMap": "Ver en el mapa",
     "hideMap": "Ocultar mapa"
   },
+  "blog": {
+    "readArticle": "Leer el artículo",
+    "minutesRead": "{minutes} min de lectura",
+    "allArticles": "Todos los artículos",
+    "moreArticles": "Más artículos"
+  },
   "map": {
     "title": "Mapa interactivo",
     "loadError": "No se ha podido cargar el mapa.",
@@ -327,7 +343,7 @@
     "keepsLead": "Qué guardamos",
     "keepsPage": "Tus textos, colores, tipografía, modo oscuro o claro y el aspecto del botón, tal como están ahora en pantalla.",
     "keepsLink": "Tu web recibe su propio enlace. Cualquiera que tenga el enlace puede verla.",
-    "keepsPictures": "Las imágenes que añadiste se quedan por ahora en este navegador y no se guardan.",
+    "keepsPictures": "También tus imágenes: la imagen y el logotipo que añadiste con «Mi marca», las imágenes que elegiste con «Cambiar imagen» y las fotos que pusiste en la galería.",
     "termsAgree": "Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.",
     "news": "Enviadme correos sobre nuevas funciones y las estadísticas de mi web.",
     "signIn": "Iniciar sesión con Google y guardar",
@@ -335,6 +351,9 @@
     "working": "Guardando tu web…",
     "limit": "Ya guardas diez webs. Abre una de ellas desde tu portal y guárdala de nuevo.",
     "failed": "No pudimos guardar tu web. Inténtalo de nuevo en un minuto.",
+    "versionWorking": "Guardando una versión nueva de tu web…",
+    "versionSaved": "Guardado ✓ Ahora es la versión más reciente en tu portal.",
+    "backToPortal": "Volver a mi portal",
     "close": "Cerrar"
   }
 }

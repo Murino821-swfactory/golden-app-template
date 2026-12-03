@@ -24,9 +24,10 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Header (logo, colour, font, dark/light, button look, image transparency, image veil, language, cart, user) | `packages/shared-ui` — **one PR changes tokenwise.sk and every prototype**; bump its version. `components/layout/header.tsx` is only the adapter |
 | The look of the landing's action — the CTA button (glow, block, glass, orbit, marker) and its answer to the click | `prototype.config.json` → `theme.button` (omit = glow); the looks in `packages/shared-ui/buttons.css` and `src/theming/button-styles.ts`, the click in `src/theming/action-press.ts`; the action itself is whatever carries `data-cta` — see "The look of the landing's action" below |
 | How transparent the hero's picture is (a header button, 0 to 100 % in tens; founder 2026-11-25) | `packages/shared-ui/src/theming/image-transparency.ts` (steps), `ImageTransparencySwitcher.tsx`, `imageTransparencyStore`; the fade itself is `components/editorial/stage.css` (`.editorial-film::before`, keyed by `html[data-image-transparency]`); texts `imageTransparency`, `changeImageTransparencyLabel` in all 8 bundles; tests `tests/image-transparency.spec.ts` |
-| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
+| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored until "Save this web", which keeps the picture and logo too — `showSavedBrand` puts a saved brand back), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
-| "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
+| "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too. Since 2026-12-03 the customer's own web, opened signed in, saves a new version at once (`saveRoute`, `sendVersion`, `VersionNote`) | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
+| The gallery — the features section's cards take the customer's own photos above their words, "Add photos" adds tiles after the cards, "Save this web" keeps the photos (founder, 2026-12-03) | `lib/gallery.ts` (pure: what may be put in, cards and tiles, what a save uploads and sends, a saved web's gallery back; the store), `lib/gallery-photo.ts` (made smaller in the browser, WebP), `lib/gallery-upload.ts` (Firebase Storage, loaded only by the save), `components/editorial/features.tsx`, `save-web.tsx` (`upload`), `customer-texts.tsx` (a saved web's `gallery`), `stage.css`; texts `landing.gallery*`, `saveWeb.keepsPictures` in all 8 bundles; tests `tests/gallery-logic.spec.ts`, `tests/gallery.spec.ts`, `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` — see "The gallery" |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
 | Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. On the golden demo (`tryIt`) the action still names `/login` but opens "Save this web" (`openSaveWeb`, 2026-12-01). The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
@@ -45,6 +46,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Showcase strip (tokenwise's products, fixed on every prototype) | `lib/showcase.ts`, `components/editorial/strip.tsx`, `public/showcase/` — see "The editorial presentation" |
 | Idea chat (floating launcher → a task for the owner) | `components/idea-chat.tsx`, `lib/idea-chat.ts`; texts `ideaChat` in all 8 bundles — see "Idea chat" |
 | Offers catalogue (`listings`) | `components/sections/listings.tsx`, `lib/listings.ts`, `lib/listing-inquiry.ts` — see "Listings, required patterns, phone and profile" |
+| Blog (`blog`) — article cards on the landing, every article on its own page `/blog/<slug>` in every language (founder, 2026-12-03) | Config: `patterns.blog.articles[] {slug, date}` + `content.<locale>.blog {heading, intro, articles.<slug> {title, excerpt, body[]}}`; `components/sections/blog.tsx`, `components/blog/article.tsx`, `app/[locale]/blog/[slug]/page.tsx` (+ the `(default)` re-export), `lib/blog.ts` (pure), `lib/seo.ts` (`articleMetadata`, `articleJsonLd`, sitemap, llms.txt); texts `blog` in all 8 bundles — see "The blog" |
 | Google sign-in (popup in the tap, in-app escape, redirect fallback) | `contexts/auth-context.tsx`, `app/[locale]/login/page.tsx`, `lib/sign-in-policy.ts`, `lib/auth-browser.ts` — see "Google sign-in"; MUST pattern in sw-factory `docs/factory/GOOGLE_SIGN_IN.md` |
 
 ## Critical Rules for Fast Implementation
@@ -549,8 +551,9 @@ golden demo with their words in it.
   left on the build's: SEO metadata (`lib/seo.ts`) and the owner's inbox.
 - **Not yet (separate changes):** the language switcher still offers all eight languages (one
   without the customer's words falls back to the default); a preview's sample records seed the
-  golden demo's sandbox on the dashboard; the pictures of "Change image" and "My brand" are not
-  saved ("Save this web" saves the words, the visitor's edits included, and the look).
+  golden demo's sandbox on the dashboard. ("Save this web" saves the words, the visitor's edits
+  included, the look, since 2026-12-02 the pictures of "Change image" and "My brand", and since
+  2026-12-03 the gallery's photos — "The gallery" below.)
 - Tests: `tests/customer-texts-logic.spec.ts` (the rules, the token, the API address),
   `tests/customer-texts.spec.ts` (the words and the name on the page, the unseen wait, no request
   without a valid token, a failed or refused answer leaves the demo visible).
@@ -579,13 +582,30 @@ instead of loading it again, which would lose the edits. The hero's lead (`landi
 languages) says the demo is to be changed and how it is kept, naming the action. The dialog:
 
 - **What we keep** — the texts and the look; that the web gets its own link, which anyone who holds it can
-  open; that pictures are not saved.
+  open; the pictures too — "My brand"'s picture and logo, the ones picked with "Change image"
+  (`keepsPictures`, founder 2026-12-02: "obrázok sa neuloží" — until then it said they were not saved)
+  and, since 2026-12-03, the gallery's photos.
 - **The terms**, in a checkbox with links to tokenwise.sk's Terms and Privacy: the action does nothing
   before it is ticked (`saveView`), and the server refuses a save without it.
 - **E-mails about new features and the web's statistics**, in a second checkbox that is empty until the
   visitor ticks it. Never ticked for them: it is the record of a consent.
 - **The action** — "Sign in with Google and save", or "Save and open my portal" for a visitor who is signed
   in.
+
+**The customer's own web saves a new version at once (founder, 2026-12-03: "if I went all the way to the
+customer portal, opened my web, made changes and clicked Save this web, it must not ask me to sign in but
+save a new version straight away"; chosen the same day: a new link, the previous one under the portal's
+"Earlier webs", the customer stays on the page with "Saved ✓").** Every way in but the header's figure and
+`?startLogin=1` asks `saveRequest`, and `SaveWeb` decides once the page knows whether somebody is signed in
+(`loading`): `saveRoute` — signed in on a saved web's link (`?preview=`) is a version, anything else the
+dialog. A version sends `versionBody` (the page, the language, `preview`, `version: true`, the brand's
+pictures; no terms and no e-mail answer — the customer gave both at the first save and the factory keeps
+them) through `sendVersion` (the gallery goes up first, as in `sendSave`). factory-web answers `saved`
+with the new web's token → the page's address takes it (`withPreview`, `history.replaceState`), so a reload
+shows the newest and the next save is a version of it, and the note at the window's foot (`VersionNote`,
+`[data-save-version]`, the store `versionSave`) says `versionSaved` with `backToPortal`; `not-yours` (409)
+or `terms` (400, also an older factory) opens the dialog after all; `limit` and the rest are said in the
+note. Texts `saveWeb.versionWorking`, `versionSaved`, `backToPortal` in all 8 bundles.
 
 **The save has two halves** (`lib/save-web.ts`, both pure with their effects injected):
 `signInToSave` puts the save aside (`pendingSave`, the tab's `sessionStorage`, good for ten minutes) and
@@ -607,7 +627,9 @@ downloads none of it (`tests/save-web.spec.ts` watches for the SDK, as `tests/si
 
 What is sent (`savedPage`, `saveBody`, pure): the app's name and every language's words the page shows,
 with the visitor's edits applied in the language on screen; the look (`savedLook`: palette, face, dark or
-light, the action's look — the config's own ids — and a brand's colours, never its pictures); the language
+light, the action's look — the config's own ids —, the hero's film and each card's picture where the visitor
+changed them (`lib/try-pictures.ts`, the store "Change image" writes), and a brand put in with "My brand"
+whenever it is on the page: its colours and headline weight, beside it the palette on screen); the language
 on screen (the saved web's link opens in it); the preview link the page was opened from, if any (that page
 is then the one kept); and the two answers of the dialog. **Edits are recorded as they happen**
 (`textChanges`): `lib/text-edit.ts` `restore` records each line's words when the caret leaves it,
@@ -618,12 +640,68 @@ the page's, not the customer's, and is not sent. **A saved look comes back:** th
 carries `look`, `customer-texts.tsx` shows it (`showLook`, shown, not stored) and marks
 `html[data-look-saved]`, and the tour of looks stops on it as on a brand. Texts: `saveWeb` in all 8 bundles.
 
+**The pictures are saved with the web (founder, 2026-12-02).** "My brand"'s picture and logo travel beside
+the page as bytes — `SaveBody.pictures` `{image?: {data, frame}, logo?: {data}}`, base64 — made ready by
+`lib/save-pictures.ts` while the dialog is read (the Google window opens inside the tap, so the tap awaits
+nothing; the save waits for them only after the sign-in). A picture that already fits (WebP, PNG or JPEG,
+≤ 1.4 MB / 1920 px; a logo ≤ 480 kB / 800 px) goes as it is, so a saved picture saved again is the same
+file; anything else — a large photo, an SVG logo — is drawn again smaller as a WebP (a PNG or JPEG where
+the browser draws none), keeping see-through parts. The bytes come from `BrandTry.image.blob` /
+`logo.blob`, kept when the brand was put in: tokenwise.sk's CSP (`connect-src 'self'`) refuses fetching a
+`blob:` address; a saved web's own picture is fetched back from this site. factory-web keeps them in the
+prototypes bucket and writes their addresses into the saved look — `brand.image {src, frame}`,
+`brand.logo`, always `/api/saved-web/<token>/<32 hex>.<webp|png|jpg>` — and `savedBrandToShow` takes no
+other address. On the saved web's link `customer-texts.tsx` puts back the brand first (`showSavedBrand`:
+palette, side, headline weight, picture, logo), then the rest of the look (`showLook`), then the film and
+the cards' pictures (`savedPicturesToShow` → `tryPictures.show`). A save put aside for a sign-in that leaves
+the page keeps its pictures when the tab has room for them, else it is put aside without them
+(`pendingSaveTexts`).
+
 Tests: `tests/save-web-logic.spec.ts` (the edits, the look, the body, the dialog's table, both halves of
-the save with the sign-in and the factory injected, the save put aside), `tests/save-web.spec.ts` (the
+the save with the sign-in and the factory injected, the save put aside, where a click goes, a new version's
+body, answer and address), `tests/save-web.spec.ts` (the
 action on the demo and on a preview, its place, the dialog and the terms, the empty e-mail box, "Get
-started", no request and no Firebase before the visitor acts, the saved look). **The sign-in and the save
+started", no request and no Firebase before the visitor acts, the saved look, a saved brand's picture and
+logo, the saved film and cards' pictures), `tests/save-pictures-logic.spec.ts` (what is sent as it is, what is
+drawn again). **The sign-in and the save
 are not run in a page test**: they need a Google account, and this repo has no way to play a signed-in
 visitor.
+
+## The gallery — the customer's own photos in the features section (2026-12-03)
+
+Founder, 2026-12-03: "upraviť túto sekciu na galériu, v ktorej môže zákazník vložiť vlastné obrázky";
+chosen the same night: the cards stay, as the captions of the photos; "Add photos" adds tiles; the
+photos are kept by "Save this web". Golden demo only (`tryIt`): a customer's page offers none of it.
+
+- **A card takes a photo** — its key "Insert photo" (`button[data-try='photo']`, one per card beside
+  "Change image"). The photo stands above the card's words from edge to edge (`img[data-card-photo]`,
+  `li[data-photo]`, 4:3, `stage.css`), in place of the light loop; with a photo the card's keys are
+  "Change photo" and "Remove photo" (`data-try='photo-remove'`), and "Change image" goes (its loop
+  would be hidden). Taken away, the card is as it was.
+- **"Add photos" adds tiles** — the third button under the heading (`[data-try-bar]
+  button[data-try='photos']`) and the last tile of the list. The tiles are a list of their own after
+  the bento (`ul[data-gallery] > li[data-gallery-photo]`), so `[data-bento] > li` stays the features'
+  cards; at most `GALLERY_MAX_PHOTOS` (9), the rest is said (`galleryFull`). No `svg` anywhere in it
+  (the section counts its `svg`s).
+- **Drop**: a photo dropped on a card fills that card, dropped anywhere else in the section it becomes a
+  tile.
+- **In the browser until the save** — a photo is drawn again at `GALLERY_EDGE` (1600 px) at most and
+  kept as WebP (JPEG where the browser cannot write WebP) at a `blob:` address (`lib/gallery-photo.ts`);
+  no request while the visitor tries the page (`tests/gallery.spec.ts` watches `/api/` and Storage).
+- **"Save this web" keeps them** — once the visitor is signed in, `sendSave` calls `upload`: Firebase
+  Storage is imported then (`lib/gallery-upload.ts`, never with the page), every photo not stored yet
+  goes to the visitor's own folder `demos/{slug}/users/{uid}/uploads/{32 hex}/photo-N.webp` (factory-web
+  `storage.rules`: the owner writes, verified address, images up to 20 MB, never overwritten), and the
+  page is sent with `page.gallery = {cards: (url|null)[], photos: url[]}` — Storage's download
+  addresses (`savedGallery`). A failed upload fails the save. factory-web keeps only addresses of the
+  caller's own folder (`saved-web-gallery.ts`) and answers them on the saved web's link, where
+  `customer-texts.tsx` puts them back (`galleryStore.show`). A save of a saved web uploads nothing new
+  and sends the stored addresses again; a photo taken away is not sent (its file stays in Storage).
+- **Not carried**: a save finished after a sign-in that left the page (`redirecting`) — the page comes
+  back without its photos. On tokenwise.sk the sign-in never leaves the page (`authDomain` is
+  `*.firebaseapp.com`, not the page's site, so a blocked window says "tap again"). Nor, yet, into the
+  web built at its first free change (factory-web `savedWebConfig`): the template has no config key
+  for photos.
 
 ## The look of the landing's action (2026-11-25)
 
@@ -783,6 +861,12 @@ reference implementation and every prototype inherits it. Audit T-435 found it f
   done. The landing page never downloads Firebase Auth for an anonymous visitor — neither
   by itself nor through Next.js prefetching its action: only `/login` is fetched ahead of the
   tap (`landingActionPrefetch`, `lib/landing-action.ts`).
+- **A session is looked for where Firebase keeps one** (`lib/auth-session.ts`, 2026-12-03):
+  localStorage, which this template settles on, and IndexedDB (`firebaseLocalStorageDb`), where
+  Firebase puts it by default — tokenwise.sk's portal does, and the golden demo took its customers
+  for strangers. Only reading: a database that does not exist is not created (the opening is
+  called off in `onupgradeneeded`), and one that does not answer in 1 s is no session. Tests:
+  `tests/sign-in.spec.ts` (a session in IndexedDB loads Auth; an anonymous landing makes no store).
 - **Redirect only where it can complete.** `signInWithRedirect` returns the visitor signed
   OUT unless `authDomain` is the host that serves the page (Chrome 115+, Firefox 109+,
   Safari 16.1+ partition the SDK's cross-site storage). `popupFailureAction` redirects a
@@ -1160,6 +1244,44 @@ copy contract, same `data-section` markers — the suites that read the page kee
   `fixtures/composed.config.json` names `story`, so `tests/landing-story.spec.ts` keeps
   exercising the stage in CI; `default`, `full`, `minimal` and `multilingual` build editorial.
   `tests/shared-header.spec.ts` reads the configured font as the first-visit face.
+
+## The blog (2026-12-03)
+
+Founder: "add a blog with articles as a new section of the golden demo" — the customer's own blog,
+each article on its own page. Pattern `blog`, section `blog` (enabled together, like `listings`).
+
+- **Structure and words.** `patterns.blog.articles[]` holds each article's `slug` (lowercase words
+  joined by hyphens, the last segment of `/blog/<slug>`, the same in every language — so the
+  language switcher keeps the reader on the article) and `date` (a real calendar day). The words
+  are `content.<locale>.blog`: `heading`, `intro`, and per slug `title`, `excerpt`, `body[]` (2–8
+  paragraphs). zod refuses a duplicate slug, a slug or date that is not one, and an article without
+  its words in a declared language (`blogStructureIssues`, `blogCopyIssues`, `Object.hasOwn`).
+- **The landing** (`components/sections/blog.tsx`, every presentation): cards newest first, the
+  date and the reading time (`readingMinutes`, 200 words a minute), one link per card — the
+  title's, whose `::after` covers the card, except under `html[data-try-editing]`, where every
+  line must take the caret.
+- **The article's page** (`app/[locale]/blog/[slug]/page.tsx`; `app/(default)/blog/[slug]/` re-exports
+  it): back to `#blog`, date and reading time, `h1`, the excerpt as the lead, the paragraphs, then
+  the other articles. `generateStaticParams` emits every slug; a build without a blog emits only
+  `BLOG_PLACEHOLDER_SLUG` (`_`), which renders the not-found page — Next 16 refuses an empty list
+  under `output: "export"`.
+- **Discovery** (`lib/seo.ts`): each article has its own title (`<title> · <appName>`), description
+  (the excerpt), canonical and hreflang alternates, Open Graph `article` with `publishedTime`, and
+  `BlogPosting` JSON-LD — no author or publisher, which the template would have to invent. The
+  sitemap lists every article in every language; llms.txt names each one.
+- **Previews and saved webs.** The cards and the article read `useShownConfig()`, so a preview link
+  shows the customer's articles, and the links carry `?preview=<token>` (`articleHref`,
+  `blogSectionHref`) so the article page shows them too. The customer's words keep the demo's
+  slugs, dates and paragraph counts (lists keep their lengths). Words written before the blog
+  existed have no `blog` slice: `withCustomerTexts` then leaves the section out for them
+  (`SECTIONS_ADDED_LATER`) instead of refusing every word or mixing the demo's in.
+- **The golden demo** carries three articles (`article-1` … `article-3`: neutral slugs, because a
+  customer's words take them over) between the offers and the contact form, in all eight
+  languages. Texts: `blog` (`readArticle`, `minutesRead`, `allArticles`, `moreArticles`) in all 8
+  bundles. Tests: `tests/blog-logic.spec.ts` (schema, order, reading time, dates, links, sitemap,
+  metadata, JSON-LD, llms.txt, the demo's translations, previews written before the blog),
+  `tests/blog.spec.ts` (the cards, the click, the article, back to the section, another language,
+  the switcher, a preview link, a build without a blog).
 
 ## Listings, required patterns, phone and profile (2026-10-09)
 
