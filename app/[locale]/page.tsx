@@ -10,6 +10,7 @@ import { CtaSection } from "@/components/sections/cta";
 import { UseCasesSection } from "@/components/sections/use-cases";
 import { ComparisonSection } from "@/components/sections/comparison";
 import { ListingsSection } from "@/components/sections/listings";
+import { BlogSection } from "@/components/sections/blog";
 import { LandingStory } from "@/components/sections/landing-story";
 import { landingJsonLd } from "@/lib/seo";
 import { config, landingPresentation } from "@/lib/prototype-config";
@@ -38,6 +39,7 @@ const SECTION_REGISTRY: Record<string, ComponentType> = {
   useCases: UseCasesSection,
   comparison: ComparisonSection,
   listings: ListingsSection,
+  blog: BlogSection,
 };
 
 // The presentation decides which components draw the same sections (2026-10-26): editorial

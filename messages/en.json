@@ -273,6 +273,12 @@
     "showMap": "Show on map",
     "hideMap": "Hide map"
   },
+  "blog": {
+    "readArticle": "Read the article",
+    "minutesRead": "{minutes} min read",
+    "allArticles": "All articles",
+    "moreArticles": "More articles"
+  },
   "map": {
     "title": "Interactive map",
     "loadError": "The map could not be loaded.",

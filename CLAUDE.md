@@ -45,6 +45,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Showcase strip (tokenwise's products, fixed on every prototype) | `lib/showcase.ts`, `components/editorial/strip.tsx`, `public/showcase/` — see "The editorial presentation" |
 | Idea chat (floating launcher → a task for the owner) | `components/idea-chat.tsx`, `lib/idea-chat.ts`; texts `ideaChat` in all 8 bundles — see "Idea chat" |
 | Offers catalogue (`listings`) | `components/sections/listings.tsx`, `lib/listings.ts`, `lib/listing-inquiry.ts` — see "Listings, required patterns, phone and profile" |
+| Blog (`blog`) — article cards on the landing, every article on its own page `/blog/<slug>` in every language (founder, 2026-12-03) | Config: `patterns.blog.articles[] {slug, date}` + `content.<locale>.blog {heading, intro, articles.<slug> {title, excerpt, body[]}}`; `components/sections/blog.tsx`, `components/blog/article.tsx`, `app/[locale]/blog/[slug]/page.tsx` (+ the `(default)` re-export), `lib/blog.ts` (pure), `lib/seo.ts` (`articleMetadata`, `articleJsonLd`, sitemap, llms.txt); texts `blog` in all 8 bundles — see "The blog" |
 | Google sign-in (popup in the tap, in-app escape, redirect fallback) | `contexts/auth-context.tsx`, `app/[locale]/login/page.tsx`, `lib/sign-in-policy.ts`, `lib/auth-browser.ts` — see "Google sign-in"; MUST pattern in sw-factory `docs/factory/GOOGLE_SIGN_IN.md` |
 
 ## Critical Rules for Fast Implementation
@@ -1173,6 +1174,44 @@ copy contract, same `data-section` markers — the suites that read the page kee
   `fixtures/composed.config.json` names `story`, so `tests/landing-story.spec.ts` keeps
   exercising the stage in CI; `default`, `full`, `minimal` and `multilingual` build editorial.
   `tests/shared-header.spec.ts` reads the configured font as the first-visit face.
+
+## The blog (2026-12-03)
+
+Founder: "add a blog with articles as a new section of the golden demo" — the customer's own blog,
+each article on its own page. Pattern `blog`, section `blog` (enabled together, like `listings`).
+
+- **Structure and words.** `patterns.blog.articles[]` holds each article's `slug` (lowercase words
+  joined by hyphens, the last segment of `/blog/<slug>`, the same in every language — so the
+  language switcher keeps the reader on the article) and `date` (a real calendar day). The words
+  are `content.<locale>.blog`: `heading`, `intro`, and per slug `title`, `excerpt`, `body[]` (2–8
+  paragraphs). zod refuses a duplicate slug, a slug or date that is not one, and an article without
+  its words in a declared language (`blogStructureIssues`, `blogCopyIssues`, `Object.hasOwn`).
+- **The landing** (`components/sections/blog.tsx`, every presentation): cards newest first, the
+  date and the reading time (`readingMinutes`, 200 words a minute), one link per card — the
+  title's, whose `::after` covers the card, except under `html[data-try-editing]`, where every
+  line must take the caret.
+- **The article's page** (`app/[locale]/blog/[slug]/page.tsx`; `app/(default)/blog/[slug]/` re-exports
+  it): back to `#blog`, date and reading time, `h1`, the excerpt as the lead, the paragraphs, then
+  the other articles. `generateStaticParams` emits every slug; a build without a blog emits only
+  `BLOG_PLACEHOLDER_SLUG` (`_`), which renders the not-found page — Next 16 refuses an empty list
+  under `output: "export"`.
+- **Discovery** (`lib/seo.ts`): each article has its own title (`<title> · <appName>`), description
+  (the excerpt), canonical and hreflang alternates, Open Graph `article` with `publishedTime`, and
+  `BlogPosting` JSON-LD — no author or publisher, which the template would have to invent. The
+  sitemap lists every article in every language; llms.txt names each one.
+- **Previews and saved webs.** The cards and the article read `useShownConfig()`, so a preview link
+  shows the customer's articles, and the links carry `?preview=<token>` (`articleHref`,
+  `blogSectionHref`) so the article page shows them too. The customer's words keep the demo's
+  slugs, dates and paragraph counts (lists keep their lengths). Words written before the blog
+  existed have no `blog` slice: `withCustomerTexts` then leaves the section out for them
+  (`SECTIONS_ADDED_LATER`) instead of refusing every word or mixing the demo's in.
+- **The golden demo** carries three articles (`article-1` … `article-3`: neutral slugs, because a
+  customer's words take them over) between the offers and the contact form, in all eight
+  languages. Texts: `blog` (`readArticle`, `minutesRead`, `allArticles`, `moreArticles`) in all 8
+  bundles. Tests: `tests/blog-logic.spec.ts` (schema, order, reading time, dates, links, sitemap,
+  metadata, JSON-LD, llms.txt, the demo's translations, previews written before the blog),
+  `tests/blog.spec.ts` (the cards, the click, the article, back to the section, another language,
+  the switcher, a preview link, a build without a blog).
 
 ## Listings, required patterns, phone and profile (2026-10-09)
 

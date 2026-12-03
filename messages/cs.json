@@ -273,6 +273,12 @@
     "showMap": "Zobrazit na mapě",
     "hideMap": "Skrýt mapu"
   },
+  "blog": {
+    "readArticle": "Přečíst článek",
+    "minutesRead": "{minutes} min čtení",
+    "allArticles": "Všechny články",
+    "moreArticles": "Další články"
+  },
   "map": {
     "title": "Interaktivní mapa",
     "loadError": "Mapu se nepodařilo načíst.",

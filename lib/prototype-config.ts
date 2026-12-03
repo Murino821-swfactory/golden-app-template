@@ -63,6 +63,7 @@ export const SECTION_IDS = [
   "useCases",
   "comparison",
   "listings",
+  "blog",
   "pricing",
   "testimonials",
   "faq",
@@ -247,6 +248,48 @@ export function kpiIssues(kpis: readonly Kpi[], fields: readonly EntityFieldShap
 
 export type Feature = z.infer<typeof featureSchema>;
 
+/** An article's slug: the last segment of its page, `/blog/<slug>`, the same in every language.
+ * Lowercase words joined by hyphens, so it is a path segment and a key nothing can collide with. */
+const blogSlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug: lowercase words joined by hyphens").max(60);
+
+/** A calendar date, YYYY-MM-DD, that exists (no 31 February). */
+const calendarDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "date: YYYY-MM-DD")
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, "date: not a calendar date");
+
+export type BlogPattern = z.infer<typeof PATTERN_SCHEMAS.blog>;
+export type BlogCopy = z.infer<typeof CONTENT_SCHEMAS.blog>;
+
+/** Why the articles could not each have their own page. Pure. */
+export function blogStructureIssues(blog: BlogPattern): string[] {
+  const issues: string[] = [];
+  const seen = new Set<string>();
+  for (const { slug } of blog.articles) {
+    if (seen.has(slug)) issues.push(`article slug "${slug}" is used twice`);
+    seen.add(slug);
+  }
+  return issues;
+}
+
+/** Why one language's copy cannot write every article. `Object.hasOwn`, never `in`: a slug such
+ * as `constructor` must not find its words on the prototype chain. Pure. */
+export function blogCopyIssues(blog: BlogPattern, copy: BlogCopy | undefined): string[] {
+  if (!copy) return [];
+  const issues: string[] = [];
+  const slugs = new Set(blog.articles.map((article) => article.slug));
+  for (const slug of slugs) {
+    if (!Object.hasOwn(copy.articles, slug) || !copy.articles[slug]) issues.push(`article "${slug}" has no copy`);
+  }
+  for (const slug of Object.keys(copy.articles)) {
+    if (!slugs.has(slug)) issues.push(`copy for article "${slug}", which is not in patterns.blog.articles`);
+  }
+  return issues;
+}
+
 export type ListingsPattern = z.infer<typeof PATTERN_SCHEMAS.listings>;
 export type ListingsCopy = z.infer<typeof CONTENT_SCHEMAS.listings>;
 
@@ -412,6 +455,16 @@ export const PATTERN_SCHEMAS = {
       .max(12)
       .describe("Three to twelve ILLUSTRATIVE offers the owner later replaces with real ones: plausible for the idea and region, never a real address, building, person, company or phone number."),
   }).describe("Requires the listings landing section and localized listings copy."),
+  blog: z.object({
+    articles: z
+      .array(z.object({
+        slug: blogSlugSchema.describe("The article page's address, /blog/<slug>: two to six lowercase English words of its title joined by hyphens, e.g. first-week-with-the-app. The same in every language; the words go in content.<locale>.blog.articles.<slug>."),
+        date: calendarDateSchema.describe("The day the article is published, YYYY-MM-DD, within the last 60 days. The page shows the newest first."),
+      }))
+      .min(2)
+      .max(9)
+      .describe("Two to nine articles, each on its own page in every language."),
+  }).describe("Requires the blog landing section and localized blog copy."),
   mapBase: z.object({
     center: z.object({
       lat: z.number().min(-90).max(90),
@@ -462,6 +515,12 @@ export const PATTERN_PURPOSE: Record<PatternId, string> = {
     "open the offers on a map when mapBase is enabled. ALWAYS enable it, with its landing section: every " +
     "prototype presents what it offers. The offers are illustrative until the owner " +
     "publishes real ones, so say so in the notice.",
+  blog:
+    "The business's own blog: a section of article cards on the landing, each article on its " +
+    "own page in every language, listed in the sitemap and marked up as a BlogPosting for " +
+    "search and AI engines. Pick it whenever the business has something to explain or teach " +
+    "its customers — advice, how-tos, news about the product. The articles say only what the " +
+    "idea supports: no invented customers, results, prices, quotes or dates of events.",
   mapBase:
     "A map centred on the place the idea serves, with every offer that has a location " +
     "pinned on it. Pick it only when place is part of the idea itself, not merely mentioned " +
@@ -562,6 +621,21 @@ export const CONTENT_SCHEMAS = {
       .describe("Copy for each patterns.listings.items[].id. No invented addresses, people, companies, ratings or guarantees."),
     inquireLabel: z.string().min(1).max(40).optional().describe("Button on each card that opens the contact form about that offer. Required when the contact section is rendered."),
   }),
+  blog: z.object({
+    heading: z.string().min(1).max(80).describe("Heading of the blog section on the landing, about what the articles help the reader with — never about building or templates."),
+    intro: z.string().min(1).max(200).optional().describe("One sentence under the heading: what the reader finds in the articles."),
+    articles: z
+      .record(z.string(), z.object({
+        title: z.string().min(1).max(90).describe("The article's headline, a promise the article keeps."),
+        excerpt: z.string().min(1).max(220).describe("One or two sentences on the card and in search results: what the reader learns."),
+        body: z
+          .array(z.string().min(1).max(800))
+          .min(2)
+          .max(8)
+          .describe("The article, one paragraph per item, practical and specific to the idea. No invented customers, quotes, results, statistics, prices or certifications."),
+      }))
+      .describe("The words of each patterns.blog.articles[].slug."),
+  }),
   dataGrid: z.object({
     entityLabel: z.string().min(1),
     /** One label per field key in `patterns.dataGrid.entity.fields`. Checked below. */
@@ -604,6 +678,7 @@ export const SECTION_COPY_SOURCE: Record<SectionId, ContentPatternId | null> = {
   useCases: "useCases",
   comparison: "comparison",
   listings: "listings",
+  blog: "blog",
   pricing: null,
   testimonials: null,
 };
@@ -626,6 +701,7 @@ const CONTENT_REQUIRED_FOR: readonly ContentPatternId[] = [
   "useCases",
   "comparison",
   "listings",
+  "blog",
 ];
 
 /** Meta description, per language. Required, not optional: golden rule 3 (SEO+GEO) makes
@@ -646,6 +722,7 @@ const localeContentSchema = z.object({
   useCases: CONTENT_SCHEMAS.useCases.optional(),
   comparison: CONTENT_SCHEMAS.comparison.optional(),
   listings: CONTENT_SCHEMAS.listings.optional(),
+  blog: CONTENT_SCHEMAS.blog.optional(),
 });
 
 export type LocaleContent = z.infer<typeof localeContentSchema>;
@@ -735,6 +812,7 @@ export const prototypeConfigSchema = z
       useCases: PATTERN_SCHEMAS.useCases.optional(),
       comparison: PATTERN_SCHEMAS.comparison.optional(),
       listings: PATTERN_SCHEMAS.listings.optional(),
+      blog: PATTERN_SCHEMAS.blog.optional(),
     }),
     content: z.record(z.string(), localeContentSchema),
   })
@@ -751,7 +829,7 @@ export const prototypeConfigSchema = z
     if (new Set(sections).size !== sections.length) {
       ctx.addIssue({ code: "custom", path: ["patterns", "landing", "sections"], message: "Landing sections must be unique" });
     }
-    for (const pattern of ["useCases", "comparison", "listings"] as const) {
+    for (const pattern of ["useCases", "comparison", "listings", "blog"] as const) {
       if (Boolean(cfg.patterns[pattern]) !== sections.includes(pattern)) {
         ctx.addIssue({ code: "custom", path: ["patterns", pattern], message: `${pattern} pattern and landing section must be enabled together` });
       }
@@ -790,6 +868,13 @@ export const prototypeConfigSchema = z
     if (listings) {
       for (const message of listingStructureIssues(listings)) {
         ctx.addIssue({ code: "custom", path: ["patterns", "listings"], message });
+      }
+    }
+
+    const blog = cfg.patterns.blog;
+    if (blog) {
+      for (const message of blogStructureIssues(blog)) {
+        ctx.addIssue({ code: "custom", path: ["patterns", "blog"], message });
       }
     }
 
@@ -853,6 +938,11 @@ export const prototypeConfigSchema = z
           ctx.addIssue({ code: "custom", path: ["content", locale, "listings"], message: `${message} in "${locale}"` });
         }
       }
+      if (blog) {
+        for (const message of blogCopyIssues(blog, block.blog)) {
+          ctx.addIssue({ code: "custom", path: ["content", locale, "blog"], message: `${message} in "${locale}"` });
+        }
+      }
 
       // Sample records must be records the grid could have stored.
       block.dataGrid?.sampleRecords?.forEach((sample, i) => {
@@ -882,9 +972,11 @@ export const PRODUCTION_SECTION_COPY: Record<string, string[]> = {
   howItWorks: ["landing.howItWorks.heading", "landing.howItWorks.steps"],
   faq: ["landing.faq.heading", "landing.faq.items"],
   listings: ["listings.heading", "listings.intro", "listings.notice"],
+  blog: ["blog.heading", "blog.intro", "blog.articles"],
 };
 export const PRODUCTION_PATTERN_COPY: Record<string, string[]> = {
   listings: ["heading", "intro", "notice", "categoryLabels", "items"],
+  blog: ["heading", "intro", "articles"],
   cta: ["label", "title", "subtitle"],
   contactForm: ["heading", "submitLabel", "intro"],
   dashboard: ["title", "intro"],

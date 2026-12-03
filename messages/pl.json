@@ -273,6 +273,12 @@
     "showMap": "Pokaż na mapie",
     "hideMap": "Ukryj mapę"
   },
+  "blog": {
+    "readArticle": "Przeczytaj artykuł",
+    "minutesRead": "{minutes} min czytania",
+    "allArticles": "Wszystkie artykuły",
+    "moreArticles": "Więcej artykułów"
+  },
   "map": {
     "title": "Interaktywna mapa",
     "loadError": "Nie udało się wczytać mapy.",
