@@ -727,6 +727,11 @@ html[data-try-editing] body {
   align-items: stretch;
   margin-top: auto;
 }
+/* The copy enters one sector after another, in the layout's reading order (`--hero-d`), as the four
+   pieces of copy did before they were sectors (`editorial.css`, `.editorial-hero-copy > :nth-child`). */
+[data-presentation="editorial"] .editorial-hero-copy[data-hero-sector] > .editorial-enter {
+  --d: var(--hero-d);
+}
 [data-presentation="editorial"] [data-hero-grid] .editorial-fold {
   margin-top: 0;
 }
