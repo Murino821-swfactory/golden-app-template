@@ -351,6 +351,9 @@
     "working": "Ihre Website wird gespeichert…",
     "limit": "Sie haben bereits zehn Websites gespeichert. Öffnen Sie eine davon im Portal und speichern Sie sie erneut.",
     "failed": "Die Website konnte nicht gespeichert werden. Versuchen Sie es in einer Minute erneut.",
+    "versionWorking": "Eine neue Version Ihrer Website wird gespeichert…",
+    "versionSaved": "Gespeichert ✓ Das ist jetzt die neueste Version in Ihrem Portal.",
+    "backToPortal": "Zurück zu meinem Portal",
     "close": "Schließen"
   }
 }

@@ -351,6 +351,9 @@
     "working": "Enregistrement de votre site…",
     "limit": "Vous gardez déjà dix sites. Ouvrez l'un d'eux depuis votre portail et enregistrez-le à nouveau.",
     "failed": "Nous n'avons pas pu enregistrer votre site. Réessayez dans une minute.",
+    "versionWorking": "Enregistrement d'une nouvelle version de votre site…",
+    "versionSaved": "Enregistré ✓ C'est désormais la version la plus récente dans votre portail.",
+    "backToPortal": "Retour à mon portail",
     "close": "Fermer"
   }
 }

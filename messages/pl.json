@@ -351,6 +351,9 @@
     "working": "Zapisujemy Twoją stronę…",
     "limit": "Masz już dziesięć zapisanych stron. Otwórz jedną z nich w portalu i zapisz ją ponownie.",
     "failed": "Nie udało się zapisać strony. Spróbuj ponownie za minutę.",
+    "versionWorking": "Zapisujemy nową wersję Twojej strony…",
+    "versionSaved": "Zapisano ✓ To jest teraz najnowsza wersja w Twoim portalu.",
+    "backToPortal": "Wróć do mojego portalu",
     "close": "Zamknij"
   }
 }

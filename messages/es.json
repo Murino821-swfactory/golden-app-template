@@ -351,6 +351,9 @@
     "working": "Guardando tu web…",
     "limit": "Ya guardas diez webs. Abre una de ellas desde tu portal y guárdala de nuevo.",
     "failed": "No pudimos guardar tu web. Inténtalo de nuevo en un minuto.",
+    "versionWorking": "Guardando una versión nueva de tu web…",
+    "versionSaved": "Guardado ✓ Ahora es la versión más reciente en tu portal.",
+    "backToPortal": "Volver a mi portal",
     "close": "Cerrar"
   }
 }

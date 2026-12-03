@@ -351,6 +351,9 @@
     "working": "Saving your web…",
     "limit": "You already keep ten webs. Open one of them from your portal and save over it.",
     "failed": "We could not save your web. Try again in a minute.",
+    "versionWorking": "Saving a new version of your web…",
+    "versionSaved": "Saved ✓ This is now the newest version in your portal.",
+    "backToPortal": "Back to my portal",
     "close": "Close"
   }
 }

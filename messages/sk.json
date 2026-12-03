@@ -351,6 +351,9 @@
     "working": "Ukladáme váš web…",
     "limit": "Už máte uložených desať webov. Otvorte jeden z nich v portáli a uložte ho znova.",
     "failed": "Web sa nepodarilo uložiť. Skúste to o chvíľu znova.",
+    "versionWorking": "Ukladáme novú verziu vášho webu…",
+    "versionSaved": "Uložené ✓ Toto je teraz najnovšia verzia vo vašom portáli.",
+    "backToPortal": "Späť do môjho portálu",
     "close": "Zavrieť"
   }
 }
