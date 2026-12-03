@@ -62,7 +62,17 @@
     "tryBrandWorking": "Czytam Twój obraz…",
     "tryBrandHint": "Twoje kolory, krój pisma i obraz są na stronie – tylko w tej przeglądarce, nic nie jest wysyłane. Dodaj logo jako przezroczysty PNG, a pojawi się na górze strony.",
     "tryBrandFailed": "Nie udało się odczytać tego obrazu. Spróbuj PNG, JPG lub WebP do 15 MB.",
-    "tryTextsDock": "Kliknij dowolny tekst i wpisz własny"
+    "tryTextsDock": "Kliknij dowolny tekst i wpisz własny",
+    "galleryInsert": "Wstaw zdjęcie",
+    "galleryChange": "Zmień zdjęcie",
+    "galleryRemove": "Usuń zdjęcie",
+    "galleryAdd": "Dodaj zdjęcia",
+    "galleryLabel": "Twoje zdjęcia",
+    "galleryPhotoAlt": "Twoje zdjęcie {n}",
+    "galleryWorking": "Przygotowuję Twoje zdjęcia…",
+    "galleryHint": "Twoje zdjęcia są na stronie w tej przeglądarce. Zapisz stronę, a zostaną w niej zachowane.",
+    "galleryFailed": "Nie udało się odczytać tego pliku jako zdjęcia. Spróbuj JPG, PNG lub WebP do 25 MB.",
+    "galleryFull": "Galeria mieści {max} zdjęć. Usuń jedno, aby dodać kolejne."
   },
   "features": {
     "title": "Funkcje",
@@ -327,7 +337,7 @@
     "keepsLead": "Co zapisujemy",
     "keepsPage": "Twoje teksty, kolory, czcionkę, tryb ciemny lub jasny i wygląd przycisku — tak, jak są teraz na ekranie.",
     "keepsLink": "Twoja strona dostaje własny link. Zobaczy ją każdy, kto ma ten link.",
-    "keepsPictures": "Dodane przez Ciebie obrazy zostają na razie w tej przeglądarce i nie są zapisywane.",
+    "keepsPictures": "Zdjęcia wstawione do galerii zapisujemy razem ze stroną. Obraz na górze i Moja marka zostają na razie tylko w tej przeglądarce.",
     "termsAgree": "Akceptuję <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",
     "news": "Wysyłajcie mi e-maile o nowych funkcjach i statystykach mojej strony.",
     "signIn": "Zaloguj się przez Google i zapisz",

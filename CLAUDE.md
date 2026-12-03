@@ -27,6 +27,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
 | "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
+| The gallery — the features section's cards take the customer's own photos above their words, "Add photos" adds tiles after the cards, "Save this web" keeps the photos (founder, 2026-12-03) | `lib/gallery.ts` (pure: what may be put in, cards and tiles, what a save uploads and sends, a saved web's gallery back; the store), `lib/gallery-photo.ts` (made smaller in the browser, WebP), `lib/gallery-upload.ts` (Firebase Storage, loaded only by the save), `components/editorial/features.tsx`, `save-web.tsx` (`upload`), `customer-texts.tsx` (a saved web's `gallery`), `stage.css`; texts `landing.gallery*`, `saveWeb.keepsPictures` in all 8 bundles; tests `tests/gallery-logic.spec.ts`, `tests/gallery.spec.ts`, `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` — see "The gallery" |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
 | Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. On the golden demo (`tryIt`) the action still names `/login` but opens "Save this web" (`openSaveWeb`, 2026-12-01). The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
@@ -541,7 +542,8 @@ golden demo with their words in it.
 - **Not yet (separate changes):** the language switcher still offers all eight languages (one
   without the customer's words falls back to the default); a preview's sample records seed the
   golden demo's sandbox on the dashboard; the pictures of "Change image" and "My brand" are not
-  saved ("Save this web" saves the words, the visitor's edits included, and the look).
+  saved ("Save this web" saves the words, the visitor's edits included, the look and, since
+  2026-12-03, the gallery's photos — "The gallery" below).
 - Tests: `tests/customer-texts-logic.spec.ts` (the rules, the token, the API address),
   `tests/customer-texts.spec.ts` (the words and the name on the page, the unseen wait, no request
   without a valid token, a failed or refused answer leaves the demo visible).
@@ -570,7 +572,7 @@ instead of loading it again, which would lose the edits. The hero's lead (`landi
 languages) says the demo is to be changed and how it is kept, naming the action. The dialog:
 
 - **What we keep** — the texts and the look; that the web gets its own link, which anyone who holds it can
-  open; that pictures are not saved.
+  open; that the gallery's photos are saved with it, and the hero's picture and "My brand" are not.
 - **The terms**, in a checkbox with links to tokenwise.sk's Terms and Privacy: the action does nothing
   before it is ticked (`saveView`), and the server refuses a save without it.
 - **E-mails about new features and the web's statistics**, in a second checkbox that is empty until the
@@ -615,6 +617,42 @@ action on the demo and on a preview, its place, the dialog and the terms, the em
 started", no request and no Firebase before the visitor acts, the saved look). **The sign-in and the save
 are not run in a page test**: they need a Google account, and this repo has no way to play a signed-in
 visitor.
+
+## The gallery — the customer's own photos in the features section (2026-12-03)
+
+Founder, 2026-12-03: "upraviť túto sekciu na galériu, v ktorej môže zákazník vložiť vlastné obrázky";
+chosen the same night: the cards stay, as the captions of the photos; "Add photos" adds tiles; the
+photos are kept by "Save this web". Golden demo only (`tryIt`): a customer's page offers none of it.
+
+- **A card takes a photo** — its key "Insert photo" (`button[data-try='photo']`, one per card beside
+  "Change image"). The photo stands above the card's words from edge to edge (`img[data-card-photo]`,
+  `li[data-photo]`, 4:3, `stage.css`), in place of the light loop; with a photo the card's keys are
+  "Change photo" and "Remove photo" (`data-try='photo-remove'`), and "Change image" goes (its loop
+  would be hidden). Taken away, the card is as it was.
+- **"Add photos" adds tiles** — the third button under the heading (`[data-try-bar]
+  button[data-try='photos']`) and the last tile of the list. The tiles are a list of their own after
+  the bento (`ul[data-gallery] > li[data-gallery-photo]`), so `[data-bento] > li` stays the features'
+  cards; at most `GALLERY_MAX_PHOTOS` (9), the rest is said (`galleryFull`). No `svg` anywhere in it
+  (the section counts its `svg`s).
+- **Drop**: a photo dropped on a card fills that card, dropped anywhere else in the section it becomes a
+  tile.
+- **In the browser until the save** — a photo is drawn again at `GALLERY_EDGE` (1600 px) at most and
+  kept as WebP (JPEG where the browser cannot write WebP) at a `blob:` address (`lib/gallery-photo.ts`);
+  no request while the visitor tries the page (`tests/gallery.spec.ts` watches `/api/` and Storage).
+- **"Save this web" keeps them** — once the visitor is signed in, `sendSave` calls `upload`: Firebase
+  Storage is imported then (`lib/gallery-upload.ts`, never with the page), every photo not stored yet
+  goes to the visitor's own folder `demos/{slug}/users/{uid}/uploads/{32 hex}/photo-N.webp` (factory-web
+  `storage.rules`: the owner writes, verified address, images up to 20 MB, never overwritten), and the
+  page is sent with `page.gallery = {cards: (url|null)[], photos: url[]}` — Storage's download
+  addresses (`savedGallery`). A failed upload fails the save. factory-web keeps only addresses of the
+  caller's own folder (`saved-web-gallery.ts`) and answers them on the saved web's link, where
+  `customer-texts.tsx` puts them back (`galleryStore.show`). A save of a saved web uploads nothing new
+  and sends the stored addresses again; a photo taken away is not sent (its file stays in Storage).
+- **Not carried**: a save finished after a sign-in that left the page (`redirecting`) — the page comes
+  back without its photos. On tokenwise.sk the sign-in never leaves the page (`authDomain` is
+  `*.firebaseapp.com`, not the page's site, so a blocked window says "tap again"). Nor, yet, into the
+  web built at its first free change (factory-web `savedWebConfig`): the template has no config key
+  for photos.
 
 ## The look of the landing's action (2026-11-25)
 

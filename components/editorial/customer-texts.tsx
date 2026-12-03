@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { showLook } from "@tokenwise/shared-ui";
+import { galleryStore } from "@/lib/gallery";
 import { lookToShow } from "@/lib/save-web";
 import {
   CUSTOMER_TEXTS_TIMEOUT_MS,
@@ -18,6 +19,7 @@ import {
  * shell's bootstrap, so the demo's own words never flash first — `app/globals.css` keeps the
  * page unseen), `ready`, or `failed` — a failed request, a timeout or words that may not be
  * shown leave the demo as it is. Mounted by the shell for a `tryIt` build only; renders nothing.
+ * A saved web's answer also carries its look and the gallery's photos (2026-12-03), put back here.
  */
 export function CustomerTexts() {
   useEffect(() => {
@@ -47,6 +49,9 @@ export function CustomerTexts() {
           showLook(look);
           root.setAttribute("data-look-saved", "");
         }
+        // The gallery's photos the customer saved with the web (`lib/gallery.ts`), in their places.
+        const gallery = shown ? (words as { gallery?: unknown }).gallery : undefined;
+        if (active && gallery !== undefined) galleryStore.show(gallery);
         settle(shown ? "ready" : "failed");
       })
       .catch(() => settle("failed"))

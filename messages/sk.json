@@ -62,7 +62,17 @@
     "tryBrandWorking": "Čítam váš obrázok…",
     "tryBrandHint": "Vaše farby, písmo a obrázok sú na stránke – len v tomto prehliadači, nič sa neodosiela. Pridajte logo ako priehľadný PNG a bude hore na stránke.",
     "tryBrandFailed": "Tento obrázok sa nedá prečítať. Skúste PNG, JPG alebo WebP do 15 MB.",
-    "tryTextsDock": "Kliknite na ktorýkoľvek text a prepíšte ho"
+    "tryTextsDock": "Kliknite na ktorýkoľvek text a prepíšte ho",
+    "galleryInsert": "Vložiť fotku",
+    "galleryChange": "Zmeniť fotku",
+    "galleryRemove": "Odstrániť fotku",
+    "galleryAdd": "Pridať fotky",
+    "galleryLabel": "Vaše fotky",
+    "galleryPhotoAlt": "Vaša fotka {n}",
+    "galleryWorking": "Pripravujem vaše fotky…",
+    "galleryHint": "Vaše fotky sú na stránke v tomto prehliadači. Uložte web a ostanú v ňom.",
+    "galleryFailed": "Tento súbor sa nedá prečítať ako fotka. Skúste JPG, PNG alebo WebP do 25 MB.",
+    "galleryFull": "Galéria pojme {max} fotiek. Ak chcete pridať ďalšiu, jednu odstráňte."
   },
   "features": {
     "title": "Funkcie",
@@ -327,7 +337,7 @@
     "keepsLead": "Čo uložíme",
     "keepsPage": "Vaše texty, farby, písmo, tmavý alebo svetlý režim a vzhľad tlačidla tak, ako sú teraz na obrazovke.",
     "keepsLink": "Váš web dostane vlastný odkaz. Uvidí ho každý, kto odkaz má.",
-    "keepsPictures": "Obrázky, ktoré ste pridali, zatiaľ ostávajú v tomto prehliadači a neukladajú sa.",
+    "keepsPictures": "Fotky, ktoré vložíte do galérie, sa uložia s webom. Obraz v úvode a Môj brand zatiaľ ostávajú len v tomto prehliadači.",
     "termsAgree": "Súhlasím s <terms>obchodnými podmienkami</terms> a so <privacy>zásadami ochrany súkromia</privacy>.",
     "news": "Posielajte mi e-maily o nových funkciách a štatistikách môjho webu.",
     "signIn": "Prihlásiť sa cez Google a uložiť",

@@ -549,6 +549,62 @@ html[data-image-transparency="100"] [data-presentation="editorial"] { --image-tr
   text-shadow: 0 1px 2px var(--card-ground), 0 0 10px var(--card-ground), 0 0 22px var(--card-ground);
 }
 
+/* ── The gallery (2026-12-03, `lib/gallery.ts`): the customer's own photos ─────────────────
+   A card's photo stands above its words from edge to edge (the card's padding taken back), so the
+   words are its caption; the card keeps its corners by its own clip. Over the photo the numeral
+   is the page's ink on a halo of the ground, as words over a picture are everywhere here. The
+   tiles after the cards are the photo alone, and the last tile adds more. */
+[data-presentation="editorial"] .editorial-card-photo {
+  display: block;
+  width: calc(100% + 3rem);
+  max-width: none;
+  margin: -1.5rem -1.5rem 1.5rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+@media (min-width: 640px) {
+  [data-presentation="editorial"] .editorial-card-photo {
+    width: calc(100% + 4rem);
+    margin: -2rem -2rem 1.5rem;
+  }
+}
+[data-presentation="editorial"] [data-bento] > li[data-photo] [data-numeral] {
+  z-index: 1;
+  color: var(--foreground);
+  text-shadow: 0 1px 2px var(--background), 0 0 14px var(--background);
+}
+[data-presentation="editorial"] .editorial-gallery-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+[data-presentation="editorial"] .editorial-gallery-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 11rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.5rem;
+  border: 1px dashed color-mix(in oklab, var(--foreground) 32%, transparent);
+  background: color-mix(in oklab, var(--card) 50%, transparent);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 200ms var(--editorial-ease), background-color 200ms var(--editorial-ease);
+}
+[data-presentation="editorial"] .editorial-gallery-add:hover {
+  border-color: color-mix(in oklab, var(--primary) 72%, transparent);
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+}
+[data-presentation="editorial"] .editorial-gallery-add:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 /* ── "Change texts" on the whole page (2026-11-24, `lib/text-edit.ts`): while the visitor edits,
    every line the document shows is a line to type into. The state stands on the page root and
    these rules outside the editorial root, because the lines are everywhere — the header's logo

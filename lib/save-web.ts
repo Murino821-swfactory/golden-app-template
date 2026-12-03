@@ -14,9 +14,11 @@
  * the visitor's own Claude as a plugin.
  *
  * What is saved: the name and the words the page shows — with the visitor's own edits ("Change
- * texts", recorded here as they happen) — and the look on screen: palette, typeface, dark or light,
- * the action's look, and a brand's colours. Pictures are not: a picture the visitor dropped lives
- * only in their browser, and a saved web has no storage for files.
+ * texts", recorded here as they happen) — the look on screen: palette, typeface, dark or light,
+ * the action's look, and a brand's colours — and, since 2026-12-03, the photos of the features
+ * section's gallery (`lib/gallery.ts`): uploaded once the visitor is signed in (`SendDeps.upload`)
+ * and sent as their stored addresses. The hero's picture and "My brand"'s pictures are not saved:
+ * they live only in the visitor's browser.
  */
 import {
   APPEARANCES,
@@ -29,6 +31,7 @@ import {
   type ColorSchemeId,
   type FontId,
 } from "@tokenwise/shared-ui/theming";
+import type { SavedGallery } from "./gallery";
 import type { PrototypeConfig } from "./prototype-config";
 
 export const TERMS_URL = "https://tokenwise.sk/terms";
@@ -160,6 +163,8 @@ export interface SavedPage {
   appName: string;
   content: Record<string, unknown>;
   look: SavedLook;
+  /** The gallery's stored photos (factory-web `saved-web-gallery.ts`); absent: no photos. */
+  gallery?: SavedGallery;
 }
 
 /**
@@ -302,16 +307,26 @@ export async function signInToSave(deps: SignInDeps, body: SaveBody): Promise<"s
 export interface SendDeps {
   /** The signed-in visitor's Firebase ID token, or null. */
   idToken(): Promise<string | null>;
+  /**
+   * The gallery's photos, uploaded into the signed-in visitor's own folder: their stored addresses,
+   * or null when the page has none. A failed upload fails the save (`lib/gallery.ts` `uploadPhotos`).
+   */
+  upload?(): Promise<SavedGallery | null>;
   post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }>;
   /** Opens the customer portal. */
   go(url: string): void;
 }
 
-/** The second half: the page goes to the factory with the visitor's token, and the portal opens. */
+/**
+ * The second half: the gallery's photos go up, then the page goes to the factory with the
+ * visitor's token, and the portal opens.
+ */
 export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" | "limit" | "failed"> {
   try {
     const idToken = await deps.idToken();
     if (!idToken) return "failed";
+    const gallery = deps.upload ? await deps.upload() : null;
+    if (gallery) body = { ...body, page: { ...body.page, gallery } };
     const response = await deps.post(idToken, body);
     const answer = response.status === 200 ? savedAnswer(response.body) : null;
     if (answer) {

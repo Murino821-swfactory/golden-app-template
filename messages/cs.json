@@ -62,7 +62,17 @@
     "tryBrandWorking": "Čtu váš obrázek…",
     "tryBrandHint": "Vaše barvy, písmo a obrázek jsou na stránce – jen v tomto prohlížeči, nic se neodesílá. Přidejte logo jako průhledné PNG a bude nahoře na stránce.",
     "tryBrandFailed": "Tento obrázek se nepodařilo přečíst. Zkuste PNG, JPG nebo WebP do 15 MB.",
-    "tryTextsDock": "Klikněte na kterýkoli text a přepište ho"
+    "tryTextsDock": "Klikněte na kterýkoli text a přepište ho",
+    "galleryInsert": "Vložit fotku",
+    "galleryChange": "Změnit fotku",
+    "galleryRemove": "Odstranit fotku",
+    "galleryAdd": "Přidat fotky",
+    "galleryLabel": "Vaše fotky",
+    "galleryPhotoAlt": "Vaše fotka {n}",
+    "galleryWorking": "Připravuji vaše fotky…",
+    "galleryHint": "Vaše fotky jsou na stránce v tomto prohlížeči. Uložte web a zůstanou v něm.",
+    "galleryFailed": "Tento soubor se nepodařilo přečíst jako fotku. Zkuste JPG, PNG nebo WebP do 25 MB.",
+    "galleryFull": "Galerie pojme {max} fotek. Chcete-li přidat další, jednu odstraňte."
   },
   "features": {
     "title": "Funkce",
@@ -327,7 +337,7 @@
     "keepsLead": "Co uložíme",
     "keepsPage": "Vaše texty, barvy, písmo, tmavý nebo světlý režim a vzhled tlačítka tak, jak jsou teď na obrazovce.",
     "keepsLink": "Váš web dostane vlastní odkaz. Uvidí ho každý, kdo odkaz má.",
-    "keepsPictures": "Obrázky, které jste přidali, zatím zůstávají v tomto prohlížeči a neukládají se.",
+    "keepsPictures": "Fotky, které vložíte do galerie, se uloží s webem. Obraz v úvodu a Můj brand zatím zůstávají jen v tomto prohlížeči.",
     "termsAgree": "Souhlasím s <terms>obchodními podmínkami</terms> a se <privacy>zásadami ochrany soukromí</privacy>.",
     "news": "Posílejte mi e-maily o nových funkcích a statistikách mého webu.",
     "signIn": "Přihlásit se přes Google a uložit",
