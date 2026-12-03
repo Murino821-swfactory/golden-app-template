@@ -9,6 +9,8 @@ import { useShownConfig } from "@/hooks/use-content";
 import { clearStartLoginParam, hasStartLoginParam } from "@/lib/auth-browser";
 import { brandTry } from "@/lib/brand-try";
 import { previewTokenFrom } from "@/lib/customer-texts";
+import { getDemoSlug } from "@/lib/demo-slug";
+import { galleryStore, savedGallery, toUpload, type SavedGallery } from "@/lib/gallery";
 import { localePath } from "@/lib/locale-routing";
 import { lookOf } from "@/lib/look-tour";
 import { picturesFor } from "@/lib/save-pictures";
@@ -31,6 +33,22 @@ import {
   type SavePictures,
   type SaveStatus,
 } from "@/lib/save-web";
+
+/**
+ * The gallery's photos (`lib/gallery.ts`): those that live in this browser go up into the visitor's
+ * own folder — Storage is loaded only now, for a page that has some — and every photo on the page
+ * is named by its stored address. A page with no photos, or a build with no demo slug (no folder
+ * to write), sends none.
+ */
+async function uploadGallery(cardCount: number): Promise<SavedGallery | null> {
+  const slug = getDemoSlug();
+  if (!slug) return null;
+  if (toUpload(galleryStore.get()).length > 0) {
+    const upload = await import("@/lib/gallery-upload");
+    galleryStore.uploaded(await upload.uploadGallery(galleryStore.get(), slug));
+  }
+  return savedGallery(galleryStore.get(), cardCount);
+}
 
 async function post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }> {
   const response = await fetch(saveApiUrl(), {
@@ -125,12 +143,20 @@ export function SaveWeb() {
     return () => document.removeEventListener("click", figure, true);
   }, [user]);
 
-  const send = useCallback(async (body: SaveBody) => {
-    setStatus("working");
-    const outcome = await sendSave({ idToken: () => idToken.current(), post, go: (url) => window.location.assign(url) }, body);
-    // Saved: the portal is opening, and the action keeps waiting until this page is gone.
-    if (outcome !== "saved") setStatus(outcome);
-  }, []);
+  // The cards a photo may fill: the features the page shows in the language on screen.
+  const cardCount = shown.content[locale]?.landing?.features?.length ?? 0;
+  const send = useCallback(
+    async (body: SaveBody) => {
+      setStatus("working");
+      const outcome = await sendSave(
+        { idToken: () => idToken.current(), upload: () => uploadGallery(cardCount), post, go: (url) => window.location.assign(url) },
+        body
+      );
+      // Saved: the portal is opening, and the action keeps waiting until this page is gone.
+      if (outcome !== "saved") setStatus(outcome);
+    },
+    [cardCount]
+  );
 
   useEffect(() => {
     idToken.current = getIdToken;

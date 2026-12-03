@@ -309,6 +309,42 @@ test.describe("sendSave", () => {
     expect(result).toBe("failed");
     expect(went).toEqual([]);
   });
+
+  // The gallery (2026-12-03): the photos are uploaded once the visitor is signed in, and the page
+  // is sent with their stored addresses.
+  const GALLERY = { cards: [null, "https://firebasestorage.googleapis.com/v0/b/b/o/p1?alt=media&token=t"], photos: [] };
+  const withUpload = async (upload: () => Promise<typeof GALLERY | null>, token: string | null = "id-token") => {
+    const posted: SaveBody[] = [];
+    let uploads = 0;
+    const result = await sendSave(
+      {
+        idToken: async () => token,
+        upload: () => (uploads++, upload()),
+        post: async (_idToken, body) => (posted.push(body), SAVED),
+        go: () => undefined,
+      },
+      BODY
+    );
+    return { result, posted, uploads };
+  };
+
+  test("the gallery's photos go up after the sign-in, and the page carries their stored addresses", async () => {
+    const { result, posted } = await withUpload(async () => GALLERY);
+    expect(result).toBe("saved");
+    expect(posted).toEqual([{ ...BODY, page: { ...BODY.page, gallery: GALLERY } }]);
+  });
+
+  test("a page with no photos is sent as it is", async () => {
+    expect(await withUpload(async () => null)).toEqual({ result: "saved", posted: [BODY], uploads: 1 });
+  });
+
+  test("an upload that fails saves nothing: the visitor tries again", async () => {
+    expect(await withUpload(async () => Promise.reject(new Error("storage/unauthorized")))).toEqual({ result: "failed", posted: [], uploads: 1 });
+  });
+
+  test("nobody signed in uploads nothing", async () => {
+    expect(await withUpload(async () => GALLERY, null)).toEqual({ result: "failed", posted: [], uploads: 0 });
+  });
 });
 
 test.describe("addresses and answers", () => {

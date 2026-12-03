@@ -239,6 +239,28 @@ test.describe("\"Save this web\" on the golden demo", () => {
     await expect(cards.nth(1).locator("[data-card-light]")).toHaveAttribute("data-loop", "pulse-ring");
     await expect(cards.nth(0).locator("[data-card-light]")).toHaveAttribute("data-loop", "stage-slab");
   });
+
+  test("the gallery's photos come back on the saved web's link, each in its place", async ({ page }) => {
+    // Firebase Storage's download addresses, as the factory answers them (2026-12-03).
+    const stored = (name: string) =>
+      `https://firebasestorage.googleapis.com/v0/b/sw-factory-d4ac5.firebasestorage.app/o/demos%2Fgolden%2Fusers%2Fu1%2Fuploads%2F${"a".repeat(32)}%2F${name}?alt=media&token=0f8fad5b-d9cb-469f-a165-70867728950e`;
+    const jpeg = Buffer.from(
+      "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+      "base64"
+    );
+    await page.route("https://firebasestorage.googleapis.com/**", (route) => route.fulfill({ status: 200, contentType: "image/jpeg", body: jpeg }));
+    const gallery = { cards: [null, stored("photo-1.webp")], photos: [stored("photo-2.webp"), stored("photo-3.webp")] };
+    await factory(page, { words: customerTexts({ gallery }) });
+    await page.goto(`./?preview=${TOKEN}`);
+    await expect(page.locator("html")).toHaveAttribute("data-customer-texts", "ready");
+    const cards = page.locator("[data-section='features'] [data-bento] > li");
+    await expect(cards.nth(0).locator("img[data-card-photo]")).toHaveCount(0);
+    await expect(cards.nth(1).locator("img[data-card-photo]")).toHaveAttribute("src", stored("photo-1.webp"));
+    const tiles = page.locator("[data-section='features'] ul[data-gallery] > li[data-gallery-photo] img");
+    await expect(tiles).toHaveCount(2);
+    await expect(tiles.nth(0)).toHaveAttribute("src", stored("photo-2.webp"));
+    await expect(tiles.nth(1)).toHaveAttribute("src", stored("photo-3.webp"));
+  });
 });
 
 /** A 1×1 transparent PNG: what the saved web's picture route answers here. */

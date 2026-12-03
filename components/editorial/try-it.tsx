@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import { useTranslations } from "next-intl";
 import { Image as ImageIcon, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
 import { BRAND_ACCEPT } from "@/lib/brand-try";
+import { GALLERY_MAX_PHOTOS } from "@/lib/gallery";
 import { editTexts, textEdit } from "@/lib/text-edit";
 import { textChanges } from "@/lib/save-web";
 import { cn } from "@/lib/utils";
@@ -79,17 +80,23 @@ export type TryHint =
   | "tryTextsHint"
   | "tryBrandWorking"
   | "tryBrandHint"
-  | "tryBrandFailed";
+  | "tryBrandFailed"
+  | "galleryWorking"
+  | "galleryHint"
+  | "galleryFailed"
+  | "galleryFull";
 
 /**
  * The two buttons and, under them, one line saying what the real function does on the visitor's
  * own page. Buttons, not links: a section keeps the links its contract counts. `icons` is off
- * where a section counts its `svg`s (features: one per configured icon).
+ * where a section counts its `svg`s (features: one per configured icon). The features section adds
+ * a third, "Add photos" (`onPhotos`, the gallery — `lib/gallery.ts`).
  */
 export function TryBar({
   onImage,
   editing,
   onTexts,
+  onPhotos,
   hint,
   icons = true,
   className,
@@ -98,6 +105,8 @@ export function TryBar({
   onImage?: () => void;
   editing: boolean;
   onTexts: () => void;
+  /** The gallery's "Add photos" (features). */
+  onPhotos?: () => void;
   hint: TryHint | null;
   icons?: boolean;
   className?: string;
@@ -112,13 +121,18 @@ export function TryBar({
             {t("tryImage")}
           </button>
         )}
+        {onPhotos && (
+          <button type="button" data-try="photos" className="editorial-try-button" onClick={onPhotos}>
+            {t("galleryAdd")}
+          </button>
+        )}
         <button type="button" data-try="texts" aria-pressed={editing} className="editorial-try-button" onClick={onTexts}>
           {icons && <PenLine aria-hidden className="size-4" />}
           {editing ? t("tryTextsDone") : t("tryTexts")}
         </button>
       </div>
       <p data-try-hint aria-live="polite" className="editorial-try-hint">
-        {hint ? t(hint) : ""}
+        {hint ? t(hint, { max: GALLERY_MAX_PHOTOS }) : ""}
       </p>
     </div>
   );
