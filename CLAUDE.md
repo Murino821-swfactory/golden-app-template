@@ -872,12 +872,15 @@ reference implementation and every prototype inherits it. Audit T-435 found it f
   for strangers. Only reading: a database that does not exist is not created (the opening is
   called off in `onupgradeneeded`), and one that does not answer in 1 s is no session. Tests:
   `tests/sign-in.spec.ts` (a session in IndexedDB loads Auth; an anonymous landing makes no store).
-  **Auth starts with localStorage first** (`AUTH_PERSISTENCE` in `lib/firebase.ts`, 2026-12-03), then
-  IndexedDB — the order factory-web's portal starts with too. The SDK moves a session it finds lower
-  in its order up into the first store and deletes it where it was, so with the default order
-  (IndexedDB first) the demo and the portal signed each other's tab out (founder's recording, 3:41–4:09).
-  Tests: `tests/demo-header-logic.spec.ts`; the two tabs are played in factory-web
-  `tests/auth-persistence.spec.ts`.
+- **One store for the session on tokenwise.sk** (`lib/auth-persistence.ts`, founder's walk 2026-12-03):
+  the portal and this page share one session key, and when they kept it in different stores each page
+  load moved it to its own and the other open tab read the move as a sign-out (the portal fell to
+  its sign-in page, the saved web offered "Sign in with Google" again). Auth starts with
+  `initializeAuth(app, { persistence: AUTH_PERSISTENCE, popupRedirectResolver })` — localStorage,
+  then IndexedDB, then the tab — the order factory-web's portal starts with too; a session an older
+  page left in IndexedDB moves to localStorage once. `ensureAuthPersistence` only waits for
+  `authStateReady()`: no `setPersistence`, which would move it again. Tests:
+  `tests/auth-persistence-logic.spec.ts`.
 - **Redirect only where it can complete.** `signInWithRedirect` returns the visitor signed
   OUT unless `authDomain` is the host that serves the page (Chrome 115+, Firefox 109+,
   Safari 16.1+ partition the SDK's cross-site storage). `popupFailureAction` redirects a

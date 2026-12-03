@@ -1,16 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import {
-  getAuth,
-  initializeAuth,
-  setPersistence,
-  browserLocalPersistence,
-  browserSessionPersistence,
-  browserPopupRedirectResolver,
-  indexedDBLocalPersistence,
-  GoogleAuthProvider,
-  type Auth,
-} from "firebase/auth";
+import { browserPopupRedirectResolver, getAuth, initializeAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
+import { AUTH_PERSISTENCE } from "./auth-persistence";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -37,20 +28,16 @@ export function getFirebaseApp(): FirebaseApp {
 }
 
 /**
- * Where Auth looks for the session, in order: localStorage first, where `ensureAuthPersistence` settles it — the same
- * order as tokenwise.sk's portal (factory-web `lib/firebase.ts`). The SDK moves a session it finds lower in this order up
- * into the first store and deletes it where it was. The golden demo is served from tokenwise.sk and shares the portal's
- * session, so with the SDK's default order (IndexedDB first) each page took the session from the other's store and signed
- * the other tab out (founder's recording, 2026-12-03, 3:41–4:09). `tests/demo-header-logic.spec.ts`.
+ * Auth starts with the order tokenwise.sk's portal uses (`AUTH_PERSISTENCE`: localStorage first), so
+ * neither app ever moves the session the other reads (2026-12-03). `browserPopupRedirectResolver` is
+ * what `getAuth` would add: on phones and in Safari it prepares the Google window when Auth starts.
  */
-export const AUTH_PERSISTENCE = [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence];
-
 export function getAuthInstance(): Auth {
   if (auth) return auth;
   try {
     auth = initializeAuth(getApp(), { persistence: AUTH_PERSISTENCE, popupRedirectResolver: browserPopupRedirectResolver });
   } catch {
-    // Started already in this page (a Fast Refresh re-evaluation of this module).
+    // Started already in this page (a dev server's hot reload): the same instance.
     auth = getAuth(getApp());
   }
   return auth;
@@ -64,24 +51,21 @@ export function getFirestoreInstance(): Firestore {
 
 /**
  * MUST pattern (sw-factory docs/factory/GOOGLE_SIGN_IN.md): settle persistence before any
- * auth operation, so a browser that blocks indexedDB/localStorage (some in-app browsers,
- * private modes) keeps the session for this tab instead of failing silently. Runs once;
- * the login page settles it before the tap (`prepareSignIn`), so the tap need not wait.
+ * auth operation, so a browser that blocks localStorage or IndexedDB (some in-app browsers,
+ * private modes) keeps the session for this tab instead of failing silently. The order is
+ * `AUTH_PERSISTENCE`'s, given when Auth starts — the tab's own store is its last step, so
+ * nothing is moved here; this waits until Auth has read it. Runs once; the login page settles
+ * it before the tap (`prepareSignIn`), so the tap need not wait.
  */
 let persistencePromise: Promise<void> | null = null;
 let persistenceReady = false;
 export function ensureAuthPersistence(): Promise<void> {
   if (!persistencePromise) {
     persistencePromise = (async () => {
-      const auth = getAuthInstance();
       try {
-        await setPersistence(auth, browserLocalPersistence);
-      } catch {
-        try {
-          await setPersistence(auth, browserSessionPersistence);
-        } catch (err) {
-          console.warn("[auth] no persistent storage; the session lasts this page only:", err);
-        }
+        await getAuthInstance().authStateReady();
+      } catch (err) {
+        console.warn("[auth] the stored session could not be read:", err);
       }
       persistenceReady = true;
     })();
