@@ -65,6 +65,10 @@ const EXPECTED_ORDER = [
   "glacier-mint",
   "candy-arcade",
   "clay-kiln",
+  // tokenwise.sk's own palette, read off the brand picture (founder, 2026-12-03: "do dema
+  // zapracovať farbu nášho" — chosen: the Tokenwise palette, the golden demo opens on it). Tonal:
+  // the night sky's grounds, the warm whites of the wordmark, twelve lights of the light trail.
+  "tokenwise",
 ];
 
 /** The five pairs the rule corrects, and what it corrects them to (spec §3). */
@@ -98,6 +102,8 @@ const TONAL: Record<string, { primary: string; highlight: string; accents: strin
   "glacier-mint": { primary: "#3DBFA0", highlight: "#8DB54D", accents: ["#3DBFA0", "#5AA9EE", "#CC9C50", "#6FA8A8", "#A98BDC", "#3C9B8C", "#4C8FD6", "#8DB54D", "#2FB4D8", "#C77DA0", "#52B5A8", "#7D8FE6"] },
   "candy-arcade": { primary: "#3FB6FF", highlight: "#F59427", accents: ["#3FB6FF", "#FF3B5C", "#3BBF5E", "#F75FE0", "#D9A020", "#4D7CFF", "#FF7A2E", "#1FB8A5", "#FF5CA8", "#6CBE1E", "#9D5CFF", "#F59427"] },
   "clay-kiln": { primary: "#C9A66B", highlight: "#D4A038", accents: ["#C9A66B", "#6E8CA8", "#D98C5A", "#7A9A4E", "#AF6E4F", "#D4A038", "#9173A0", "#C97B3A", "#3F8F86", "#B07050", "#8F8A3C", "#C1634D"] },
+  // The brand's orange is the accent (the wordmark's full stop), its pink the second light.
+  tokenwise: { primary: "#FF8A1F", highlight: "#FF4FA0", accents: ["#FF8A1F", "#B24BF0", "#FF5A2C", "#6566FF", "#CD4A7A", "#2A8BDA", "#E83FC0", "#D86A1E", "#8F54FF", "#D9452F", "#3A7BFF", "#FF4FA0"] },
 };
 
 /** The darkest and the lightest colour of a palette — background and text before correction. */
@@ -253,6 +259,15 @@ test.describe("the palettes", () => {
 
   test("the configured scheme is one this template actually ships", () => {
     expect(COLOR_SCHEME_IDS).toContain(config.theme.colorScheme);
+  });
+
+  test("the golden demo opens on tokenwise.sk's own palette (founder, 2026-12-03)", () => {
+    test.skip(config.patterns.landing?.tryIt !== true, "the golden demo's config only");
+    expect(config.theme.colorScheme).toBe("tokenwise");
+    expect(PALETTES.tokenwise.name).toBe("Tokenwise");
+    // Dark: the night sky under the warm white of the wordmark, the orange of its full stop.
+    const dark = rolesFor("tokenwise");
+    expect([dark.background, dark.foreground, dark.primary]).toEqual(["#05050A", "#F7F3EE", "#FF8A1F"]);
   });
 });
 
@@ -426,8 +441,8 @@ test.describe("a tonal palette reaches the CSS", () => {
   const tonal = COLOR_SCHEME_IDS.filter((id) => paletteKind(PALETTES[id].colors) === "tonal");
   const others = COLOR_SCHEME_IDS.filter((id) => paletteKind(PALETTES[id].colors) !== "tonal");
 
-  test("ten palettes of twenty colours ship, after the twenty of before", () => {
-    expect(tonal).toHaveLength(10);
+  test("eleven palettes of twenty colours ship, after the twenty of before — the tenth of T-371, then Tokenwise", () => {
+    expect(tonal).toHaveLength(11);
     expect(COLOR_SCHEME_IDS.slice(20)).toEqual(tonal);
   });
 

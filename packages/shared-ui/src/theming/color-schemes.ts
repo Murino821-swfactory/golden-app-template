@@ -80,6 +80,7 @@ export const COLOR_SCHEME_IDS = [
   "glacier-mint",
   "candy-arcade",
   "clay-kiln",
+  "tokenwise",
 ] as const;
 export type ColorSchemeId = (typeof COLOR_SCHEME_IDS)[number];
 
@@ -232,6 +233,19 @@ export const PALETTES: Record<ColorSchemeId, Palette> = {
       "F4EFE8", "E3D9CE", "D4C7B9", "C4B4A3",
       "B5452B", "C97B3A", "D4A038", "8F8A3C", "3F8F86", "A0522D",
       "6E8CA8", "7A9A4E", "D98C5A", "B07050", "C9A66B", "8A6A9A",
+    ],
+  },
+  // tokenwise.sk's own palette (founder, 2026-12-03: the golden demo opens on it), read off the
+  // brand picture "Your future starts now": the night sky's four grounds, the warm whites of the
+  // wordmark, and twelve lights of the light trail — the wordmark's orange full stop the most
+  // readable (the accent), then its pink, flame, magenta, purple, violet and blues.
+  tokenwise: {
+    name: "Tokenwise",
+    colors: [
+      "05050A", "0D0B15", "17141F", "28222F",
+      "F7F3EE", "E4DCD4", "D1C7BE", "BFB3A9",
+      "FF8A1F", "FF4FA0", "FF5A2C", "D86A1E", "E83FC0", "B24BF0",
+      "8A4DFF", "5B5CFF", "3A7BFF", "2A8BDA", "D9452F", "C93A6E",
     ],
   },
 };
