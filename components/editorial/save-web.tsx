@@ -13,6 +13,8 @@ import { getDemoSlug } from "@/lib/demo-slug";
 import { galleryStore, savedGallery, toUpload, type SavedGallery } from "@/lib/gallery";
 import { localePath } from "@/lib/locale-routing";
 import { lookOf } from "@/lib/look-tour";
+import { picturesFor } from "@/lib/save-pictures";
+import { tryPictures } from "@/lib/try-pictures";
 import {
   PRIVACY_URL,
   TERMS_URL,
@@ -28,6 +30,7 @@ import {
   signInToSave,
   textChanges,
   type SaveBody,
+  type SavePictures,
   type SaveStatus,
 } from "@/lib/save-web";
 
@@ -87,6 +90,21 @@ export function SaveWeb() {
   useEffect(() => {
     if (open) void prepareSignIn();
   }, [open, prepareSignIn]);
+
+  // "My brand"'s picture and logo (founder, 2026-12-02: they are saved with the web) are made
+  // ready while the dialog is read: the Google window must open inside the tap, so the tap awaits
+  // nothing. `ready` holds them once they are; the save waits for them only after the sign-in.
+  const pictures = useRef<Promise<SavePictures> | null>(null);
+  const ready = useRef<SavePictures | undefined>(undefined);
+  useEffect(() => {
+    if (!open) return;
+    ready.current = undefined;
+    const made = picturesFor(brandTry.get());
+    pictures.current = made;
+    void made.then((done) => {
+      if (pictures.current === made) ready.current = done;
+    });
+  }, [open]);
 
   // Out of an app's built-in browser, where Google signs nobody in: the sign-in reopened this page
   // in the phone's real browser with `?startLogin=1` (`escapeInAppBrowser`). The visitor was
@@ -160,15 +178,22 @@ export function SaveWeb() {
 
   async function act() {
     if (!view.enabled) return;
-    const look = savedLook(lookOf(document.documentElement), brandTry.get());
-    const body = saveBody(savedPage(shown, locale, textChanges.get(), look), locale, previewTokenFrom(window.location.search), news);
-    if (user) return void send(body);
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get());
+    const page = savedPage(shown, locale, textChanges.get(), look);
+    const preview = previewTokenFrom(window.location.search);
+    const body = (sent: SavePictures | undefined) => saveBody(page, locale, preview, news, sent);
+    // The pictures, once they are ready: a sign-in never waits for them, a save always does.
+    const withPictures = async () => body(ready.current ?? (await pictures.current?.catch(() => undefined)) ?? undefined);
+    if (user) {
+      setStatus("working");
+      return void send(await withPictures());
+    }
     setStatus("working");
     try {
-      const outcome = await signInToSave({ signIn: signInWithGoogle, stash: pendingSave.put }, body);
+      const outcome = await signInToSave({ signIn: signInWithGoogle, stash: pendingSave.put }, body(ready.current));
       if (outcome === "signed-in") {
         if (!signedIn.current) await new Promise<void>((resolve) => (arrived.current = resolve));
-        await send(body);
+        await send(await withPictures());
       } else if (outcome === "cancelled") setStatus("idle");
       // `redirecting`: the page is leaving for Google; the action keeps waiting.
       else if (outcome !== "redirecting") setStatus(outcome);

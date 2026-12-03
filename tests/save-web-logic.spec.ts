@@ -8,12 +8,15 @@ import {
   isSaveWebRequest,
   lookToShow,
   parsePendingSave,
+  pendingSaveTexts,
   saveApiUrl,
   saveBody,
   saveView,
   savedAnswer,
   savedLook,
+  savedBrandToShow,
   savedPage,
+  savedPicturesToShow,
   sendSave,
   signInToSave,
   textChanges,
@@ -88,17 +91,30 @@ test.describe("savedLook", () => {
     });
   });
 
-  test("a brand on screen is saved as its colours, never its pictures", () => {
-    const brand = { colors: ["#101820", "#f2aa4c", "#ffffff"], appearance: "dark" as const, font: null, image: { url: "blob:x", frameless: false }, logo: null };
+  test("a brand is saved with its colours and its headline's weight — under another palette too, with that palette", () => {
+    const colors = ["#101820", "#f2aa4c", "#ffffff"];
+    const brand = { colors, font: { id: "montserrat", name: "Montserrat", weight: 700 } };
     expect(savedLook({ scheme: "brand", appearance: "dark" }, brand)).toEqual({
       appearance: "dark",
-      brand: { colors: ["#101820", "#f2aa4c", "#ffffff"] },
+      brand: { colors, display: { weight: 700 } },
     });
-    // A brand the page no longer wears is not saved.
-    expect(savedLook({ scheme: "midnight-teal-ocean-mist", appearance: "dark" }, brand)).toEqual({
+    // "Change colour" after "My brand": the picture is still on the page, so the brand is kept —
+    // and the palette on screen with it.
+    expect(savedLook({ scheme: "midnight-teal-ocean-mist", appearance: "dark" }, { colors, font: null })).toEqual({
       scheme: "midnight-teal-ocean-mist",
       appearance: "dark",
+      brand: { colors },
     });
+    expect(savedLook({ scheme: "brand", appearance: "dark" }, { colors: ["#101820"], font: null })).toEqual({ appearance: "dark" });
+  });
+
+  test("the hero's film and the cards' pictures the visitor picked are saved; what they did not touch is not", () => {
+    expect(savedLook({ appearance: "dark" }, null, { film: "cafe-blue-hour", cards: { 0: "orbit-tiles", 2: "pulse-ring" } })).toEqual({
+      appearance: "dark",
+      film: "cafe-blue-hour",
+      cards: ["orbit-tiles", null, "pulse-ring"],
+    });
+    expect(savedLook({ appearance: "dark" }, null, { film: null, cards: {} })).toEqual({ appearance: "dark" });
   });
 });
 
@@ -116,6 +132,46 @@ test.describe("lookToShow", () => {
     expect(lookToShow({ scheme: "neon-pink", appearance: "sepia" })).toBeNull();
     expect(lookToShow("dark")).toBeNull();
     expect(lookToShow(undefined)).toBeNull();
+  });
+});
+
+test.describe("a saved web's pictures come back (founder, 2026-12-02)", () => {
+  const SRC = `/api/saved-web/${"Pw7_previewToken-0001x"}/${"a".repeat(32)}.webp`;
+  const LOGO = SRC.replace(".webp", ".png");
+  const COLORS = ["#040501", "#f5f5f4", "#789513", "#4e5d0b"];
+
+  test("a saved brand comes back with its picture, its logo and its headline's weight", () => {
+    expect(savedBrandToShow({ appearance: "light", brand: { colors: COLORS, display: { weight: 700 }, image: { src: SRC, frame: false }, logo: LOGO } })).toEqual({
+      colors: COLORS,
+      appearance: "light",
+      weight: 700,
+      image: { src: SRC, frame: false },
+      logo: LOGO,
+    });
+    expect(savedBrandToShow({ brand: { colors: COLORS } })).toEqual({ colors: COLORS, appearance: "dark" });
+  });
+
+  test("a picture comes only from the saved web's own folder on this site", () => {
+    const foreign = { appearance: "dark", brand: { colors: COLORS, image: { src: "https://evil.example/x.webp", frame: true }, logo: "javascript:alert(1)" } };
+    expect(savedBrandToShow(foreign)).toEqual({ colors: COLORS, appearance: "dark" });
+    for (const src of ["//evil.example/api/saved-web/x/y.webp", `/api/saved-web/short/${"a".repeat(32)}.webp`, SRC.replace(".webp", ".svg"), `${SRC}?x=1`]) {
+      expect(savedBrandToShow({ brand: { colors: COLORS, logo: src } })).toEqual({ colors: COLORS, appearance: "dark" });
+    }
+  });
+
+  test("no brand, or one of fewer than two colours, is nothing to put back", () => {
+    expect(savedBrandToShow({ appearance: "dark" })).toBeNull();
+    expect(savedBrandToShow({ brand: { colors: ["#000000"] } })).toBeNull();
+    expect(savedBrandToShow("brand")).toBeNull();
+  });
+
+  test("the hero's film and the cards' pictures come back when they are the page's own", () => {
+    expect(savedPicturesToShow({ film: "cafe-blue-hour", cards: ["orbit-tiles", null, "pulse-ring", "a-loop-nobody-made"] })).toEqual({
+      film: "cafe-blue-hour",
+      cards: { 0: "orbit-tiles", 2: "pulse-ring" },
+    });
+    expect(savedPicturesToShow({ film: "a-film-nobody-made", cards: "orbit-tiles" })).toBeNull();
+    expect(savedPicturesToShow(undefined)).toBeNull();
   });
 });
 
@@ -154,6 +210,12 @@ test.describe("saveBody", () => {
 
   test("a page opened from a preview link names the link, so that page is the one kept", () => {
     expect(saveBody(PAGE, "en", "Pw7_previewToken-0001x", false)).toEqual({ page: PAGE, locale: "en", preview: "Pw7_previewToken-0001x", terms: true, news: false });
+  });
+
+  test("the brand's pictures go beside the page, and only when there are some", () => {
+    const pictures = { image: { data: "UklGRg==", frame: false }, logo: { data: "iVBORw==" } };
+    expect(saveBody(PAGE, "en", null, false, pictures)).toEqual({ page: PAGE, locale: "en", terms: true, news: false, pictures });
+    expect(saveBody(PAGE, "en", null, false, {})).toEqual({ page: PAGE, locale: "en", terms: true, news: false });
   });
 });
 
@@ -320,6 +382,19 @@ test.describe("a save put aside for a sign-in that leaves the page", () => {
     expect(parsePendingSave("not json", NOW)).toBeNull();
     expect(parsePendingSave(kept(NOW, { page: PAGE, locale: "en", terms: false, news: false }), NOW)).toBeNull();
     expect(parsePendingSave(kept(NOW, { locale: "en", terms: true }), NOW)).toBeNull();
+  });
+
+  test("keeps its pictures, and is put aside without them when the tab has no room for them", () => {
+    const pictures = { image: { data: "UklGRg==", frame: true } };
+    const withPictures = saveBody(PAGE, "en", null, false, pictures);
+    const texts = pendingSaveTexts(withPictures, NOW);
+    // First the whole save, then the same save without its pictures — never the other way round.
+    expect(texts.map((text) => parsePendingSave(text, NOW))).toEqual([withPictures, BODY]);
+    expect(pendingSaveTexts(BODY, NOW).map((text) => parsePendingSave(text, NOW))).toEqual([BODY]);
+  });
+
+  test("a picture put aside that is not one is dropped, the save is kept", () => {
+    expect(parsePendingSave(kept(NOW, { ...BODY, pictures: { image: { data: 7 } } }), NOW)).toEqual(BODY);
   });
 });
 

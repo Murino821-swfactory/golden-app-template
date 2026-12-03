@@ -9,6 +9,7 @@ import { readPhotos } from "@/lib/gallery-photo";
 import { ICONS } from "@/lib/icons";
 import { config } from "@/lib/prototype-config";
 import type { Feature } from "@/lib/prototype-config";
+import { tryPictures, useTryPictures } from "@/lib/try-pictures";
 import { cn } from "@/lib/utils";
 import { LightLoop } from "./light-loop";
 import { ShowcaseStrip } from "./strip";
@@ -68,11 +69,12 @@ export function FeaturesSection() {
   const leadWords = manifesto ? manifesto.lead.split(" ").length : 0;
   const tryIt = config.patterns.landing?.tryIt === true;
   // The pictures the visitor changed, by card; a card that is not here wears what it started with.
-  const [changed, setChanged] = useState<Readonly<Record<number, CardLoopName>>>({});
+  // The store's, so "Save this web" keeps them and a saved web puts them back (`lib/try-pictures.ts`).
+  const changed = useTryPictures().cards;
   const { editing, here, toggle } = useTextEditing("features");
   const loopOf = (pictures: Readonly<Record<number, CardLoopName>>, i: number) => pictures[i] ?? initialCardLoop(i);
-  const changeCard = (i: number) => setChanged((was) => ({ ...was, [i]: changeCardLoop(loopOf(was, i), i) }));
-  const changeEveryCard = () => setChanged((was) => Object.fromEntries(features.map((_, i) => [i, changeCardLoop(loopOf(was, i), i)])));
+  const changeCard = (i: number) => tryPictures.setCards({ ...changed, [i]: changeCardLoop(loopOf(changed, i), i) });
+  const changeEveryCard = () => tryPictures.setCards(Object.fromEntries(features.map((_, i) => [i, changeCardLoop(loopOf(changed, i), i)])));
 
   // The gallery: one picker for the section — a card's key fills that card, "Add photos" the tiles.
   const gallery = useGallery();

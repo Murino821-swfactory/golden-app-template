@@ -60,7 +60,7 @@
     "tryTextsHint": "Klicken Sie auf einen beliebigen Text der Seite und schreiben Sie Ihren eigenen. Auf Ihrer Seite schreibt die KI alle Texte nach einer Anweisung um.",
     "tryBrand": "Meine Marke",
     "tryBrandWorking": "Ihr Bild wird gelesen…",
-    "tryBrandHint": "Ihre Farben, Ihre Schrift und Ihr Bild sind auf der Seite – nur in diesem Browser, nichts wird gesendet. Fügen Sie Ihr Logo als transparentes PNG hinzu, dann steht es oben auf der Seite.",
+    "tryBrandHint": "Ihre Farben, Ihre Schrift und Ihr Bild sind auf der Seite – nur in diesem Browser, bis Sie „Diese Website speichern“ drücken. Fügen Sie Ihr Logo als transparentes PNG hinzu, dann steht es oben auf der Seite.",
     "tryBrandFailed": "Dieses Bild ließ sich nicht lesen. Versuchen Sie PNG, JPG oder WebP unter 15 MB.",
     "tryTextsDock": "Beliebigen Text anklicken und überschreiben",
     "galleryInsert": "Foto einfügen",
@@ -283,6 +283,12 @@
     "showMap": "Auf der Karte zeigen",
     "hideMap": "Karte ausblenden"
   },
+  "blog": {
+    "readArticle": "Artikel lesen",
+    "minutesRead": "{minutes} Min. Lesezeit",
+    "allArticles": "Alle Artikel",
+    "moreArticles": "Weitere Artikel"
+  },
   "map": {
     "title": "Interaktive Karte",
     "loadError": "Die Karte konnte nicht geladen werden.",
@@ -337,7 +343,7 @@
     "keepsLead": "Was wir speichern",
     "keepsPage": "Ihre Texte, Farben, Schrift, Dunkel oder Hell und das Aussehen der Schaltfläche, so wie sie jetzt auf dem Bildschirm sind.",
     "keepsLink": "Ihre Website bekommt einen eigenen Link. Wer den Link hat, kann sie sehen.",
-    "keepsPictures": "Fotos, die Sie in die Galerie einfügen, werden mit der Website gespeichert. Das Bild oben und Meine Marke bleiben vorerst nur in diesem Browser.",
+    "keepsPictures": "Auch Ihre Bilder: das Bild und das Logo, die Sie mit „Meine Marke“ hinzugefügt haben, die Bilder, die Sie mit „Bild ändern“ gewählt haben, und die Fotos in Ihrer Galerie.",
     "termsAgree": "Ich stimme den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
     "news": "Senden Sie mir E-Mails zu neuen Funktionen und zur Statistik meiner Website.",
     "signIn": "Mit Google anmelden und speichern",

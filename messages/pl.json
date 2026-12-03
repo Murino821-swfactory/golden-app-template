@@ -60,7 +60,7 @@
     "tryTextsHint": "Kliknij dowolny tekst na stronie i wpisz własny. Na Twojej stronie AI przepisze wszystkie teksty według jednego polecenia.",
     "tryBrand": "Moja marka",
     "tryBrandWorking": "Czytam Twój obraz…",
-    "tryBrandHint": "Twoje kolory, krój pisma i obraz są na stronie – tylko w tej przeglądarce, nic nie jest wysyłane. Dodaj logo jako przezroczysty PNG, a pojawi się na górze strony.",
+    "tryBrandHint": "Twoje kolory, krój pisma i obraz są na stronie – tylko w tej przeglądarce, dopóki nie naciśniesz „Zapisz tę stronę”. Dodaj logo jako przezroczysty PNG, a pojawi się na górze strony.",
     "tryBrandFailed": "Nie udało się odczytać tego obrazu. Spróbuj PNG, JPG lub WebP do 15 MB.",
     "tryTextsDock": "Kliknij dowolny tekst i wpisz własny",
     "galleryInsert": "Wstaw zdjęcie",
@@ -283,6 +283,12 @@
     "showMap": "Pokaż na mapie",
     "hideMap": "Ukryj mapę"
   },
+  "blog": {
+    "readArticle": "Przeczytaj artykuł",
+    "minutesRead": "{minutes} min czytania",
+    "allArticles": "Wszystkie artykuły",
+    "moreArticles": "Więcej artykułów"
+  },
   "map": {
     "title": "Interaktywna mapa",
     "loadError": "Nie udało się wczytać mapy.",
@@ -337,7 +343,7 @@
     "keepsLead": "Co zapisujemy",
     "keepsPage": "Twoje teksty, kolory, czcionkę, tryb ciemny lub jasny i wygląd przycisku — tak, jak są teraz na ekranie.",
     "keepsLink": "Twoja strona dostaje własny link. Zobaczy ją każdy, kto ma ten link.",
-    "keepsPictures": "Zdjęcia wstawione do galerii zapisujemy razem ze stroną. Obraz na górze i Moja marka zostają na razie tylko w tej przeglądarce.",
+    "keepsPictures": "Także Twoje obrazy: obraz i logo dodane przez „Moja marka”, obrazy wybrane przez „Zmień obraz” i zdjęcia wstawione do galerii.",
     "termsAgree": "Akceptuję <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",
     "news": "Wysyłajcie mi e-maile o nowych funkcjach i statystykach mojej strony.",
     "signIn": "Zaloguj się przez Google i zapisz",

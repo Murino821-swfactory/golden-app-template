@@ -198,6 +198,48 @@ test.describe("\"Save this web\" on the golden demo", () => {
     await expect(html).toHaveAttribute("data-button", look.button);
   });
 
+  test("a saved brand comes back with its colours, its picture and its logo (founder, 2026-12-02)", async ({ page }) => {
+    const image = `/api/saved-web/${TOKEN}/${"a".repeat(32)}.png`;
+    const logo = `/api/saved-web/${TOKEN}/${"b".repeat(32)}.png`;
+    const look = {
+      appearance: "dark",
+      font: "montserrat",
+      button: "glass",
+      brand: { colors: ["#040501", "#f5f5f4", "#789513", "#4e5d0b"], display: { weight: 700 }, image: { src: image, frame: false }, logo },
+    };
+    await factory(page, { words: customerTexts({ look }) });
+    // After the factory's own routes: the newest route answers first.
+    const served: string[] = [];
+    await page.route("**/api/saved-web/**", (route) => {
+      served.push(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 200, contentType: "image/png", body: ONE_PIXEL_PNG });
+    });
+    await page.goto(`./?preview=${TOKEN}`);
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-customer-texts", "ready");
+    await expect(html).toHaveAttribute("data-look-saved", "");
+    await expect(html).toHaveAttribute("data-scheme", "brand");
+    await expect(html).toHaveAttribute("data-font", "montserrat");
+    await expect(html).toHaveAttribute("data-button", "glass");
+    await expect(html).toHaveAttribute("data-brand-display", "");
+    const hero = page.locator("[data-section='hero']");
+    await expect(hero.locator("[data-hero-object] img")).toHaveAttribute("src", image);
+    await expect(hero.locator("[data-hero-object]")).toHaveAttribute("data-frameless", "");
+    await expect(hero.locator("[data-brand-logo]")).toHaveAttribute("src", logo);
+    await expect.poll(() => served.sort()).toEqual([image, logo].sort());
+  });
+
+  test("the hero's film and the cards' pictures the visitor picked come back too", async ({ page }) => {
+    await factory(page, { words: customerTexts({ look: { appearance: "dark", film: "flower-shop", cards: [null, "pulse-ring"] } }) });
+    await page.goto(`./?preview=${TOKEN}`);
+    await expect(page.locator("html")).toHaveAttribute("data-customer-texts", "ready");
+    await expect(page.locator("[data-section='hero'] [data-hero-film]")).toHaveAttribute("data-hero-film", "flower-shop");
+    const cards = page.locator("[data-section='features'] [data-bento] > li");
+    // The first card wears what it starts with; the second the picture the visitor gave it.
+    await expect(cards.nth(1).locator("[data-card-light]")).toHaveAttribute("data-loop", "pulse-ring");
+    await expect(cards.nth(0).locator("[data-card-light]")).toHaveAttribute("data-loop", "stage-slab");
+  });
+
   test("the gallery's photos come back on the saved web's link, each in its place", async ({ page }) => {
     // Firebase Storage's download addresses, as the factory answers them (2026-12-03).
     const stored = (name: string) =>
@@ -220,6 +262,9 @@ test.describe("\"Save this web\" on the golden demo", () => {
     await expect(tiles.nth(1)).toHaveAttribute("src", stored("photo-3.webp"));
   });
 });
+
+/** A 1×1 transparent PNG: what the saved web's picture route answers here. */
+const ONE_PIXEL_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
 test("a customer's own page offers no such action", async ({ page }) => {
   test.skip(config.patterns.landing?.tryIt === true, "the golden demo is the page that is saved");
