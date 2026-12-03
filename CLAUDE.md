@@ -436,6 +436,11 @@ decision in the **sw-factory** repo
 - **A prototype's header carries tokenwise.sk's logo (founder decision 2026-09-28)**, linked
   to `https://tokenwise.sk/`. The palette, font, language, cart and sign-in controls stay
   the prototype's. The app's name is in the footer and the `<title>`.
+- **On the golden demo (`tryIt`) the cart asks for "Save this web" and the account menu's "Dashboard" is
+  tokenwise.sk's customer portal** (founder, 2026-12-03: one path to Stripe, no dead end — the template's
+  sample dashboard was one). A customer's prototype keeps its dashboard and its cart to tokenwise.sk's
+  pricing. `lib/demo-header.ts`; tests `tests/demo-header-logic.spec.ts`, `tests/save-web.spec.ts`,
+  `tests/shared-header.spec.ts`.
 - **The site's public nav is in the footer, not the header (founder decision 2026-10-26):**
   `components/layout/footer.tsx` renders `navFor("prototype", { siteOrigin })` (Articles …
   Privacy, Contact → `/?scene=9`), every link absolute to tokenwise.sk, because a prototype

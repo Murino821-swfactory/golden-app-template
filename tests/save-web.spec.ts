@@ -175,6 +175,16 @@ test.describe("\"Save this web\" on the golden demo", () => {
     expect(page.url()).toBe(start);
   });
 
+  test("the header's cart opens the dialog too: tokens are bought in the portal, after the save (founder, 2026-12-03)", async ({ page }) => {
+    await factory(page);
+    await page.route(/tokenwise\.sk\/pricing/, (route) => route.abort());
+    await openDemo(page);
+    const start = page.url();
+    await page.locator("header [data-shared-control='cart'] button").click();
+    await expect(dialog(page)).toBeVisible();
+    expect(page.url()).toBe(start);
+  });
+
   test("tokenwise.sk's chat, on this site, can ask an open demo for the dialog", async ({ page }) => {
     await factory(page);
     await openDemo(page);

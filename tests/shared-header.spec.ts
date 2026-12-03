@@ -191,12 +191,18 @@ test("the header is styled, not bare markup (the package's classes were compiled
   expect(logoFont).toContain("Big Shoulders");
 });
 
-test("the cart is always there and opens tokenwise.sk's token window", async ({ page }) => {
-  // The one place tokens are bought (sw-factory decision 2026-10-11-token-pricing.md §5).
+test("the cart is always there and opens tokenwise.sk's pricing; on the golden demo it asks for Save this web", async ({ page }) => {
+  // Tokens are bought on tokenwise.sk (sw-factory decision 2026-10-11-token-pricing.md §5). One path leads to Stripe
+  // (founder, 2026-12-03): on the golden demo the cart is its next step, "Save this web" (`lib/demo-header.ts`).
   await page.route("https://tokenwise.sk/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>token window</title>" }));
   await page.goto("./");
   const cart = page.getByRole("banner").getByRole("button", { name: formatLabel(uiCopy.common.cartLabel!, { count: 0 }) });
   await expect(cart).toBeVisible();
   await cart.click();
-  await page.waitForURL("https://tokenwise.sk/pricing?buy=1");
+  if (config.patterns.landing?.tryIt === true) {
+    await expect(page.locator("[data-save-dialog]")).toBeVisible();
+    expect(page.url()).not.toContain("tokenwise.sk/pricing");
+  } else {
+    await page.waitForURL("https://tokenwise.sk/pricing?buy=1");
+  }
 });
