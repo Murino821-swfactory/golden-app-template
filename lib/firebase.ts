@@ -1,13 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import {
-  getAuth,
-  setPersistence,
-  browserLocalPersistence,
-  browserSessionPersistence,
-  GoogleAuthProvider,
-  type Auth,
-} from "firebase/auth";
+import { browserPopupRedirectResolver, getAuth, initializeAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
+import { AUTH_PERSISTENCE } from "./auth-persistence";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -33,9 +27,19 @@ export function getFirebaseApp(): FirebaseApp {
   return getApp();
 }
 
+/**
+ * Auth starts with the order tokenwise.sk's portal uses (`AUTH_PERSISTENCE`: localStorage first), so
+ * neither app ever moves the session the other reads (2026-12-03). `browserPopupRedirectResolver` is
+ * what `getAuth` would add: on phones and in Safari it prepares the Google window when Auth starts.
+ */
 export function getAuthInstance(): Auth {
   if (auth) return auth;
-  auth = getAuth(getApp());
+  try {
+    auth = initializeAuth(getApp(), { persistence: AUTH_PERSISTENCE, popupRedirectResolver: browserPopupRedirectResolver });
+  } catch {
+    // Started already in this page (a dev server's hot reload): the same instance.
+    auth = getAuth(getApp());
+  }
   return auth;
 }
 
@@ -47,24 +51,21 @@ export function getFirestoreInstance(): Firestore {
 
 /**
  * MUST pattern (sw-factory docs/factory/GOOGLE_SIGN_IN.md): settle persistence before any
- * auth operation, so a browser that blocks indexedDB/localStorage (some in-app browsers,
- * private modes) keeps the session for this tab instead of failing silently. Runs once;
- * the login page settles it before the tap (`prepareSignIn`), so the tap need not wait.
+ * auth operation, so a browser that blocks localStorage or IndexedDB (some in-app browsers,
+ * private modes) keeps the session for this tab instead of failing silently. The order is
+ * `AUTH_PERSISTENCE`'s, given when Auth starts — the tab's own store is its last step, so
+ * nothing is moved here; this waits until Auth has read it. Runs once; the login page settles
+ * it before the tap (`prepareSignIn`), so the tap need not wait.
  */
 let persistencePromise: Promise<void> | null = null;
 let persistenceReady = false;
 export function ensureAuthPersistence(): Promise<void> {
   if (!persistencePromise) {
     persistencePromise = (async () => {
-      const auth = getAuthInstance();
       try {
-        await setPersistence(auth, browserLocalPersistence);
-      } catch {
-        try {
-          await setPersistence(auth, browserSessionPersistence);
-        } catch (err) {
-          console.warn("[auth] no persistent storage; the session lasts this page only:", err);
-        }
+        await getAuthInstance().authStateReady();
+      } catch (err) {
+        console.warn("[auth] the stored session could not be read:", err);
       }
       persistenceReady = true;
     })();
