@@ -435,6 +435,11 @@ decision in the **sw-factory** repo
 - **A prototype's header carries tokenwise.sk's logo (founder decision 2026-09-28)**, linked
   to `https://tokenwise.sk/`. The palette, font, language, cart and sign-in controls stay
   the prototype's. The app's name is in the footer and the `<title>`.
+- **On the golden demo (`tryIt`) the cart asks for "Save this web" and the account menu's "Dashboard" is
+  tokenwise.sk's customer portal** (founder, 2026-12-03: one path to Stripe, no dead end — the template's
+  sample dashboard was one). A customer's prototype keeps its dashboard and its cart to tokenwise.sk's
+  pricing. `lib/demo-header.ts`; tests `tests/demo-header-logic.spec.ts`, `tests/save-web.spec.ts`,
+  `tests/shared-header.spec.ts`.
 - **The site's public nav is in the footer, not the header (founder decision 2026-10-26):**
   `components/layout/footer.tsx` renders `navFor("prototype", { siteOrigin })` (Articles …
   Privacy, Contact → `/?scene=9`), every link absolute to tokenwise.sk, because a prototype
@@ -867,6 +872,12 @@ reference implementation and every prototype inherits it. Audit T-435 found it f
   for strangers. Only reading: a database that does not exist is not created (the opening is
   called off in `onupgradeneeded`), and one that does not answer in 1 s is no session. Tests:
   `tests/sign-in.spec.ts` (a session in IndexedDB loads Auth; an anonymous landing makes no store).
+  **Auth starts with localStorage first** (`AUTH_PERSISTENCE` in `lib/firebase.ts`, 2026-12-03), then
+  IndexedDB — the order factory-web's portal starts with too. The SDK moves a session it finds lower
+  in its order up into the first store and deletes it where it was, so with the default order
+  (IndexedDB first) the demo and the portal signed each other's tab out (founder's recording, 3:41–4:09).
+  Tests: `tests/demo-header-logic.spec.ts`; the two tabs are played in factory-web
+  `tests/auth-persistence.spec.ts`.
 - **Redirect only where it can complete.** `signInWithRedirect` returns the visitor signed
   OUT unless `authDomain` is the host that serves the page (Chrome 115+, Firefox 109+,
   Safari 16.1+ partition the SDK's cross-site storage). `popupFailureAction` redirects a

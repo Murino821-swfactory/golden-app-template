@@ -1,9 +1,12 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
+  initializeAuth,
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
+  browserPopupRedirectResolver,
+  indexedDBLocalPersistence,
   GoogleAuthProvider,
   type Auth,
 } from "firebase/auth";
@@ -33,9 +36,23 @@ export function getFirebaseApp(): FirebaseApp {
   return getApp();
 }
 
+/**
+ * Where Auth looks for the session, in order: localStorage first, where `ensureAuthPersistence` settles it — the same
+ * order as tokenwise.sk's portal (factory-web `lib/firebase.ts`). The SDK moves a session it finds lower in this order up
+ * into the first store and deletes it where it was. The golden demo is served from tokenwise.sk and shares the portal's
+ * session, so with the SDK's default order (IndexedDB first) each page took the session from the other's store and signed
+ * the other tab out (founder's recording, 2026-12-03, 3:41–4:09). `tests/demo-header-logic.spec.ts`.
+ */
+export const AUTH_PERSISTENCE = [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence];
+
 export function getAuthInstance(): Auth {
   if (auth) return auth;
-  auth = getAuth(getApp());
+  try {
+    auth = initializeAuth(getApp(), { persistence: AUTH_PERSISTENCE, popupRedirectResolver: browserPopupRedirectResolver });
+  } catch {
+    // Started already in this page (a Fast Refresh re-evaluation of this module).
+    auth = getAuth(getApp());
+  }
   return auth;
 }
 
