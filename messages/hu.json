@@ -60,7 +60,7 @@
     "tryTextsHint": "Kattintson az oldal bármelyik szövegére, és írja be a sajátját. Az Ön oldalán az AI egyetlen utasítás alapján minden szöveget átír.",
     "tryBrand": "Saját márka",
     "tryBrandWorking": "Olvasom a képét…",
-    "tryBrandHint": "Az Ön színei, betűtípusa és képe az oldalon vannak – csak ebben a böngészőben, semmi sem kerül elküldésre. Adja hozzá logóját átlátszó PNG-ként, és az oldal tetejére kerül.",
+    "tryBrandHint": "Az Ön színei, betűtípusa és képe az oldalon vannak – csak ebben a böngészőben, amíg meg nem nyomja a „Weboldal mentése” gombot. Adja hozzá logóját átlátszó PNG-ként, és az oldal tetejére kerül.",
     "tryBrandFailed": "Ezt a képet nem sikerült beolvasni. Próbáljon PNG, JPG vagy WebP fájlt 15 MB alatt.",
     "tryTextsDock": "Kattintson bármelyik szövegre, és írja át"
   },
@@ -327,7 +327,7 @@
     "keepsLead": "Amit elmentünk",
     "keepsPage": "A szövegeit, a színeket, a betűtípust, a sötét vagy világos módot és a gomb megjelenését — úgy, ahogy most a képernyőn vannak.",
     "keepsLink": "A weboldala saját hivatkozást kap. Bárki láthatja, akinél megvan a hivatkozás.",
-    "keepsPictures": "A hozzáadott képek egyelőre ebben a böngészőben maradnak, és nem mentjük őket.",
+    "keepsPictures": "A képeit is: a „Saját márka” gombbal hozzáadott képet és logót, valamint a „Kép cseréje” gombbal választott képeket.",
     "termsAgree": "Elfogadom a <terms>Felhasználási feltételeket</terms> és az <privacy>Adatvédelmi szabályzatot</privacy>.",
     "news": "Kérek e-mailt az új funkciókról és a weboldalam statisztikáiról.",
     "signIn": "Bejelentkezés Google-fiókkal és mentés",

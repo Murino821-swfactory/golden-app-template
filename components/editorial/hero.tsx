@@ -12,6 +12,7 @@ import { useHeroImage } from "@/hooks/use-hero-image";
 import { insertBrand, useBrandTry } from "@/lib/brand-try";
 import { heroArchetype, heroLoop, heroNamePlacement, heroObjectKind } from "@/lib/editorial";
 import { heroFilm, nextHeroAsset, type HeroFilmName } from "@/lib/hero-film";
+import { tryPictures, useTryPictures } from "@/lib/try-pictures";
 import { HERO_TEXT_SHADOW, heroOverlayBackground } from "@/lib/hero-overlay";
 import { ICONS } from "@/lib/icons";
 import { landingActionHref, landingActionPrefetch } from "@/lib/landing-action";
@@ -167,8 +168,10 @@ export function HeroSection() {
   const hero = useHeroImage();
   // The film this config opens on; "Change image" walks the asset database from it (T-460) —
   // the ten business scenes first, then the factory's other films (`HERO_ASSETS`).
+  // The visitor's pick is the store's, so "Save this web" keeps it and a saved web puts it back.
   const configuredFilm = heroFilm(config.patterns.landing?.film);
-  const [picture, setPicture] = useState<HeroFilmName | null>(configuredFilm);
+  const picked = useTryPictures().film;
+  const picture: HeroFilmName | null = configuredFilm ? (picked ?? configuredFilm) : null;
   const tryIt = config.patterns.landing?.tryIt === true;
   // "Change texts": the page's one editing. The headline and the subheadline are `EditableText`,
   // so their typography is drawn again from the visitor's words; every other line is found in
@@ -202,7 +205,7 @@ export function HeroSection() {
   const showPicture = picture !== null && !background && !object;
   const changeImage = showPicture
     ? () => {
-        setPicture(nextHeroAsset(picture));
+        tryPictures.setFilm(nextHeroAsset(picture));
         setHint("tryImageHint");
       }
     : undefined;
