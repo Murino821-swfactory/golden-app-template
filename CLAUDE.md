@@ -26,7 +26,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | How transparent the hero's picture is (a header button, 0 to 100 % in tens; founder 2026-11-25) | `packages/shared-ui/src/theming/image-transparency.ts` (steps), `ImageTransparencySwitcher.tsx`, `imageTransparencyStore`; the fade itself is `components/editorial/stage.css` (`.editorial-film::before`, keyed by `html[data-image-transparency]`); texts `imageTransparency`, `changeImageTransparencyLabel` in all 8 bundles; tests `tests/image-transparency.spec.ts` |
 | "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored until "Save this web", which keeps the picture and logo too — `showSavedBrand` puts a saved brand back), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
-| "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
+| "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too. Since 2026-12-03 the customer's own web, opened signed in, saves a new version at once (`saveRoute`, `sendVersion`, `VersionNote`) | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
 | The gallery — the features section's cards take the customer's own photos above their words, "Add photos" adds tiles after the cards, "Save this web" keeps the photos (founder, 2026-12-03) | `lib/gallery.ts` (pure: what may be put in, cards and tiles, what a save uploads and sends, a saved web's gallery back; the store), `lib/gallery-photo.ts` (made smaller in the browser, WebP), `lib/gallery-upload.ts` (Firebase Storage, loaded only by the save), `components/editorial/features.tsx`, `save-web.tsx` (`upload`), `customer-texts.tsx` (a saved web's `gallery`), `stage.css`; texts `landing.gallery*`, `saveWeb.keepsPictures` in all 8 bundles; tests `tests/gallery-logic.spec.ts`, `tests/gallery.spec.ts`, `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` — see "The gallery" |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
@@ -583,6 +583,21 @@ languages) says the demo is to be changed and how it is kept, naming the action.
 - **The action** — "Sign in with Google and save", or "Save and open my portal" for a visitor who is signed
   in.
 
+**The customer's own web saves a new version at once (founder, 2026-12-03: "if I went all the way to the
+customer portal, opened my web, made changes and clicked Save this web, it must not ask me to sign in but
+save a new version straight away"; chosen the same day: a new link, the previous one under the portal's
+"Earlier webs", the customer stays on the page with "Saved ✓").** Every way in but the header's figure and
+`?startLogin=1` asks `saveRequest`, and `SaveWeb` decides once the page knows whether somebody is signed in
+(`loading`): `saveRoute` — signed in on a saved web's link (`?preview=`) is a version, anything else the
+dialog. A version sends `versionBody` (the page, the language, `preview`, `version: true`, the brand's
+pictures; no terms and no e-mail answer — the customer gave both at the first save and the factory keeps
+them) through `sendVersion` (the gallery goes up first, as in `sendSave`). factory-web answers `saved`
+with the new web's token → the page's address takes it (`withPreview`, `history.replaceState`), so a reload
+shows the newest and the next save is a version of it, and the note at the window's foot (`VersionNote`,
+`[data-save-version]`, the store `versionSave`) says `versionSaved` with `backToPortal`; `not-yours` (409)
+or `terms` (400, also an older factory) opens the dialog after all; `limit` and the rest are said in the
+note. Texts `saveWeb.versionWorking`, `versionSaved`, `backToPortal` in all 8 bundles.
+
 **The save has two halves** (`lib/save-web.ts`, both pure with their effects injected):
 `signInToSave` puts the save aside (`pendingSave`, the tab's `sessionStorage`, good for ten minutes) and
 calls `signInWithGoogle`; `sendSave` sends the page with the visitor's ID token to `saveApiUrl()`
@@ -634,7 +649,8 @@ the page keeps its pictures when the tab has room for them, else it is put aside
 (`pendingSaveTexts`).
 
 Tests: `tests/save-web-logic.spec.ts` (the edits, the look, the body, the dialog's table, both halves of
-the save with the sign-in and the factory injected, the save put aside), `tests/save-web.spec.ts` (the
+the save with the sign-in and the factory injected, the save put aside, where a click goes, a new version's
+body, answer and address), `tests/save-web.spec.ts` (the
 action on the demo and on a preview, its place, the dialog and the terms, the empty e-mail box, "Get
 started", no request and no Firebase before the visitor acts, the saved look, a saved brand's picture and
 logo, the saved film and cards' pictures), `tests/save-pictures-logic.spec.ts` (what is sent as it is, what is
@@ -836,6 +852,12 @@ reference implementation and every prototype inherits it. Audit T-435 found it f
   done. The landing page never downloads Firebase Auth for an anonymous visitor — neither
   by itself nor through Next.js prefetching its action: only `/login` is fetched ahead of the
   tap (`landingActionPrefetch`, `lib/landing-action.ts`).
+- **A session is looked for where Firebase keeps one** (`lib/auth-session.ts`, 2026-12-03):
+  localStorage, which this template settles on, and IndexedDB (`firebaseLocalStorageDb`), where
+  Firebase puts it by default — tokenwise.sk's portal does, and the golden demo took its customers
+  for strangers. Only reading: a database that does not exist is not created (the opening is
+  called off in `onupgradeneeded`), and one that does not answer in 1 s is no session. Tests:
+  `tests/sign-in.spec.ts` (a session in IndexedDB loads Auth; an anonymous landing makes no store).
 - **Redirect only where it can complete.** `signInWithRedirect` returns the visitor signed
   OUT unless `authDomain` is the host that serves the page (Chrome 115+, Firefox 109+,
   Safari 16.1+ partition the SDK's cross-site storage). `popupFailureAction` redirects a

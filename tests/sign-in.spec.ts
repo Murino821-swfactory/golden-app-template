@@ -47,6 +47,50 @@ test("an anonymous visitor's landing page still never downloads Firebase Auth", 
   expect(seen.firebaseAuth).toBe(false);
 });
 
+/**
+ * tokenwise.sk's customer portal is the same site and the same Firebase project, but it keeps the
+ * session where Firebase puts it by default: in IndexedDB (founder, 2026-12-03: a customer who
+ * opened their saved web from the portal was asked to sign in again on "Save this web"). The
+ * landing reads that too — and only reads it: a visitor with no session gets no store of ours.
+ */
+const FIREBASE_DB = "firebaseLocalStorageDb";
+const FIREBASE_STORE = "firebaseLocalStorage";
+
+test("a visitor signed in elsewhere on this site is known on the landing, though the session sits in IndexedDB", async ({ page }) => {
+  test.skip(!config.patterns.landing, "landing pattern not enabled in this config");
+  await page.goto("./");
+  await page.evaluate(
+    ([name, store]) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open(name, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore(store, { keyPath: "fbase_key" });
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction(store, "readwrite");
+          tx.objectStore(store).put({ fbase_key: "firebase:authUser:test-api-key:[DEFAULT]", value: { uid: "u1", email: "customer@example.com" } });
+          tx.oncomplete = () => (db.close(), resolve());
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [FIREBASE_DB, FIREBASE_STORE] as const
+  );
+  const seen = watchFirebaseAuthDownload(page);
+  await page.reload();
+  await expect.poll(() => seen.firebaseAuth, { timeout: 15_000 }).toBe(true);
+});
+
+test("an anonymous visitor's landing looks for a session without making any store of its own", async ({ page }) => {
+  test.skip(!config.patterns.landing, "landing pattern not enabled in this config");
+  const seen = watchFirebaseAuthDownload(page);
+  await page.goto("./");
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1_500);
+  expect(seen.firebaseAuth).toBe(false);
+  const names = await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name));
+  expect(names).not.toContain(FIREBASE_DB);
+});
+
 test.describe("inside a social app's built-in browser", () => {
   test.use({
     userAgent:

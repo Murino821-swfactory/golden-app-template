@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -24,14 +24,21 @@ import {
   saveBody,
   saveDialog,
   saveView,
+  saveRequest,
+  saveRoute,
   savedLook,
   savedPage,
   sendSave,
+  sendVersion,
   signInToSave,
   textChanges,
+  versionBody,
+  versionSave,
+  withPreview,
   type SaveBody,
   type SavePictures,
   type SaveStatus,
+  type VersionBody,
 } from "@/lib/save-web";
 
 /**
@@ -50,7 +57,7 @@ async function uploadGallery(cardCount: number): Promise<SavedGallery | null> {
   return savedGallery(galleryStore.get(), cardCount);
 }
 
-async function post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }> {
+async function post(idToken: string, body: SaveBody | VersionBody): Promise<{ status: number; body: unknown }> {
   const response = await fetch(saveApiUrl(), {
     method: "POST",
     cache: "no-store",
@@ -76,7 +83,7 @@ export function SaveWeb() {
   const auth = useTranslations("auth");
   const locale = useLocale();
   const shown = useShownConfig();
-  const { user, prepareSignIn, signInWithGoogle, getIdToken } = useAuth();
+  const { user, loading, prepareSignIn, signInWithGoogle, getIdToken } = useAuth();
   const open = useSyncExternalStore(saveDialog.subscribe, saveDialog.get, () => false);
   const [agreed, setAgreed] = useState(false);
   const [news, setNews] = useState(false);
@@ -121,7 +128,7 @@ export function SaveWeb() {
   // asks this tab for the dialog rather than loading the page again, which would lose the edits.
   useEffect(() => {
     const ask = (event: MessageEvent) => {
-      if (isSaveWebRequest(event.data, event.origin, window.location.origin)) saveDialog.open();
+      if (isSaveWebRequest(event.data, event.origin, window.location.origin)) saveRequest.ask();
     };
     window.addEventListener("message", ask);
     return () => window.removeEventListener("message", ask);
@@ -174,6 +181,50 @@ export function SaveWeb() {
     queueMicrotask(() => void send(kept));
   }, [user, getIdToken, send]);
 
+  // A new version of the customer's own web (founder, 2026-12-03): back from the portal, signed
+  // in, the customer is not asked again — the page is saved at once at a new link, the previous one
+  // stays under "Earlier webs", and the customer stays here with "Saved ✓". The factory decides
+  // whose web it is; a web that is not theirs (or no agreement on record) opens the dialog after all.
+  const saveVersion = useEffectEvent(async (preview: string) => {
+    if (versionSave.get().status === "working") return;
+    versionSave.set({ status: "working" });
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get());
+    const page = savedPage(shown, locale, textChanges.get(), look);
+    const sent = await picturesFor(brandTry.get()).catch(() => undefined);
+    const outcome = await sendVersion(
+      { idToken: () => getIdToken(), upload: () => uploadGallery(cardCount), post },
+      versionBody(page, locale, preview, sent)
+    );
+    if (outcome.status === "dialog") {
+      versionSave.set({ status: "idle" });
+      saveDialog.open();
+    } else if (outcome.status === "saved") {
+      window.history.replaceState(null, "", withPreview(window.location.href, outcome.preview));
+      versionSave.set({ status: "saved", portal: outcome.portal });
+    } else versionSave.set({ status: outcome.status });
+  });
+
+  // A click on the page's action: decided once the page knows whether somebody is signed in.
+  const asked = useRef(false);
+  const decide = useEffectEvent(() => {
+    if (loading) {
+      asked.current = true;
+      return;
+    }
+    const preview = previewTokenFrom(window.location.search);
+    if (saveRoute(user !== null, preview) === "version" && preview) void saveVersion(preview);
+    else saveDialog.open();
+  });
+  useEffect(() => {
+    saveRequest.handle(() => decide());
+    return () => saveRequest.handle(null);
+  }, []);
+  useEffect(() => {
+    if (loading || !asked.current) return;
+    asked.current = false;
+    decide();
+  }, [loading]);
+
   const view = saveView(user !== null, agreed, status);
 
   async function act() {
@@ -207,6 +258,7 @@ export function SaveWeb() {
       {/* The action is the hero's and the closing band's (founder, 2026-12-02: "Save this web"
           where "Get started" stood, a little larger); it floated in the window's upper right
           from 2026-12-01. */}
+      <VersionNote />
       <Dialog open={open} onOpenChange={(next) => (next ? saveDialog.open() : saveDialog.close())}>
         <DialogContent closeLabel={t("close")} data-save-dialog>
           <DialogTitle>{t("title")}</DialogTitle>
@@ -275,5 +327,46 @@ export function SaveWeb() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * What a new version's save says (2026-12-03), at the window's foot: saving, then "Saved ✓" with
+ * the way back to the portal — the customer stays on the page and goes on changing it — or what
+ * went wrong. Nothing while nothing is happening.
+ */
+function VersionNote() {
+  const t = useTranslations("saveWeb");
+  const state = useSyncExternalStore(versionSave.subscribe, versionSave.get, () => ({ status: "idle" as const }));
+  if (state.status === "idle") return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-save-version={state.status}
+      className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm text-card-foreground shadow-lg"
+    >
+      <span>
+        {state.status === "working" && t("versionWorking")}
+        {state.status === "saved" && t("versionSaved")}
+        {state.status === "limit" && t("limit")}
+        {state.status === "failed" && t("failed")}
+      </span>
+      {state.status === "saved" && (
+        <a href={state.portal} data-save-portal className="font-semibold underline underline-offset-2">
+          {t("backToPortal")}
+        </a>
+      )}
+      {state.status !== "working" && (
+        <button
+          type="button"
+          onClick={() => versionSave.set({ status: "idle" })}
+          aria-label={t("close")}
+          className="min-h-9 min-w-9 rounded-full text-muted-foreground hover:text-foreground"
+        >
+          ×
+        </button>
+      )}
+    </div>
   );
 }
