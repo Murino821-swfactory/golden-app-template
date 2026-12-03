@@ -15,6 +15,7 @@ import { localePath } from "@/lib/locale-routing";
 import { lookOf } from "@/lib/look-tour";
 import { picturesFor } from "@/lib/save-pictures";
 import { tryPictures } from "@/lib/try-pictures";
+import { heroArrange } from "@/lib/hero-arrange";
 import {
   PRIVACY_URL,
   TERMS_URL,
@@ -188,7 +189,7 @@ export function SaveWeb() {
   const saveVersion = useEffectEvent(async (preview: string) => {
     if (versionSave.get().status === "working") return;
     versionSave.set({ status: "working" });
-    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get());
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave());
     const page = savedPage(shown, locale, textChanges.get(), look);
     const sent = await picturesFor(brandTry.get()).catch(() => undefined);
     const outcome = await sendVersion(
@@ -229,7 +230,7 @@ export function SaveWeb() {
 
   async function act() {
     if (!view.enabled) return;
-    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get());
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave());
     const page = savedPage(shown, locale, textChanges.get(), look);
     const preview = previewTokenFrom(window.location.search);
     const body = (sent: SavePictures | undefined) => saveBody(page, locale, preview, news, sent);

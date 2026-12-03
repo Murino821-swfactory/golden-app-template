@@ -19,15 +19,16 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Which sections render | `prototype.config.json` → `patterns.landing.sections` |
 | How the landing reads (editorial / story / document), its typeface | `prototype.config.json` → `patterns.landing.presentation` (omit = `editorial`), `patterns.landing.font` (omit = `inter`) — see "The editorial presentation" below |
 | Eyebrow pill and manifesto | `prototype.config.json` → `content.<locale>.landing.eyebrow`, `.manifesto` (optional copy the content call writes) |
-| Colour palette | `prototype.config.json` → `theme.colorScheme` (and `packages/shared-ui/src/theming/color-schemes.ts` for the thirty palettes and the rule) |
+| Colour palette | `prototype.config.json` → `theme.colorScheme` (and `packages/shared-ui/src/theming/color-schemes.ts` for the thirty-one palettes and the rule; the golden demo opens on `tokenwise`, tokenwise.sk's own, since 2026-12-03) |
 | Dark or light — the visitor's switch, and the side a first visit opens on | the header's switch in `packages/shared-ui` (`AppearanceSwitcher`, `appearanceStore`, `cssBlocksForBothAppearances`); `prototype.config.json` → `theme.appearance` (omit = `dark`); `lib/theme-appearance.ts` — see "Dark and light" under "Tailwind Colors" |
 | Header (logo, colour, font, dark/light, button look, image transparency, image veil, language, cart, user) | `packages/shared-ui` — **one PR changes tokenwise.sk and every prototype**; bump its version. `components/layout/header.tsx` is only the adapter |
 | The look of the landing's action — the CTA button (glow, block, glass, orbit, marker) and its answer to the click | `prototype.config.json` → `theme.button` (omit = glow); the looks in `packages/shared-ui/buttons.css` and `src/theming/button-styles.ts`, the click in `src/theming/action-press.ts`; the action itself is whatever carries `data-cta` — see "The look of the landing's action" below |
 | How transparent the hero's picture is (a header button, 0 to 100 % in tens; founder 2026-11-25) | `packages/shared-ui/src/theming/image-transparency.ts` (steps), `ImageTransparencySwitcher.tsx`, `imageTransparencyStore`; the fade itself is `components/editorial/stage.css` (`.editorial-film::before`, keyed by `html[data-image-transparency]`); texts `imageTransparency`, `changeImageTransparencyLabel` in all 8 bundles; tests `tests/image-transparency.spec.ts` |
-| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the thirty), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored until "Save this web", which keeps the picture and logo too — `showSavedBrand` puts a saved brand back), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
+| "Insert my brand" — the customer's palette, typeface, button look, picture and logo from one image (founder, 2026-11-27) | Config: `prototype.config.json` → `theme.brand` (`colors` 2–19 hex, `image {src, placement, frame}`, `logo`, `logoOnLight`, `display {weight, tracking, emphasis}`; the content call leaves it out) → `cssBlocksForBrand` in `packages/shared-ui` (`html[data-scheme="brand"]`, same rule and AA gate as the built-in palettes), `app/shell.tsx`, `hero.tsx` (logo above the headline — the header keeps tokenwise.sk's), `editorial.css`. The demo's fifth pad key "My brand": `lib/brand-extract.ts` (pure: palette, headline glyphs matched against the ten faces, key visual, cut-out), `lib/brand-try.ts` (in the browser, nothing sent or stored until "Save this web", which keeps the picture and logo too — `showSavedBrand` puts a saved brand back), `try-it.tsx`; texts `landing.tryBrand*` in all 8 bundles; tests `tests/brand-extract.spec.ts`, `tests/brand-try.spec.ts` |
 | A customer's texts on the golden demo — a preview link `?preview=<token>` shows the words the model wrote in the demo's own structure, no build (founder, 2026-11-27) | `lib/customer-texts.ts` (pure rules + store, like `brand-try.ts`), `hooks/use-content.ts` (`useShownConfig`, `useContent`, `useEntityFields`, `useAppName`), `components/editorial/customer-texts.tsx` (loader), `components/app-name.tsx`, `app/shell.tsx` (bootstrap + loader, `tryIt` only), `app/globals.css` (unseen while loading, 8 s at most); the words come from `NEXT_PUBLIC_PREVIEW_API` (default `/api/prototype-preview/<token>`, factory-web) — see "A customer's texts on the golden demo"; tests `tests/customer-texts-logic.spec.ts`, `tests/customer-texts.spec.ts` |
 | "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too. Since 2026-12-03 the customer's own web, opened signed in, saves a new version at once (`saveRoute`, `sendVersion`, `VersionNote`) | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
 | The gallery — the features section's cards take the customer's own photos above their words, "Add photos" adds tiles after the cards, "Save this web" keeps the photos (founder, 2026-12-03) | `lib/gallery.ts` (pure: what may be put in, cards and tiles, what a save uploads and sends, a saved web's gallery back; the store), `lib/gallery-photo.ts` (made smaller in the browser, WebP), `lib/gallery-upload.ts` (Firebase Storage, loaded only by the save), `components/editorial/features.tsx`, `save-web.tsx` (`upload`), `customer-texts.tsx` (a saved web's `gallery`), `stage.css`; texts `landing.gallery*`, `saveWeb.keepsPictures` in all 8 bundles; tests `tests/gallery-logic.spec.ts`, `tests/gallery.spec.ts`, `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` — see "The gallery" |
+| The hero in sectors — on the golden demo the hero's logo, headline, lead, action, picture and control panel are cells of one 12-column grid the visitor arranges with the mouse (pad key "Arrange"): they snap to the grid, step aside or are pushed down, four may be hidden, the layout can be reset; a phone stacks them in the same order; "Save this web" keeps the layout (founder, 2026-12-03) | `lib/hero-layout.ts` (pure: defaults, drop, step aside, push, hide/show, keyboard, rows with the spacer before the panel, snapping, what is saved and read back), `lib/hero-arrange.ts` (the store: arranging, the layout, `toSave`, `show`), `components/editorial/hero-arrange.tsx` (`HeroGrid`: the grid, the drag, the handles, the dock), `hero.tsx` (`tryIt` only — a customer's page keeps the old hero), `try-it.tsx` (`data-try='arrange'`, from 768px), `stage.css` ("The hero in sectors"), `save-web.ts` (`SavedLook.hero`), `customer-texts.tsx` (a saved layout back); texts `landing.tryArrange*`, `landing.heroSectors` in all 8 bundles; factory-web keeps `look.hero` (`preview-want.ts` `wantedHero`); tests `tests/hero-layout-logic.spec.ts`, `tests/hero-arrange.spec.ts` — see "The hero in sectors" |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
 | Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. On the golden demo (`tryIt`) the action still names `/login` but opens "Save this web" (`openSaveWeb`, 2026-12-01). The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
@@ -703,6 +704,46 @@ photos are kept by "Save this web". Golden demo only (`tryIt`): a customer's pag
   web built at its first free change (factory-web `savedWebConfig`): the template has no config key
   for photos.
 
+## The hero in sectors (2026-12-03)
+
+Founder, 2026-12-03: "rozdeľ mi hero sekciu na jednotlivé sektory, ktoré sú samostatne ovládateľné,
+ťahom myšou ich vieš premiestňovať"; chosen the same night: a grid the sectors snap to, Hide and back
+plus Reset, a phone stacks them in the same order, "Save this web" keeps the layout. Golden demo only
+(`tryIt`): a customer's own page renders the hero as before.
+
+- **The grid** (`HeroGrid`, `components/editorial/hero-arrange.tsx`): from 768px the stage is a grid
+  of twelve columns, and each sector — `logo`, `headline`, `lead`, `action`, `picture` (only with an
+  AI object or "My brand"'s picture), `frame` (the product frame with the control pad) — is a wrapper
+  `[data-hero-sector]` placed by CSS variables (`--hero-col`, `--hero-w`, `--hero-row`, `--hero-h`).
+  The copy wrappers carry `.editorial-hero-copy`, so the drift, the halo over a film and the
+  light-side ink still apply. An empty `minmax(0, 1fr)` row goes before the panel's row
+  (`heroRowTemplate`) and the grid takes the first screen plus the fold (`--hero-fold`), so the copy
+  stands at the top and the pad at the fold as before. Below 768px the sectors stack by
+  `--hero-order` (reading order) and the panel is pushed to the foot.
+- **The rules** (`lib/hero-layout.ts`, pure): defaults reproduce the old hero (centred copy, or the
+  copy left with the picture beside it, rows 1–4 of 5 columns); a drop keeps the dropped left edge,
+  takes the room there (its own width at most, never below its least width — `SECTOR_SIZE`), else
+  its own width over the others — a sector in the way steps aside in its own rows when its whole
+  width fits (the picture and the copy swap sides), else is pushed down; empty rows close up. The
+  words align to the edge a sector touches (`sectorAlign`). `logo`, `headline`, `lead` and `picture`
+  may be hidden (`HIDABLE_SECTORS`) — a hidden sector takes no room but stays in the document (the
+  page keeps its h1); `action` and `frame` never: "Save this web" is the funnel's way on, and the
+  panel carries the keys.
+- **Arranging**: the pad's sixth key "Arrange" (`data-try='arrange'`, hidden below 768px) toggles
+  `heroArrange.arranging` → `html[data-hero-arranging]`, twelve column guides (`[data-hero-guide]`),
+  a handle per sector (`[data-hero-grip]`, its name; the arrows move it) and Hide (`[data-hero-hide]`),
+  and the dock under the header (`[data-hero-arrange-dock]`: Show per hidden sector, `[data-hero-reset]`,
+  `[data-hero-arrange-done]`). A press becomes a drag after 4px (the pointer is captured only then,
+  so the pad's keys still work); a ghost follows, the others make room live, the drop snaps to the
+  cell nearest the sector's top left corner (`snapTarget`, geometry measured once at the start).
+  While arranging a click inside a sector acts on nothing (the action opens no dialog) except the
+  pad, the device switch and the handles. Escape, Done, the key again or "Change texts" end it.
+- **Kept**: in the browser only until "Save this web" — `heroArrange.toSave()` (nothing for the hero
+  as it opens) goes into the saved look as `look.hero {places, hidden}`; factory-web validates and
+  keeps it, and the saved web's link puts it back (`customer-texts.tsx` → `heroArrange.show`,
+  `parseSavedHeroLayout`, `fitLayout`). Not yet carried into the web built at its first change
+  (factory-web `savedWebConfig`): the template has no config key for a layout.
+
 ## The look of the landing's action (2026-11-25)
 
 Founder: "the CTA button, the same way as the font and the colour" — and, on the first five,
@@ -910,7 +951,7 @@ off-brand, it is the one thing on the page that will not repaint when the visito
 The choice persists in `localStorage`; `prototype.config.json` still decides what a
 first-time visitor sees. A palette has two or more colours (`derivePaletteRoles`): the
 darkest is the background and the lightest the text — fifteen pairs, then five palettes of
-seven colours (2026-10-26), then ten tonal palettes of twenty (2026-11-08, T-371). In a pair the text is also the accent
+seven colours (2026-10-26), then ten tonal palettes of twenty (2026-11-08, T-371), and tokenwise.sk's own (2026-12-03). In a pair the text is also the accent
 (`primary` = `foreground`), so emphasis comes from weight, underline or a filled surface. A
 middle colour is the accent (`primary`, lifted toward white until it reads on a card); of
 several middles the most readable is the accent and the next the second accent `--highlight`,
@@ -926,8 +967,11 @@ readable on a card is `--primary`, the next `--highlight`, and all twelve are `-
 `--accent-12` — the hue circle walked from the accent in strides of five, so neighbouring cards
 differ as much as the palette allows — each lifted until it reads on a card. `stage.css` hands
 them to the bento cards (1–6) and the steps (7–10) as their own accent, with fallbacks to the
-page's accents, so a pair's or a seven-colour palette's page paints exactly as before. Ten such
-palettes ship (cycle positions 21–30), designed in-house, pinned in `tests/color-schemes.spec.ts`.
+page's accents, so a pair's or a seven-colour palette's page paints exactly as before. Eleven such
+palettes ship (cycle positions 21–31), designed in-house, pinned in `tests/color-schemes.spec.ts`; the
+last, `tokenwise`, is read off tokenwise.sk's brand picture (the night sky, the wordmark's warm white,
+its orange full stop as the accent and the light trail's pinks, violets and blues) and is the golden
+demo's first look (founder, 2026-12-03).
 
 Retired ids (`red`, `blue`, `yellow`, `green`) are translated by the config parser, and
 `fixtures/full.config.json` keeps `"blue"` on purpose as the CI proof that they still build.

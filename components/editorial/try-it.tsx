@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Image as ImageIcon, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
+import { Image as ImageIcon, LayoutGrid, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
 import { BRAND_ACCEPT } from "@/lib/brand-try";
 import { GALLERY_MAX_PHOTOS } from "@/lib/gallery";
 import { editTexts, textEdit } from "@/lib/text-edit";
@@ -84,7 +84,8 @@ export type TryHint =
   | "galleryWorking"
   | "galleryHint"
   | "galleryFailed"
-  | "galleryFull";
+  | "galleryFull"
+  | "tryArrangeHint";
 
 /**
  * The two buttons and, under them, one line saying what the real function does on the visitor's
@@ -97,6 +98,8 @@ export function TryBar({
   editing,
   onTexts,
   onPhotos,
+  onArrange,
+  arranging = false,
   hint,
   icons = true,
   className,
@@ -107,6 +110,9 @@ export function TryBar({
   onTexts: () => void;
   /** The gallery's "Add photos" (features). */
   onPhotos?: () => void;
+  /** The hero's "Arrange" (2026-12-03, `hero-arrange.tsx`): a hero without a frame offers it here. */
+  onArrange?: () => void;
+  arranging?: boolean;
   hint: TryHint | null;
   icons?: boolean;
   className?: string;
@@ -130,6 +136,12 @@ export function TryBar({
           {icons && <PenLine aria-hidden className="size-4" />}
           {editing ? t("tryTextsDone") : t("tryTexts")}
         </button>
+        {onArrange && (
+          <button type="button" data-try="arrange" aria-pressed={arranging} className="editorial-try-button editorial-try-arrange" onClick={onArrange}>
+            {icons && <LayoutGrid aria-hidden className="size-4" />}
+            {arranging ? t("tryArrangeDone") : t("tryArrange")}
+          </button>
+        )}
       </div>
       <p data-try-hint aria-live="polite" className="editorial-try-hint">
         {hint ? t(hint, { max: GALLERY_MAX_PHOTOS }) : ""}
@@ -141,8 +153,9 @@ export function TryBar({
 /**
  * The control pad (founder, 2026-11-18: "the page's control panel"): the same controls as large
  * touch keys, set into the hero's product frame under its title bar — the picture, the words,
- * the colour and the look of the page's action (2026-11-25), beside the frame's own device
- * switch, so everything a visitor can change is in one place. The colour key and the button key
+ * the colour and the look of the page's action (2026-11-25), "My brand" (2026-11-27) and
+ * "Arrange" (2026-12-03, the hero's sectors), beside the frame's own device switch, so everything a
+ * visitor can change is in one place. The colour key and the button key
  * press the shared header's own controls: the palette and the look are stored and cycled in one
  * place (`@tokenwise/shared-ui`), and a second copy of that state would drift. The header keeps
  * its button control in the document at every width, so the key works on a phone too.
@@ -152,6 +165,8 @@ export function TryPad({
   editing,
   onTexts,
   onBrand,
+  onArrange,
+  arranging = false,
   hint,
 }: {
   onImage?: () => void;
@@ -159,6 +174,10 @@ export function TryPad({
   onTexts: () => void;
   /** "My brand" (2026-11-27): the visitor's own picture and logo, read in this browser. */
   onBrand?: (files: File[]) => void;
+  /** "Arrange" (founder, 2026-12-03): the hero's sectors dragged into place with the mouse. From
+   * 768px only — a phone stacks the sectors and has no mouse to drag them with. */
+  onArrange?: () => void;
+  arranging?: boolean;
   hint: TryHint | null;
 }) {
   const t = useTranslations("landing");
@@ -222,6 +241,12 @@ export function TryPad({
               }}
             />
           </>
+        )}
+        {onArrange && (
+          <button type="button" data-try="arrange" aria-pressed={arranging} className="editorial-pad-key editorial-try-arrange" onClick={onArrange}>
+            <LayoutGrid aria-hidden className="size-5" />
+            <span>{arranging ? t("tryArrangeDone") : t("tryArrange")}</span>
+          </button>
         )}
       </div>
       <p data-try-hint aria-live="polite" className="editorial-try-hint">
