@@ -12,7 +12,7 @@
   ],
   "defaultLocale": "en",
   "theme": {
-    "colorScheme": "chartreuse-pastel-deep-teal-green"
+    "colorScheme": "tokenwise"
   },
   "patterns": {
     "landing": {

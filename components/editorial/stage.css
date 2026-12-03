@@ -678,3 +678,242 @@ html[data-try-editing] body {
     font-size: 0.875rem;
   }
 }
+
+/* ── The hero in sectors (founder, 2026-12-03: "rozdeľ mi hero sekciu na jednotlivé sektory, ktoré
+   sú samostatne ovládateľné, ťahom myšou ich vieš premiestňovať"; `hero-arrange.tsx`,
+   `lib/hero-layout.ts`). The golden demo's hero is one grid of twelve columns from 768px: every
+   sector stands in its cell (`--hero-col`, `--hero-w`, `--hero-row`, `--hero-h`) and the rows are
+   the layout's (`--hero-rows`) — an empty flexible row before the control panel's keeps the copy at
+   the top of the first screen and the panel at its foot. Below 768px the sectors stack in the
+   layout's reading order (`--hero-order`), the panel pushed to the foot. ── */
+[data-presentation="editorial"] [data-hero-grid] {
+  --hero-fold: 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  [data-presentation="editorial"] [data-hero-grid] {
+    --hero-fold: 24rem;
+  }
+}
+/* The panel's height follows the frame's device, as `.editorial-fold` does (`editorial.css`). */
+[data-presentation="editorial"] [data-hero-grid]:has(.editorial-fold[data-device="tablet"]) {
+  --hero-fold: 26rem;
+}
+[data-presentation="editorial"] [data-hero-grid]:has(.editorial-fold[data-device="phone"]) {
+  --hero-fold: 30rem;
+}
+/* Over a film the panel's title bar and keys stand where they stood before the hero had sectors:
+   the copy's first screen, then the frame — now inside the grid, so the grid is that much taller. */
+[data-presentation="editorial"] [data-hero-layout="film"] [data-hero-grid].editorial-hero-stage {
+  min-height: calc(100svh - 4.75rem - 11rem + 2rem + var(--hero-fold));
+}
+@media (max-width: 639px) {
+  [data-presentation="editorial"] [data-hero-layout="film"]:has([data-try-pad]) [data-hero-grid].editorial-hero-stage {
+    min-height: calc(100svh - 4.75rem - 13rem + 2rem + var(--hero-fold));
+  }
+}
+[data-presentation="editorial"] .editorial-hero-sector {
+  position: relative;
+  order: var(--hero-order);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+[data-presentation="editorial"] .editorial-hero-sector[data-hero-sector="frame"] {
+  align-items: stretch;
+  margin-top: auto;
+}
+/* The copy enters one sector after another, in the layout's reading order (`--hero-d`), as the four
+   pieces of copy did before they were sectors (`editorial.css`, `.editorial-hero-copy > :nth-child`). */
+[data-presentation="editorial"] .editorial-hero-copy[data-hero-sector] > .editorial-enter {
+  --d: var(--hero-d);
+}
+[data-presentation="editorial"] [data-hero-grid] .editorial-fold {
+  margin-top: 0;
+}
+/* A hidden sector takes no room, and its words stay for readers and search (the page keeps its h1). */
+[data-presentation="editorial"] .editorial-hero-sector[data-hero-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+[data-presentation="editorial"] .editorial-hero-guide {
+  display: none;
+}
+@media (min-width: 768px) {
+  [data-presentation="editorial"] [data-hero-grid] {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: var(--hero-rows);
+    column-gap: 1.5rem;
+    row-gap: 1.5rem;
+    align-content: start;
+  }
+  [data-presentation="editorial"] .editorial-hero-sector {
+    grid-column: var(--hero-col) / span var(--hero-w);
+    grid-row: var(--hero-row) / span var(--hero-h);
+    align-self: center;
+  }
+  /* The words follow the edge their sector touches (`sectorAlign`). */
+  [data-presentation="editorial"] .editorial-hero-sector[data-align="start"] {
+    align-items: flex-start;
+    text-align: left;
+  }
+  [data-presentation="editorial"] .editorial-hero-sector[data-align="end"] {
+    align-items: flex-end;
+    text-align: right;
+  }
+  [data-presentation="editorial"] .editorial-hero-sector[data-hero-sector="frame"] {
+    margin-top: 0;
+    align-self: end;
+  }
+  [data-presentation="editorial"] [data-hero-grid] [data-hero-object] {
+    margin-top: 0;
+  }
+  /* While arranging, the twelve columns show behind the sectors. */
+  [data-presentation="editorial"] .editorial-hero-guide {
+    display: block;
+    grid-column: var(--hero-col);
+    grid-row: 1 / -1;
+    border-radius: 0.375rem;
+    background: color-mix(in oklab, var(--primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent);
+    pointer-events: none;
+  }
+}
+/* "Arrange" is a key for a mouse and a wide window: a phone stacks the sectors. */
+@media (max-width: 767px) {
+  [data-presentation="editorial"] .editorial-try-arrange {
+    display: none;
+  }
+}
+/* A sector being arranged: a dashed edge, the grab hand, no text to select, no page to scroll. */
+[data-presentation="editorial"] [data-hero-grid][data-arranging] > .editorial-hero-sector:not([data-hero-hidden]) {
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  border-radius: 0.5rem;
+  outline: 1px dashed color-mix(in oklab, var(--primary) 60%, transparent);
+  outline-offset: 0.5rem;
+}
+[data-presentation="editorial"] [data-hero-grid][data-arranging] > .editorial-hero-sector:not([data-hero-hidden]) * {
+  cursor: inherit;
+}
+[data-presentation="editorial"] [data-hero-grid][data-arranging] > .editorial-hero-sector:hover {
+  outline-style: solid;
+  outline-color: var(--primary);
+}
+/* Where the dragged sector will land: the others have made room, it stands there faint. */
+[data-presentation="editorial"] [data-hero-grid][data-arranging] > .editorial-hero-sector[data-dragging] {
+  opacity: 0.4;
+  outline: 2px solid var(--primary);
+}
+[data-presentation="editorial"] .editorial-hero-tools {
+  position: absolute;
+  z-index: 3;
+  top: -1.375rem;
+  left: 0;
+  display: flex;
+  gap: 0.25rem;
+}
+[data-presentation="editorial"] .editorial-hero-sector[data-align="end"] > .editorial-hero-tools {
+  left: auto;
+  right: 0;
+}
+[data-presentation="editorial"] .editorial-hero-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--shared-font-body, inherit);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--background) 60%, transparent);
+}
+[data-presentation="editorial"] [data-hero-grid][data-arranging] .editorial-hero-tool[data-hero-hide] {
+  padding: 0 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 24%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+[data-presentation="editorial"] .editorial-hero-tool:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* The ghost follows the pointer; it is laid on the body (a portal), so it is not scoped. */
+.editorial-hero-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  padding: 0.375rem 0.625rem;
+  border: 2px solid var(--primary);
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  box-shadow: 0 18px 40px color-mix(in oklab, var(--background) 70%, transparent);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+/* The arranging's dock: what to do, a hidden sector back, the hero as it opened, "Done". It stands
+   under the header, not at the window's foot, where the control pad is; the hero makes room for it
+   while the arranging lasts (the panel keeps its place at the fold). */
+.editorial-arrange-dock {
+  top: 5.25rem;
+  bottom: auto;
+  flex-wrap: wrap;
+  row-gap: 0.375rem;
+  max-width: min(48rem, calc(100vw - 6rem));
+}
+@media (min-width: 640px) {
+  .editorial-arrange-dock {
+    bottom: auto;
+  }
+}
+@media (min-width: 768px) {
+  html[data-hero-arranging] [data-presentation="editorial"] [data-hero-grid].editorial-hero-stage {
+    padding-top: 8.5rem;
+  }
+}
+.editorial-arrange-dock p {
+  flex: 1 1 14rem;
+}
+.editorial-dock-step {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 24%, transparent);
+  background: transparent;
+  color: var(--foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+.editorial-dock-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.editorial-dock-step:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

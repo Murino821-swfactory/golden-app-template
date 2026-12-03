@@ -494,11 +494,14 @@ test.describe("hero film — the visitor changes the page with their own hands",
     // One control panel: nothing left under the hero's action, and the device switch in the same frame.
     await expect(hero.locator(".editorial-hero-copy [data-try-bar]")).toHaveCount(0);
     if (info.project.name !== "mobile") await expect(frame.locator("[data-device-tabs]")).toBeVisible();
-    const keys = pad.locator("button");
+    // The keys a visitor sees: "Arrange" (the hero's sectors, 2026-12-03, tests/hero-arrange.spec.ts)
+    // is for a mouse and a wide window, so a phone does not show it.
+    const keys = pad.locator("button:visible");
+    const arrange = info.project.name === "mobile" ? [] : ["arrange"];
     expect(await keys.evaluateAll((els) => els.map((el) => el.getAttribute("data-try")))).toEqual(
       // The fourth key — the look of the page's action — came on 2026-11-25 (tests/button-style.spec.ts);
       // the fifth — "My brand", the visitor's own picture — on 2026-11-27 (tests/brand-try.spec.ts).
-      FILM === null ? ["texts", "colour", "button", "brand"] : ["image", "texts", "colour", "button", "brand"]
+      [...(FILM === null ? ["texts", "colour", "button", "brand"] : ["image", "texts", "colour", "button", "brand"]), ...arrange]
     );
     for (const box of await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
     // In reach before any scroll: the pad starts above the fold.

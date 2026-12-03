@@ -123,6 +123,16 @@ test.describe("savedLook", () => {
     });
     expect(savedLook({ appearance: "dark" }, null, { film: null, cards: {} })).toEqual({ appearance: "dark" });
   });
+
+  test("the hero's sectors as the visitor arranged them are saved with the look (founder, 2026-12-03)", () => {
+    const hero = {
+      places: { action: { col: 5, row: 1, w: 4, h: 1 }, headline: { col: 2, row: 2, w: 10, h: 1 } },
+      hidden: ["lead" as const],
+    };
+    expect(savedLook({ appearance: "dark" }, null, undefined, hero)).toEqual({ appearance: "dark", hero });
+    // The hero as it opens is not sent (`heroArrange.toSave()` answers nothing for it).
+    expect(savedLook({ appearance: "dark" }, null, undefined, undefined)).toEqual({ appearance: "dark" });
+  });
 });
 
 test.describe("lookToShow", () => {
