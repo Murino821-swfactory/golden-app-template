@@ -84,5 +84,11 @@ export const PATTERN_IMPLEMENTATIONS: Record<PatternId, readonly string[]> = {
     "lib/listings.ts",
     "lib/listing-inquiry.ts",
   ],
+  blog: [
+    "components/sections/blog.tsx",
+    "components/blog/article.tsx",
+    "app/[locale]/blog/[slug]/page.tsx",
+    "lib/blog.ts",
+  ],
   mapBase: ["components/patterns/map-base/index.tsx"],
 };

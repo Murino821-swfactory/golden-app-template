@@ -273,6 +273,12 @@
     "showMap": "Megjelenítés térképen",
     "hideMap": "Térkép elrejtése"
   },
+  "blog": {
+    "readArticle": "Elolvasom a cikket",
+    "minutesRead": "{minutes} perc olvasás",
+    "allArticles": "Összes cikk",
+    "moreArticles": "További cikkek"
+  },
   "map": {
     "title": "Interaktív térkép",
     "loadError": "A térképet nem sikerült betölteni.",
