@@ -5,7 +5,7 @@ logo, nav, **Change colour** (30 palettes), **font** (10 faces), **button** (5 l
 page's action, 0.9.0), **image transparency** (the page's picture, 0 to 100 % in tens, 0.10.0),
 **image veil** (the layer over the page's picture, on or off, 0.11.0), **language**, **cart** and
 **user**. A change to the header is one PR here. Since 0.12.0 it also ships a project's **own
-palette** (the customer's brand) beside the thirty.
+palette** (the customer's brand) beside the thirty-one.
 
 Colour, font, button, language, cart and sign-in are icons with no visible words — a colour
 wheel, `Aa`, a small action in the look on screen, a globe, a cart, a figure (founder decision
@@ -169,10 +169,10 @@ short fade where the picture runs into the page is left (`components/editorial/s
 
 "Insert my brand" (founder, 2026-11-27): a palette read from the customer's own picture ships as
 `html[data-scheme="brand"]` — dark and light — through the same rule and the same AA gate as the
-thirty (`derivePaletteRoles`, `assertReadable`). `cssBlocksForBrand(colors)` returns the two CSS
+thirty-one (`derivePaletteRoles`, `assertReadable`). `cssBlocksForBrand(colors)` returns the two CSS
 rules (it throws, as the build does, on colours that cannot be made readable) and
 `BRAND_SCHEME_ID` names the scheme. `<ThemeBootstrap brand={colors} />` ships them. A host that
-passes nothing is unchanged; "Change colour" still cycles the thirty.
+passes nothing is unchanged; "Change colour" still cycles the thirty-one.
 
 ## Adding a font
 

@@ -10,6 +10,8 @@ import { ProductPreview } from "@/components/sections/product-preview";
 import { useAppName, useContent } from "@/hooks/use-content";
 import { useHeroImage } from "@/hooks/use-hero-image";
 import { insertBrand, useBrandTry } from "@/lib/brand-try";
+import { heroArrange, useHeroArrange } from "@/lib/hero-arrange";
+import { textEdit } from "@/lib/text-edit";
 import { heroArchetype, heroLoop, heroNamePlacement, heroObjectKind } from "@/lib/editorial";
 import { heroFilm, nextHeroAsset, type HeroFilmName } from "@/lib/hero-film";
 import { tryPictures, useTryPictures } from "@/lib/try-pictures";
@@ -24,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { HeroFilm } from "./hero-film";
 import { LightLoop } from "./light-loop";
 import { EditableText, TryBar, TryPad, useTextEditing, type TryHint } from "./try-it";
+import { HeroGrid } from "./hero-arrange";
 import { DisplayText, Eyebrow, TwoTone } from "./ui";
 
 /**
@@ -210,8 +213,16 @@ export function HeroSection() {
       }
     : undefined;
   const changeTexts = () => {
+    heroArrange.stop();
     toggle();
     setHint("tryTextsHint");
+  };
+  // "Arrange" (founder, 2026-12-03): the hero's sectors are dragged into place (`hero-arrange.tsx`).
+  const { arranging } = useHeroArrange();
+  const changeArrange = () => {
+    if (!arranging) textEdit.stop();
+    heroArrange.toggle();
+    setHint(arranging ? null : "tryArrangeHint");
   };
   const changeBrand = (files: File[]) => {
     setHint("tryBrandWorking");
@@ -220,6 +231,133 @@ export function HeroSection() {
       () => setHint("tryBrandFailed")
     );
   };
+
+  const logoNode = tried?.logo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={tried.logo.url} alt={appName} data-brand-logo="any" className="editorial-enter h-9 w-auto max-w-[70%] object-contain sm:h-11" />
+  ) : config.theme.brand?.logo ? (
+    // "Insert my brand": the customer's logo opens the hero; the header keeps tokenwise.sk's.
+    // Two files when the brand has a light-side variant: CSS shows the one for the side on screen.
+    <span className="editorial-enter inline-flex" data-brand-logo-slot>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${config.theme.brand.logo}`} alt={appName} data-brand-logo={config.theme.brand.logoOnLight ? "dark" : "any"} className="h-9 w-auto sm:h-11" />
+      {config.theme.brand.logoOnLight ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${config.theme.brand.logoOnLight}`} alt="" aria-hidden data-brand-logo="light" className="h-9 w-auto sm:h-11" />
+      ) : null}
+    </span>
+  ) : (
+    <Eyebrow lines={!object} className="editorial-enter" data-app-name={name === "eyebrow" ? "" : undefined}>
+      {eyebrow ?? appName}
+    </Eyebrow>
+  );
+  const headlineNode = (
+    <EditableText
+      as="h1"
+      editing={editing}
+      text={headline}
+      focus={here}
+      className="editorial-enter editorial-display max-w-4xl text-balance"
+      view={(text) => <DisplayText text={text} />}
+    />
+  );
+  const leadNode = (
+    <EditableText
+      as="p"
+      editing={editing}
+      text={subheadline}
+      className="editorial-enter max-w-2xl text-balance text-muted-foreground sm:text-lg"
+      view={(text) => <TwoTone text={text} />}
+    />
+  );
+  /* One next step, as the contract requires (tests/landing-action.spec.ts); the fold-cut frame
+     below is the invitation to scroll. `data-cta`: the action wears the look the visitor chose
+     (`html[data-button]`, shared-ui's buttons.css). Its words and nothing else — the arrow left on
+     2026-11-25 (founder). On the golden demo the action IS "Save this web", a little larger
+     (founder, 2026-12-02: where "Get started" stood); `data-save-web` marks it. */
+  const actionNode = href ? (
+    <Button
+      asChild
+      size="lg"
+      data-cta
+      className={`editorial-pill editorial-enter rounded-full [text-shadow:none] ${tryIt ? "h-14 px-8 text-base font-semibold" : "h-12 px-6 text-sm"}`}
+    >
+      <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined} data-save-web={tryIt ? "" : undefined}>
+        {tryIt ? saveT("cta") : (content.cta?.label ?? t("cta"))}
+      </Link>
+    </Button>
+  ) : null;
+  /* The visitor's own hands (T-460). With a product frame the controls are its control pad
+     (below); a hero without a frame keeps them under its action. */
+  const tryBarNode =
+    tryIt && !hasFrame ? (
+      <div data-hero-try className="editorial-enter" style={{ textShadow: "none", "--d": "280ms" } as CSSProperties}>
+        <TryBar onImage={changeImage} editing={editing} onTexts={changeTexts} onArrange={changeArrange} arranging={arranging} hint={hint} />
+      </div>
+    ) : null;
+  const objectNode = object ? (
+    <HeroObject
+      src={object}
+      frameless={
+        tried?.image
+          ? tried.image.frameless
+          : Boolean(config.theme.brand?.image && config.theme.brand.image.frame === false && object.endsWith(config.theme.brand.image.src))
+      }
+    />
+  ) : null;
+  /* The fold cuts the frame: the mask fades it into the page below. It rises on load and tilts
+     flat as the first scroll brings it up (.editorial-frame); the device switcher narrows it to a
+     tablet or a phone (data-device). */
+  const frameNode = hasFrame ? (
+    <div data-device={device} className="editorial-fold editorial-enter relative mt-14 overflow-clip sm:mt-16">
+      <div data-hero-frame data-device={device} className="editorial-frame mx-auto w-full rounded-t-3xl">
+        <span aria-hidden="true" data-frame-run className="editorial-run" />
+        <div className="editorial-frame-bar flex items-center gap-1.5 px-4 py-2">
+          <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
+          <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
+          <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
+          <span data-app-name className="ml-2 truncate text-xs font-medium text-muted-foreground">
+            {appName}
+          </span>
+          <span data-frame-meta suppressHydrationWarning className="ml-auto hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
+            {built}
+          </span>
+          <div data-device-tabs role="tablist" aria-label={t("deviceLabel")} className="editorial-device-tabs ml-3 hidden shrink-0 sm:flex">
+            {DEVICES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                aria-selected={device === d}
+                onClick={() => setDevice(d)}
+                className="editorial-device-tab"
+              >
+                {deviceLabel[d]}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* The page's control pad (founder, 2026-11-18): picture, words, colour, the look of the
+            action (2026-11-25), "My brand" (2026-11-27) and "Arrange" (2026-12-03) as touch keys,
+            in the same frame as the device switch — everything a visitor can change, in one place.
+            Buttons only: the frame still carries no link. */}
+        {tryIt && (
+          <div data-hero-try>
+            <TryPad onImage={changeImage} editing={editing} onTexts={changeTexts} onBrand={changeBrand} onArrange={changeArrange} arranging={arranging} hint={hint} />
+          </div>
+        )}
+        <div className="editorial-frame-screen px-3 pb-3 sm:px-4 sm:pb-4">{kind === "preview" ? <ProductPreview /> : <HeroOffers cards={offers} />}</div>
+      </div>
+    </div>
+  ) : null;
+  const readersName =
+    name === "hidden" ? (
+      <span data-app-name className="sr-only">
+        {appName}
+      </span>
+    ) : null;
+  // A film is the hero's picture already: no tiles floating over it.
+  const tiles = !object && !showPicture ? <FloatingTiles icons={icons} /> : null;
 
   return (
     <section
@@ -238,149 +376,65 @@ export function HeroSection() {
         <LightLoop name={heroLoop(config.patterns.landing?.motion)} marker="data-hero-light" className="editorial-light-hero" />
       )}
 
-      <div
-        className={cn(
-          "editorial-hero-stage mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24",
-          object && "lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12"
-        )}
-      >
-        {/* Each child enters in turn on load (.editorial-enter, nth-child delays); the group
-            drifts up and fades as the page scrolls away (.editorial-hero-copy). The floating
-            tiles come last, so the delays of the four pieces of copy stay where they are. */}
-        <div
-          className={cn("editorial-hero-copy relative flex flex-col items-center gap-6 text-center", object && "lg:items-start lg:text-left")}
-          style={background || showPicture ? { textShadow: HERO_TEXT_SHADOW } : undefined}
+      {tryIt ? (
+        // The golden demo's hero in sectors the visitor arranges (founder, 2026-12-03,
+        // `hero-arrange.tsx`): the copy, the action, the picture and the control panel are cells of
+        // one grid; the frame stands in it too, so it can move like the rest.
+        <HeroGrid
+          className="editorial-hero-stage mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24"
+          copyStyle={background || showPicture ? { textShadow: HERO_TEXT_SHADOW } : undefined}
+          sectors={{
+            logo: logoNode,
+            headline: headlineNode,
+            lead: href ? leadNode : (
+              <>
+                {leadNode}
+                {tryBarNode}
+              </>
+            ),
+            ...(href
+              ? {
+                  action: (
+                    <>
+                      {actionNode}
+                      {tryBarNode}
+                    </>
+                  ),
+                }
+              : {}),
+            ...(objectNode ? { picture: objectNode } : {}),
+            ...(frameNode ? { frame: frameNode } : {}),
+          }}
         >
-          {tried?.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={tried.logo.url} alt={appName} data-brand-logo="any" className="editorial-enter h-9 w-auto max-w-[70%] object-contain sm:h-11" />
-          ) : config.theme.brand?.logo ? (
-            // "Insert my brand": the customer's logo opens the hero; the header keeps tokenwise.sk's.
-            // Two files when the brand has a light-side variant: CSS shows the one for the side on screen.
-            <span className="editorial-enter inline-flex" data-brand-logo-slot>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${config.theme.brand.logo}`} alt={appName} data-brand-logo={config.theme.brand.logoOnLight ? "dark" : "any"} className="h-9 w-auto sm:h-11" />
-              {config.theme.brand.logoOnLight ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${config.theme.brand.logoOnLight}`} alt="" aria-hidden data-brand-logo="light" className="h-9 w-auto sm:h-11" />
-              ) : null}
-            </span>
-          ) : (
-            <Eyebrow lines={!object} className="editorial-enter" data-app-name={name === "eyebrow" ? "" : undefined}>
-              {eyebrow ?? appName}
-            </Eyebrow>
-          )}
-          <EditableText
-            as="h1"
-            editing={editing}
-            text={headline}
-            focus={here}
-            className="editorial-enter editorial-display max-w-4xl text-balance"
-            view={(text) => <DisplayText text={text} />}
-          />
-          <EditableText
-            as="p"
-            editing={editing}
-            text={subheadline}
-            className="editorial-enter max-w-2xl text-balance text-muted-foreground sm:text-lg"
-            view={(text) => <TwoTone text={text} />}
-          />
-          {/* One next step, as the contract requires (tests/landing-action.spec.ts); the
-              fold-cut frame below is the invitation to scroll. `data-cta`: the action wears
-              the look the visitor chose (`html[data-button]`, shared-ui's buttons.css). Its
-              words and nothing else — the arrow left on 2026-11-25 (founder). On the golden
-              demo it opens "Save this web" (founder, 2026-12-01), as the closing band's does. */}
-          {/* On the golden demo the action IS "Save this web", a little larger (founder,
-              2026-12-02: where "Get started" stood); `data-save-web` marks it. */}
-          {href && (
-            <Button
-              asChild
-              size="lg"
-              data-cta
-              className={`editorial-pill editorial-enter rounded-full [text-shadow:none] ${tryIt ? "h-14 px-8 text-base font-semibold" : "h-12 px-6 text-sm"}`}
+          {readersName}
+          {tiles}
+        </HeroGrid>
+      ) : (
+        <>
+          <div
+            className={cn(
+              "editorial-hero-stage mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24",
+              object && "lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12"
+            )}
+          >
+            {/* Each child enters in turn on load (.editorial-enter, nth-child delays); the group
+                drifts up and fades as the page scrolls away (.editorial-hero-copy). The floating
+                tiles come last, so the delays of the four pieces of copy stay where they are. */}
+            <div
+              className={cn("editorial-hero-copy relative flex flex-col items-center gap-6 text-center", object && "lg:items-start lg:text-left")}
+              style={background || showPicture ? { textShadow: HERO_TEXT_SHADOW } : undefined}
             >
-              <Link href={href} prefetch={landingActionPrefetch(action)} onClick={tryIt ? openSaveWeb : undefined} data-save-web={tryIt ? "" : undefined}>
-                {tryIt ? saveT("cta") : (content.cta?.label ?? t("cta"))}
-              </Link>
-            </Button>
-          )}
-          {/* The visitor's own hands (T-460): the picture and the words change in this browser
-              only. After the four pieces of copy, so their entrance delays stay where they are. */}
-          {/* The visitor's own hands (T-460). With a product frame the controls are its control
-              pad (below); a hero without a frame keeps them here, under the action — after the
-              four pieces of copy, so their entrance delays stay where they are. */}
-          {tryIt && !hasFrame && (
-            <div data-hero-try className="editorial-enter" style={{ textShadow: "none", "--d": "280ms" } as CSSProperties}>
-              <TryBar onImage={changeImage} editing={editing} onTexts={changeTexts} hint={hint} />
+              {logoNode}
+              {headlineNode}
+              {leadNode}
+              {actionNode}
+              {readersName}
+              {tiles}
             </div>
-          )}
-          {name === "hidden" && (
-            <span data-app-name className="sr-only">
-              {appName}
-            </span>
-          )}
-          {/* A film is the hero's picture already: no tiles floating over it. */}
-          {!object && !showPicture && <FloatingTiles icons={icons} />}
-        </div>
-
-        {object && (
-          <HeroObject
-            src={object}
-            frameless={
-              tried?.image
-                ? tried.image.frameless
-                : Boolean(config.theme.brand?.image && config.theme.brand.image.frame === false && object.endsWith(config.theme.brand.image.src))
-            }
-          />
-        )}
-      </div>
-
-      {hasFrame && (
-        <div className="mx-auto w-full max-w-6xl px-4">
-          {/* The fold cuts the frame: the mask fades it into the page below. It rises on
-              load and tilts flat as the first scroll brings it up (.editorial-frame); the
-              device switcher narrows it to a tablet or a phone (data-device). */}
-          <div data-device={device} className="editorial-fold editorial-enter relative mt-14 overflow-clip sm:mt-16">
-            <div data-hero-frame data-device={device} className="editorial-frame mx-auto w-full rounded-t-3xl">
-              <span aria-hidden="true" data-frame-run className="editorial-run" />
-              <div className="editorial-frame-bar flex items-center gap-1.5 px-4 py-2">
-                <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
-                <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
-                <span aria-hidden className="size-2.5 rounded-full bg-muted-foreground/40" />
-                <span data-app-name className="ml-2 truncate text-xs font-medium text-muted-foreground">
-                  {appName}
-                </span>
-                <span data-frame-meta suppressHydrationWarning className="ml-auto hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
-                  {built}
-                </span>
-                <div data-device-tabs role="tablist" aria-label={t("deviceLabel")} className="editorial-device-tabs ml-3 hidden shrink-0 sm:flex">
-                  {DEVICES.map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      role="tab"
-                      aria-selected={device === d}
-                      onClick={() => setDevice(d)}
-                      className="editorial-device-tab"
-                    >
-                      {deviceLabel[d]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {/* The page's control pad (founder, 2026-11-18): picture, words, colour and the look
-                  of the action (2026-11-25) as touch keys, in the same frame as the device switch —
-                  everything a visitor can change, in one place. Buttons only: the frame still
-                  carries no link. */}
-              {tryIt && (
-                <div data-hero-try>
-                  <TryPad onImage={changeImage} editing={editing} onTexts={changeTexts} onBrand={changeBrand} hint={hint} />
-                </div>
-              )}
-              <div className="editorial-frame-screen px-3 pb-3 sm:px-4 sm:pb-4">{kind === "preview" ? <ProductPreview /> : <HeroOffers cards={offers} />}</div>
-            </div>
+            {objectNode}
           </div>
-        </div>
+          {frameNode && <div className="mx-auto w-full max-w-6xl px-4">{frameNode}</div>}
+        </>
       )}
 
       <HeroImageControls hero={hero} />
