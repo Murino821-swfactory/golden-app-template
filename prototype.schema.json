@@ -30,6 +30,9 @@
       "listings": {
         "purpose": "A public catalogue of what the business offers — properties, products, services, courses, vehicles, venues — as cards with category, price, key numbers and a status, filterable by category. Visitors can ask about one through the contact form, and open the offers on a map when mapBase is enabled. ALWAYS enable it, with its landing section: every prototype presents what it offers. The offers are illustrative until the owner publishes real ones, so say so in the notice."
       },
+      "blog": {
+        "purpose": "The business's own blog: a section of article cards on the landing, each article on its own page in every language, listed in the sitemap and marked up as a BlogPosting for search and AI engines. Pick it whenever the business has something to explain or teach its customers — advice, how-tos, news about the product. The articles say only what the idea supports: no invented customers, results, prices, quotes or dates of events."
+      },
       "mapBase": {
         "purpose": "A map centred on the place the idea serves, with every offer that has a location pinned on it. Pick it only when place is part of the idea itself, not merely mentioned — offers that stand somewhere or are visited (properties, venues, rentals), routes, coverage, territory. Leave it out otherwise: a map with nothing to pin is noise. When picked, choose the centre and zoom of the city or region the idea names, or the customer's country when it names none."
       }
@@ -42,6 +45,7 @@
         "useCases",
         "comparison",
         "listings",
+        "blog",
         "faq",
         "contact",
         "cta"
@@ -56,6 +60,7 @@
         "useCases": "useCases",
         "comparison": "comparison",
         "listings": "listings",
+        "blog": "blog",
         "pricing": null,
         "testimonials": null
       },
@@ -80,6 +85,11 @@
           "listings.heading",
           "listings.intro",
           "listings.notice"
+        ],
+        "blog": [
+          "blog.heading",
+          "blog.intro",
+          "blog.articles"
         ]
       }
     },
@@ -100,6 +110,11 @@
         "notice",
         "categoryLabels",
         "items"
+      ],
+      "blog": [
+        "heading",
+        "intro",
+        "articles"
       ],
       "cta": [
         "label",
@@ -144,6 +159,7 @@
               "useCases",
               "comparison",
               "listings",
+              "blog",
               "pricing",
               "testimonials",
               "faq",
@@ -526,6 +542,42 @@
         "items"
       ],
       "description": "Requires the listings landing section and localized listings copy."
+    },
+    "blog": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "articles": {
+          "minItems": 2,
+          "maxItems": 9,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "maxLength": 60,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "The article page's address, /blog/<slug>: two to six lowercase English words of its title joined by hyphens, e.g. first-week-with-the-app. The same in every language; the words go in content.<locale>.blog.articles.<slug>."
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "The day the article is published, YYYY-MM-DD, within the last 60 days. The page shows the newest first."
+              }
+            },
+            "required": [
+              "slug",
+              "date"
+            ]
+          },
+          "description": "Two to nine articles, each on its own page in every language."
+        }
+      },
+      "required": [
+        "articles"
+      ],
+      "description": "Requires the blog landing section and localized blog copy."
     },
     "mapBase": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1034,6 +1086,68 @@
         "items"
       ]
     },
+    "blog": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Heading of the blog section on the landing, about what the articles help the reader with — never about building or templates."
+        },
+        "intro": {
+          "description": "One sentence under the heading: what the reader finds in the articles.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "articles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "description": "The article's headline, a promise the article keeps."
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "description": "One or two sentences on the card and in search results: what the reader learns."
+              },
+              "body": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 800
+                },
+                "description": "The article, one paragraph per item, practical and specific to the idea. No invented customers, quotes, results, statistics, prices or certifications."
+              }
+            },
+            "required": [
+              "title",
+              "excerpt",
+              "body"
+            ]
+          },
+          "description": "The words of each patterns.blog.articles[].slug."
+        }
+      },
+      "required": [
+        "heading",
+        "articles"
+      ]
+    },
     "dataGrid": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1277,6 +1391,7 @@
                     "useCases",
                     "comparison",
                     "listings",
+                    "blog",
                     "pricing",
                     "testimonials",
                     "faq",
@@ -1684,6 +1799,41 @@
               "items"
             ],
             "description": "Requires the listings landing section and localized listings copy."
+          },
+          "blog": {
+            "type": "object",
+            "properties": {
+              "articles": {
+                "minItems": 2,
+                "maxItems": 9,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "maxLength": 60,
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                      "description": "The article page's address, /blog/<slug>: two to six lowercase English words of its title joined by hyphens, e.g. first-week-with-the-app. The same in every language; the words go in content.<locale>.blog.articles.<slug>."
+                    },
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "description": "The day the article is published, YYYY-MM-DD, within the last 60 days. The page shows the newest first."
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "date"
+                  ]
+                },
+                "description": "Two to nine articles, each on its own page in every language."
+              }
+            },
+            "required": [
+              "articles"
+            ],
+            "description": "Requires the blog landing section and localized blog copy."
           }
         }
       },
@@ -2198,6 +2348,67 @@
                 "notice",
                 "categoryLabels",
                 "items"
+              ]
+            },
+            "blog": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Heading of the blog section on the landing, about what the articles help the reader with — never about building or templates."
+                },
+                "intro": {
+                  "description": "One sentence under the heading: what the reader finds in the articles.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "articles": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 90,
+                        "description": "The article's headline, a promise the article keeps."
+                      },
+                      "excerpt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 220,
+                        "description": "One or two sentences on the card and in search results: what the reader learns."
+                      },
+                      "body": {
+                        "minItems": 2,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 800
+                        },
+                        "description": "The article, one paragraph per item, practical and specific to the idea. No invented customers, quotes, results, statistics, prices or certifications."
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "excerpt",
+                      "body"
+                    ]
+                  },
+                  "description": "The words of each patterns.blog.articles[].slug."
+                }
+              },
+              "required": [
+                "heading",
+                "articles"
               ]
             }
           },

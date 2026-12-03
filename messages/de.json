@@ -273,6 +273,12 @@
     "showMap": "Auf der Karte zeigen",
     "hideMap": "Karte ausblenden"
   },
+  "blog": {
+    "readArticle": "Artikel lesen",
+    "minutesRead": "{minutes} Min. Lesezeit",
+    "allArticles": "Alle Artikel",
+    "moreArticles": "Weitere Artikel"
+  },
   "map": {
     "title": "Interaktive Karte",
     "loadError": "Die Karte konnte nicht geladen werden.",

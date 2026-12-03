@@ -273,6 +273,12 @@
     "showMap": "Ver en el mapa",
     "hideMap": "Ocultar mapa"
   },
+  "blog": {
+    "readArticle": "Leer el artículo",
+    "minutesRead": "{minutes} min de lectura",
+    "allArticles": "Todos los artículos",
+    "moreArticles": "Más artículos"
+  },
   "map": {
     "title": "Mapa interactivo",
     "loadError": "No se ha podido cargar el mapa.",

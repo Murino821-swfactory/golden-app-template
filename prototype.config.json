@@ -24,6 +24,7 @@
         "howItWorks",
         "faq",
         "listings",
+        "blog",
         "contact",
         "cta"
       ],
@@ -134,6 +135,22 @@
             "lat": 49.2231,
             "lng": 18.7394
           }
+        }
+      ]
+    },
+    "blog": {
+      "articles": [
+        {
+          "slug": "article-1",
+          "date": "2026-12-03"
+        },
+        {
+          "slug": "article-2",
+          "date": "2026-12-02"
+        },
+        {
+          "slug": "article-3",
+          "date": "2026-12-01"
         }
       ]
     }
@@ -316,6 +333,41 @@
           }
         },
         "inquireLabel": "Ask about this offer"
+      },
+      "blog": {
+        "heading": "What can you read here?",
+        "intro": "Short articles about this demo: what you can change, how one file builds a page and how your articles get found.",
+        "articles": {
+          "article-1": {
+            "title": "Make this page yours in a minute",
+            "excerpt": "Five changes you can try right here, before you sign in: the words, the colours, the font, the button's look and your own brand.",
+            "body": [
+              "Everything on this page can be changed by hand. Press “Change texts” and every line becomes one you can type into: the headline, the cards, the questions and the blog's cards too. Enter finishes a line, “Done” finishes them all.",
+              "The keys in the product frame change the rest. The colour key steps through thirty palettes, each held to WCAG AA contrast in dark and in light. In the header you switch the font between ten faces and the button between five looks, each with its own answer to a click.",
+              "“My brand” takes a picture of your own: a logo or a photo. The page reads its colours, picks the closest typeface and matches the button to it, all inside your browser. Nothing is sent anywhere until you decide to keep the result.",
+              "When you like what you see, press “Save this web” and sign in with Google. Your words and your look are kept under your account, at a link of their own."
+            ]
+          },
+          "article-2": {
+            "title": "One file behind every prototype",
+            "excerpt": "A prototype is this template, unchanged, plus one configuration file. Here is what that file decides.",
+            "body": [
+              "A prototype here is not written from scratch. It is this template, unchanged, plus one file: prototype.config.json. The file switches sections and patterns on, such as offers, sign-in, a dashboard or a map, and it holds every word the page says.",
+              "The file has two halves. One says what the prototype is: which sections it shows, the fields of its records, the addresses of these articles. The other says what it says, once for every language. That is why an article keeps its address when you switch the language.",
+              "Every file is checked before it is built. A section without its words, an article without a title or a date that does not exist stops the build, so a page never goes out half written.",
+              "Because the code is the same for everyone, an improvement to the template reaches every new prototype. The blog you are reading is one of them."
+            ]
+          },
+          "article-3": {
+            "title": "How your articles get found",
+            "excerpt": "Every article has its own page in every language, listed in the sitemap and described for search and AI engines.",
+            "body": [
+              "On the landing an article is only a card. Its full text lives on a page of its own, with its own address, title and description, so a search engine can show it as a result and a reader can share the link.",
+              "Each page exists in every language the web speaks, and the versions point to one another, so search engines can send a reader in Bratislava and a reader in Vienna each to the version in their own language.",
+              "The sitemap lists every article, and each page carries a BlogPosting description: the headline, a summary, the day it was published and its language. AI engines find the same articles in llms.txt."
+            ]
+          }
+        }
       }
     },
     "sk": {
@@ -495,6 +547,41 @@
           }
         },
         "inquireLabel": "Opýtať sa na túto ponuku"
+      },
+      "blog": {
+        "heading": "Čo si tu môžete prečítať?",
+        "intro": "Krátke články o tomto deme: čo všetko môžete zmeniť, ako jeden súbor poskladá stránku a ako sa vaše články dajú nájsť.",
+        "articles": {
+          "article-1": {
+            "title": "Urobte si túto stránku vlastnou za minútu",
+            "excerpt": "Päť zmien, ktoré môžete vyskúšať priamo tu ešte pred prihlásením: texty, farby, písmo, vzhľad tlačidla a váš vlastný brand.",
+            "body": [
+              "Všetko na tejto stránke sa dá zmeniť ručne. Stlačte „Zmeniť texty“ a do každého riadku môžete písať: do nadpisu, kariet, otázok aj do kariet blogu. Enter ukončí riadok, „Hotovo“ ukončí všetky.",
+              "Zvyšok menia klávesy v ráme produktu. Kláves farby prechádza tridsiatimi paletami a každá drží kontrast WCAG AA v tmavom aj svetlom režime. V hlavičke prepínate písmo medzi desiatimi typmi a tlačidlo medzi piatimi vzhľadmi, z ktorých každý inak odpovedá na kliknutie.",
+              "„Môj brand“ si vezme váš vlastný obrázok: logo alebo fotografiu. Stránka z neho prečíta farby, vyberie najpodobnejšie písmo a podľa neho upraví tlačidlo, a to všetko vo vašom prehliadači. Nič sa nikam neposiela, kým sa nerozhodnete výsledok ponechať.",
+              "Keď sa vám výsledok páči, stlačte „Uložiť tento web“ a prihláste sa cez Google. Vaše texty a vzhľad sa uložia pod váš účet, na vlastnom odkaze."
+            ]
+          },
+          "article-2": {
+            "title": "Jeden súbor za každým prototypom",
+            "excerpt": "Prototyp je táto šablóna bez zmeny a jeden konfiguračný súbor navyše. Tu je, o čom ten súbor rozhoduje.",
+            "body": [
+              "Prototyp tu nevzniká od nuly. Je to táto šablóna bez zmeny a jeden súbor navyše: prototype.config.json. Súbor zapína sekcie a vzory, napríklad ponuky, prihlásenie, prehľad alebo mapu, a obsahuje každé slovo, ktoré stránka hovorí.",
+              "Súbor má dve polovice. Jedna hovorí, čím prototyp je: ktoré sekcie ukazuje, aké polia majú jeho záznamy, na akých adresách sú tieto články. Druhá hovorí, čo prototyp hovorí, a to raz pre každý jazyk. Preto si článok pri zmene jazyka ponechá svoju adresu.",
+              "Každý súbor sa pred zostavením skontroluje. Sekcia bez textov, článok bez nadpisu alebo dátum, ktorý neexistuje, zastavia zostavenie, takže stránka nikdy nevyjde napoly napísaná.",
+              "Keďže kód je pre všetkých rovnaký, každé zlepšenie šablóny sa dostane do každého nového prototypu. Blog, ktorý práve čítate, je jedným z nich."
+            ]
+          },
+          "article-3": {
+            "title": "Ako sa vaše články dajú nájsť",
+            "excerpt": "Každý článok má vlastnú stránku v každom jazyku, je v mape stránok a popísaný pre vyhľadávače aj AI.",
+            "body": [
+              "Na úvodnej stránke je článok len kartou. Celý text má vlastnú stránku s vlastnou adresou, nadpisom a popisom, takže ho vyhľadávač môže ukázať vo výsledkoch a čitateľ môže poslať odkaz ďalej.",
+              "Každá stránka existuje v každom jazyku, ktorým web hovorí, a jednotlivé verzie na seba odkazujú. Vyhľadávače tak môžu čitateľa z Bratislavy aj čitateľa z Viedne poslať na verziu v jeho jazyku.",
+              "Mapa stránok obsahuje každý článok a každá stránka nesie popis BlogPosting: nadpis, zhrnutie, deň uverejnenia a jazyk. AI vyhľadávače nájdu tie isté články v súbore llms.txt."
+            ]
+          }
+        }
       }
     },
     "cs": {
@@ -674,6 +761,41 @@
           }
         },
         "inquireLabel": "Zeptat se na tuto nabídku"
+      },
+      "blog": {
+        "heading": "Co si tu můžete přečíst?",
+        "intro": "Krátké články o tomto demu: co všechno můžete změnit, jak jeden soubor složí stránku a jak se vaše články dají najít.",
+        "articles": {
+          "article-1": {
+            "title": "Udělejte si tuto stránku vlastní za minutu",
+            "excerpt": "Pět změn, které můžete vyzkoušet přímo tady ještě před přihlášením: texty, barvy, písmo, vzhled tlačítka a váš vlastní brand.",
+            "body": [
+              "Všechno na této stránce se dá změnit ručně. Stiskněte „Změnit texty“ a do každého řádku můžete psát: do nadpisu, karet, otázek i do karet blogu. Enter ukončí řádek, „Hotovo“ ukončí všechny.",
+              "Zbytek mění klávesy v rámu produktu. Klávesa barvy prochází třiceti paletami a každá drží kontrast WCAG AA v tmavém i světlém režimu. V záhlaví přepínáte písmo mezi deseti typy a tlačítko mezi pěti vzhledy, z nichž každý jinak odpovídá na kliknutí.",
+              "„Můj brand“ si vezme váš vlastní obrázek: logo nebo fotografii. Stránka z něj přečte barvy, vybere nejpodobnější písmo a podle něj upraví tlačítko, a to všechno ve vašem prohlížeči. Nic se nikam neposílá, dokud se nerozhodnete výsledek ponechat.",
+              "Když se vám výsledek líbí, stiskněte „Uložit tento web“ a přihlaste se přes Google. Vaše texty a vzhled se uloží pod váš účet, na vlastním odkazu."
+            ]
+          },
+          "article-2": {
+            "title": "Jeden soubor za každým prototypem",
+            "excerpt": "Prototyp je tato šablona beze změny a jeden konfigurační soubor navíc. Tady je, o čem ten soubor rozhoduje.",
+            "body": [
+              "Prototyp tu nevzniká od nuly. Je to tato šablona beze změny a jeden soubor navíc: prototype.config.json. Soubor zapíná sekce a vzory, například nabídky, přihlášení, přehled nebo mapu, a obsahuje každé slovo, které stránka říká.",
+              "Soubor má dvě poloviny. Jedna říká, čím prototyp je: které sekce ukazuje, jaká pole mají jeho záznamy, na jakých adresách jsou tyto články. Druhá říká, co prototyp říká, a to jednou pro každý jazyk. Proto si článek při změně jazyka ponechá svou adresu.",
+              "Každý soubor se před sestavením zkontroluje. Sekce bez textů, článek bez nadpisu nebo datum, které neexistuje, sestavení zastaví, takže stránka nikdy nevyjde napůl napsaná.",
+              "Protože kód je pro všechny stejný, každé zlepšení šablony se dostane do každého nového prototypu. Blog, který právě čtete, je jedním z nich."
+            ]
+          },
+          "article-3": {
+            "title": "Jak se vaše články dají najít",
+            "excerpt": "Každý článek má vlastní stránku v každém jazyce, je v mapě stránek a popsaný pro vyhledávače i AI.",
+            "body": [
+              "Na úvodní stránce je článek jen kartou. Celý text má vlastní stránku s vlastní adresou, nadpisem a popisem, takže ho vyhledávač může ukázat ve výsledcích a čtenář může poslat odkaz dál.",
+              "Každá stránka existuje v každém jazyce, kterým web mluví, a jednotlivé verze na sebe odkazují. Vyhledávače tak mohou čtenáře z Bratislavy i čtenáře z Vídně poslat na verzi v jeho jazyce.",
+              "Mapa stránek obsahuje každý článek a každá stránka nese popis BlogPosting: nadpis, shrnutí, den zveřejnění a jazyk. AI vyhledávače najdou tytéž články v souboru llms.txt."
+            ]
+          }
+        }
       }
     },
     "de": {
@@ -853,6 +975,41 @@
           }
         },
         "inquireLabel": "Zu diesem Angebot anfragen"
+      },
+      "blog": {
+        "heading": "Was können Sie hier lesen?",
+        "intro": "Kurze Artikel über diese Demo: was Sie ändern können, wie eine einzige Datei eine Seite baut und wie Ihre Artikel gefunden werden.",
+        "articles": {
+          "article-1": {
+            "title": "Machen Sie diese Seite in einer Minute zu Ihrer",
+            "excerpt": "Fünf Änderungen, die Sie gleich hier ausprobieren können, noch vor der Anmeldung: Texte, Farben, Schrift, das Aussehen des Buttons und Ihre eigene Marke.",
+            "body": [
+              "Alles auf dieser Seite lässt sich von Hand ändern. Klicken Sie auf „Texte ändern“, und Sie können in jede Zeile schreiben: in die Überschrift, die Karten, die Fragen und auch in die Karten des Blogs. Enter beendet eine Zeile, „Fertig“ beendet alle.",
+              "Den Rest ändern die Tasten im Produktrahmen. Die Farbtaste blättert durch dreißig Paletten, jede mit WCAG-AA-Kontrast im dunklen wie im hellen Modus. In der Kopfzeile wechseln Sie die Schrift zwischen zehn Schriftarten und den Button zwischen fünf Looks, jeder mit seiner eigenen Antwort auf einen Klick.",
+              "„Meine Marke“ nimmt ein eigenes Bild: ein Logo oder ein Foto. Die Seite liest seine Farben, wählt die ähnlichste Schrift und passt den Button daran an, alles in Ihrem Browser. Nichts wird irgendwohin gesendet, bevor Sie entscheiden, das Ergebnis zu behalten.",
+              "Wenn Ihnen gefällt, was Sie sehen, klicken Sie auf „Diese Website speichern“ und melden Sie sich mit Google an. Ihre Texte und Ihr Look werden unter Ihrem Konto gespeichert, unter einem eigenen Link."
+            ]
+          },
+          "article-2": {
+            "title": "Eine Datei hinter jedem Prototyp",
+            "excerpt": "Ein Prototyp ist diese Vorlage, unverändert, plus eine Konfigurationsdatei. Das entscheidet diese Datei.",
+            "body": [
+              "Ein Prototyp wird hier nicht von Grund auf geschrieben. Er ist diese Vorlage, unverändert, plus eine Datei: prototype.config.json. Die Datei schaltet Abschnitte und Muster ein, etwa Angebote, Anmeldung, ein Dashboard oder eine Karte, und sie enthält jedes Wort, das die Seite sagt.",
+              "Die Datei hat zwei Hälften. Die eine sagt, was der Prototyp ist: welche Abschnitte er zeigt, welche Felder seine Datensätze haben, unter welchen Adressen diese Artikel stehen. Die andere sagt, was er sagt, einmal für jede Sprache. Deshalb behält ein Artikel seine Adresse, wenn Sie die Sprache wechseln.",
+              "Jede Datei wird geprüft, bevor sie gebaut wird. Ein Abschnitt ohne Texte, ein Artikel ohne Titel oder ein Datum, das es nicht gibt, stoppt den Build, damit nie eine halb geschriebene Seite online geht.",
+              "Weil der Code für alle derselbe ist, erreicht jede Verbesserung der Vorlage jeden neuen Prototyp. Der Blog, den Sie gerade lesen, ist eine davon."
+            ]
+          },
+          "article-3": {
+            "title": "Wie Ihre Artikel gefunden werden",
+            "excerpt": "Jeder Artikel hat in jeder Sprache eine eigene Seite, steht in der Sitemap und ist für Such- und KI-Maschinen beschrieben.",
+            "body": [
+              "Auf der Startseite ist ein Artikel nur eine Karte. Sein ganzer Text steht auf einer eigenen Seite mit eigener Adresse, eigenem Titel und eigener Beschreibung, sodass eine Suchmaschine ihn als Treffer zeigen und ein Leser den Link teilen kann.",
+              "Jede Seite gibt es in jeder Sprache, die die Website spricht, und die Fassungen verweisen aufeinander. So können Suchmaschinen eine Leserin in Bratislava und einen Leser in Wien jeweils zur Fassung in ihrer eigenen Sprache schicken.",
+              "Die Sitemap listet jeden Artikel, und jede Seite trägt eine BlogPosting-Beschreibung: die Überschrift, eine Zusammenfassung, den Tag der Veröffentlichung und die Sprache. KI-Suchmaschinen finden dieselben Artikel in llms.txt."
+            ]
+          }
+        }
       }
     },
     "pl": {
@@ -1032,6 +1189,41 @@
           }
         },
         "inquireLabel": "Zapytaj o tę ofertę"
+      },
+      "blog": {
+        "heading": "Co możesz tu przeczytać?",
+        "intro": "Krótkie artykuły o tym demo: co możesz zmienić, jak jeden plik buduje stronę i jak twoje artykuły dają się znaleźć.",
+        "articles": {
+          "article-1": {
+            "title": "Zrób z tej strony swoją w minutę",
+            "excerpt": "Pięć zmian, które wypróbujesz od razu tutaj, jeszcze przed zalogowaniem: teksty, kolory, czcionka, wygląd przycisku i twoja własna marka.",
+            "body": [
+              "Wszystko na tej stronie możesz zmienić ręcznie. Kliknij „Zmień teksty”, a każda linia stanie się polem do pisania: nagłówek, karty, pytania, a także karty bloga. Enter kończy linię, „Gotowe” kończy wszystkie.",
+              "Resztę zmieniają klawisze w ramce produktu. Klawisz koloru przełącza trzydzieści palet, a każda trzyma kontrast WCAG AA w trybie ciemnym i jasnym. W nagłówku zmieniasz czcionkę spośród dziesięciu krojów, a przycisk spośród pięciu wyglądów, z których każdy inaczej odpowiada na kliknięcie.",
+              "„Moja marka” bierze twój własny obraz: logo albo zdjęcie. Strona odczytuje z niego kolory, wybiera najbardziej podobną czcionkę i dopasowuje do niego przycisk, wszystko w twojej przeglądarce. Nic nie jest nigdzie wysyłane, dopóki nie zdecydujesz się zachować wyniku.",
+              "Gdy podoba ci się to, co widzisz, kliknij „Zapisz tę stronę” i zaloguj się przez Google. Twoje teksty i wygląd zostaną zapisane na twoim koncie, pod własnym linkiem."
+            ]
+          },
+          "article-2": {
+            "title": "Jeden plik za każdym prototypem",
+            "excerpt": "Prototyp to ten szablon, bez zmian, plus jeden plik konfiguracyjny. Oto, o czym decyduje ten plik.",
+            "body": [
+              "Prototyp nie powstaje tu od zera. To ten szablon, bez zmian, plus jeden plik: prototype.config.json. Plik włącza sekcje i wzorce, na przykład oferty, logowanie, panel albo mapę, i zawiera każde słowo, które mówi strona.",
+              "Plik ma dwie połowy. Jedna mówi, czym prototyp jest: jakie sekcje pokazuje, jakie pola mają jego rekordy, pod jakimi adresami są te artykuły. Druga mówi, co prototyp mówi, raz dla każdego języka. Dlatego artykuł zachowuje swój adres, gdy zmieniasz język.",
+              "Każdy plik jest sprawdzany przed zbudowaniem. Sekcja bez tekstów, artykuł bez tytułu albo data, która nie istnieje, zatrzymują budowanie, więc strona nigdy nie wychodzi napisana do połowy.",
+              "Ponieważ kod jest dla wszystkich ten sam, każde ulepszenie szablonu trafia do każdego nowego prototypu. Blog, który właśnie czytasz, jest jednym z nich."
+            ]
+          },
+          "article-3": {
+            "title": "Jak twoje artykuły dają się znaleźć",
+            "excerpt": "Każdy artykuł ma własną stronę w każdym języku, jest w mapie witryny i jest opisany dla wyszukiwarek i AI.",
+            "body": [
+              "Na stronie głównej artykuł jest tylko kartą. Cały tekst ma własną stronę z własnym adresem, tytułem i opisem, więc wyszukiwarka może pokazać go w wynikach, a czytelnik może udostępnić link.",
+              "Każda strona istnieje w każdym języku, którym mówi witryna, a wersje wskazują na siebie nawzajem. Dzięki temu wyszukiwarki mogą wysłać czytelnika z Bratysławy i czytelnika z Wiednia do wersji w jego własnym języku.",
+              "Mapa witryny wymienia każdy artykuł, a każda strona niesie opis BlogPosting: nagłówek, streszczenie, dzień publikacji i język. Wyszukiwarki AI znajdą te same artykuły w pliku llms.txt."
+            ]
+          }
+        }
       }
     },
     "hu": {
@@ -1211,6 +1403,41 @@
           }
         },
         "inquireLabel": "Érdeklődöm az ajánlatról"
+      },
+      "blog": {
+        "heading": "Mit olvashat itt?",
+        "intro": "Rövid cikkek erről a demóról: mit módosíthat, hogyan épít fel egyetlen fájl egy oldalt, és hogyan találják meg a cikkeit.",
+        "articles": {
+          "article-1": {
+            "title": "Tegye a magáévá ezt az oldalt egy perc alatt",
+            "excerpt": "Öt változtatás, amelyet itt rögtön kipróbálhat, még bejelentkezés előtt: a szövegek, a színek, a betűtípus, a gomb megjelenése és a saját márkája.",
+            "body": [
+              "Az oldalon minden kézzel módosítható. Kattintson a „Szövegek cseréje” gombra, és minden sorba írhat: a címbe, a kártyákba, a kérdésekbe, sőt a blog kártyáiba is. Az Enter lezár egy sort, a „Kész” mindet.",
+              "A többit a termékkeret gombjai változtatják meg. A színgomb harminc palettán lép végig, és mindegyik tartja a WCAG AA kontrasztot sötét és világos módban is. A fejlécben a betűtípust tíz közül, a gombot öt megjelenés közül választhatja, és mindegyik másként felel egy kattintásra.",
+              "A „Saját márka” egy saját képet vesz alapul: logót vagy fényképet. Az oldal kiolvassa a színeit, kiválasztja a leginkább hasonló betűtípust, és hozzáigazítja a gombot, mindezt az Ön böngészőjében. Semmi sem kerül el sehová, amíg el nem dönti, hogy megtartja az eredményt.",
+              "Ha tetszik, amit lát, kattintson a „Weboldal mentése” gombra, és jelentkezzen be Google-fiókjával. A szövegei és a megjelenés az Ön fiókjában maradnak, saját hivatkozáson."
+            ]
+          },
+          "article-2": {
+            "title": "Egyetlen fájl minden prototípus mögött",
+            "excerpt": "A prototípus ez a sablon, változatlanul, és még egy konfigurációs fájl. Ez az, amiről a fájl dönt.",
+            "body": [
+              "A prototípus itt nem a nulláról készül. Ez a sablon, változatlanul, és még egy fájl: a prototype.config.json. A fájl kapcsolja be a szakaszokat és a mintákat, például az ajánlatokat, a bejelentkezést, az irányítópultot vagy a térképet, és benne van minden szó, amit az oldal mond.",
+              "A fájlnak két fele van. Az egyik azt mondja meg, mi a prototípus: mely szakaszokat mutatja, milyen mezői vannak a rekordjainak, milyen webcímen érhetők el ezek a cikkek. A másik azt, hogy mit mond, minden nyelven egyszer. Ezért marad meg egy cikk webcíme, amikor nyelvet vált.",
+              "Minden fájlt ellenőrzünk, mielőtt elkészül belőle az oldal. Egy szakasz szöveg nélkül, egy cikk cím nélkül vagy egy nem létező dátum leállítja az építést, így félig megírt oldal soha nem kerül ki.",
+              "Mivel a kód mindenkinek ugyanaz, a sablon minden fejlesztése eljut minden új prototípusba. A blog, amelyet most olvas, is ilyen fejlesztés."
+            ]
+          },
+          "article-3": {
+            "title": "Hogyan találják meg a cikkeit",
+            "excerpt": "Minden cikknek saját oldala van minden nyelven, szerepel az oldaltérképben, és le van írva a kereső- és MI-motorok számára.",
+            "body": [
+              "A nyitóoldalon a cikk csak egy kártya. A teljes szöveg saját oldalon van, saját webcímmel, címmel és leírással, így a keresők találatként mutathatják, az olvasók pedig megoszthatják a linket.",
+              "Minden oldal létezik minden nyelven, amelyen a weboldal beszél, és a változatok egymásra hivatkoznak. Így a keresők a pozsonyi és a bécsi olvasót is a saját nyelvű változathoz irányíthatják.",
+              "Az oldaltérkép minden cikket felsorol, és minden oldal BlogPosting leírást hordoz: a címet, egy összefoglalót, a megjelenés napját és a nyelvet. Az MI-alapú keresők ugyanezeket a cikkeket az llms.txt fájlban találják meg."
+            ]
+          }
+        }
       }
     },
     "fr": {
@@ -1390,6 +1617,41 @@
           }
         },
         "inquireLabel": "Se renseigner sur cette offre"
+      },
+      "blog": {
+        "heading": "Que pouvez-vous lire ici ?",
+        "intro": "De courts articles sur cette démo : ce que vous pouvez changer, comment un seul fichier construit une page et comment vos articles sont trouvés.",
+        "articles": {
+          "article-1": {
+            "title": "Faites de cette page la vôtre en une minute",
+            "excerpt": "Cinq changements à essayer ici même, avant de vous connecter : les textes, les couleurs, la police, l'aspect du bouton et votre propre marque.",
+            "body": [
+              "Tout sur cette page se change à la main. Cliquez sur « Changer les textes » et chaque ligne devient une ligne où écrire : le titre, les cartes, les questions et aussi les cartes du blog. Entrée termine une ligne, « Terminé » les termine toutes.",
+              "Les touches du cadre produit changent le reste. La touche couleur parcourt trente palettes, chacune tenue au contraste WCAG AA en sombre comme en clair. Dans l'en-tête, vous choisissez la police parmi dix et le bouton parmi cinq styles, chacun avec sa propre réponse au clic.",
+              "« Ma marque » prend une image à vous : un logo ou une photo. La page en lit les couleurs, choisit la police la plus proche et y accorde le bouton, le tout dans votre navigateur. Rien n'est envoyé nulle part tant que vous n'avez pas décidé de garder le résultat.",
+              "Quand le résultat vous plaît, cliquez sur « Enregistrer ce site » et connectez-vous avec Google. Vos textes et votre style sont gardés dans votre compte, à un lien qui leur est propre."
+            ]
+          },
+          "article-2": {
+            "title": "Un seul fichier derrière chaque prototype",
+            "excerpt": "Un prototype, c'est ce modèle, inchangé, plus un fichier de configuration. Voici ce que ce fichier décide.",
+            "body": [
+              "Ici, un prototype ne s'écrit pas à partir de rien. C'est ce modèle, inchangé, plus un fichier : prototype.config.json. Le fichier active des sections et des fonctions, comme des offres, la connexion, un tableau de bord ou une carte, et il contient chaque mot que dit la page.",
+              "Le fichier a deux moitiés. L'une dit ce qu'est le prototype : quelles sections il montre, quels champs ont ses fiches, à quelles adresses se trouvent ces articles. L'autre dit ce qu'il dit, une fois pour chaque langue. C'est pourquoi un article garde son adresse quand vous changez de langue.",
+              "Chaque fichier est vérifié avant d'être construit. Une section sans textes, un article sans titre ou une date qui n'existe pas arrêtent la construction : une page ne sort jamais à moitié écrite.",
+              "Comme le code est le même pour tous, chaque amélioration du modèle atteint chaque nouveau prototype. Le blog que vous lisez en est une."
+            ]
+          },
+          "article-3": {
+            "title": "Comment vos articles sont trouvés",
+            "excerpt": "Chaque article a sa propre page dans chaque langue, figure dans le plan du site et est décrit pour les moteurs de recherche et d'IA.",
+            "body": [
+              "Sur l'accueil, un article n'est qu'une carte. Son texte complet vit sur une page à lui, avec sa propre adresse, son titre et sa description, pour qu'un moteur de recherche puisse le montrer en résultat et qu'un lecteur puisse partager le lien.",
+              "Chaque page existe dans chaque langue que parle le site, et les versions renvoient les unes aux autres. Les moteurs de recherche peuvent ainsi envoyer une lectrice à Bratislava et un lecteur à Vienne chacun vers la version dans sa propre langue.",
+              "Le plan du site liste chaque article, et chaque page porte une description BlogPosting : le titre, un résumé, le jour de publication et la langue. Les moteurs d'IA retrouvent les mêmes articles dans llms.txt."
+            ]
+          }
+        }
       }
     },
     "es": {
@@ -1569,6 +1831,41 @@
           }
         },
         "inquireLabel": "Preguntar por esta oferta"
+      },
+      "blog": {
+        "heading": "¿Qué puedes leer aquí?",
+        "intro": "Artículos breves sobre esta demo: qué puedes cambiar, cómo un solo archivo construye una página y cómo se encuentran tus artículos.",
+        "articles": {
+          "article-1": {
+            "title": "Haz tuya esta página en un minuto",
+            "excerpt": "Cinco cambios que puedes probar aquí mismo, antes de iniciar sesión: los textos, los colores, la fuente, el aspecto del botón y tu propia marca.",
+            "body": [
+              "Todo en esta página se puede cambiar a mano. Pulsa «Cambiar textos» y en cada línea podrás escribir: el titular, las tarjetas, las preguntas y también las tarjetas del blog. Intro termina una línea, «Listo» las termina todas.",
+              "Las teclas del marco del producto cambian el resto. La tecla de color recorre treinta paletas, cada una con contraste WCAG AA en modo oscuro y claro. En la cabecera cambias la fuente entre diez tipos y el botón entre cinco estilos, cada uno con su propia respuesta a un clic.",
+              "«Mi marca» toma una imagen tuya: un logo o una foto. La página lee sus colores, elige la fuente más parecida y adapta el botón a la imagen, todo dentro de tu navegador. No se envía nada a ningún sitio hasta que decidas quedarte con el resultado.",
+              "Cuando te guste lo que ves, pulsa «Guardar esta web» e inicia sesión con Google. Tus textos y tu estilo se guardan en tu cuenta, en un enlace propio."
+            ]
+          },
+          "article-2": {
+            "title": "Un solo archivo detrás de cada prototipo",
+            "excerpt": "Un prototipo es esta plantilla, sin cambios, más un archivo de configuración. Esto es lo que decide ese archivo.",
+            "body": [
+              "Aquí un prototipo no se escribe desde cero. Es esta plantilla, sin cambios, más un archivo: prototype.config.json. El archivo activa secciones y funciones, como ofertas, inicio de sesión, un panel o un mapa, y contiene cada palabra que dice la página.",
+              "El archivo tiene dos mitades. Una dice qué es el prototipo: qué secciones muestra, qué campos tienen sus registros, en qué direcciones están estos artículos. La otra dice lo que dice, una vez por cada idioma. Por eso un artículo conserva su dirección cuando cambias de idioma.",
+              "Cada archivo se comprueba antes de construirse. Una sección sin textos, un artículo sin título o una fecha que no existe detienen la construcción, así que una página nunca sale a medio escribir.",
+              "Como el código es el mismo para todos, cada mejora de la plantilla llega a cada nuevo prototipo. El blog que estás leyendo es una de ellas."
+            ]
+          },
+          "article-3": {
+            "title": "Cómo se encuentran tus artículos",
+            "excerpt": "Cada artículo tiene su propia página en cada idioma, figura en el mapa del sitio y está descrito para buscadores y motores de IA.",
+            "body": [
+              "En la portada, un artículo es solo una tarjeta. Su texto completo vive en una página propia, con su propia dirección, título y descripción, para que un buscador pueda mostrarlo como resultado y un lector pueda compartir el enlace.",
+              "Cada página existe en cada idioma que habla la web, y las versiones se enlazan entre sí. Así, los buscadores pueden enviar a una lectora en Bratislava y a un lector en Viena cada uno a la versión en su propio idioma.",
+              "El mapa del sitio enumera cada artículo, y cada página lleva una descripción BlogPosting: el titular, un resumen, el día de publicación y el idioma. Los motores de IA encuentran los mismos artículos en llms.txt."
+            ]
+          }
+        }
       }
     }
   }

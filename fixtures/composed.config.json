@@ -17,6 +17,7 @@
         "howItWorks",
         "faq",
         "listings",
+        "blog",
         "contact",
         "cta"
       ],
@@ -124,6 +125,18 @@
             "lat": 49.2231,
             "lng": 18.7394
           }
+        }
+      ]
+    },
+    "blog": {
+      "articles": [
+        {
+          "slug": "keep-your-records-in-one-place",
+          "date": "2026-11-20"
+        },
+        {
+          "slug": "find-an-offer-on-the-map",
+          "date": "2026-11-27"
         }
       ]
     }
@@ -281,6 +294,28 @@
           }
         },
         "inquireLabel": "Ask about this offer"
+      },
+      "blog": {
+        "heading": "Notes from the template",
+        "intro": "Short articles on the patterns this page is assembled from.",
+        "articles": {
+          "keep-your-records-in-one-place": {
+            "title": "Keep your records in one place",
+            "excerpt": "Sign in and the dashboard opens on your own records, which you can add, edit and filter.",
+            "body": [
+              "Every signed-in visitor works on their own records. The first visit starts with three examples, which you can edit or delete like any other record.",
+              "The grid filters and sorts by any field, and a select field can turn the records into a board grouped by its options."
+            ]
+          },
+          "find-an-offer-on-the-map": {
+            "title": "Find an offer on the map",
+            "excerpt": "Offers with a place are pinned on a map that opens only when you ask for it.",
+            "body": [
+              "The offers are cards you can filter by kind. When the idea is about places, each offer can also carry a location.",
+              "Press the map button and the same offers appear as pins. Nothing is loaded from the map's servers before that press."
+            ]
+          }
+        }
       }
     }
   }

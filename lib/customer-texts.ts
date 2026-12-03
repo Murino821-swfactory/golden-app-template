@@ -38,6 +38,14 @@ export const CUSTOMER_TEXTS_TIMEOUT_MS = 8_000;
 
 export type CustomerTextsResult = { ok: true; config: PrototypeConfig } | { ok: false; error: string };
 
+/**
+ * Sections the golden demo gained after customers' words were first written for it — previews
+ * and saved webs ("Save this web") since 2026-11-27. Their words have no slice for such a section,
+ * so the page leaves the section out for them rather than refuse every word they have: the blog,
+ * 2026-12-03. Each id is a section and its pattern at once.
+ */
+export const SECTIONS_ADDED_LATER = ["blog"] as const;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -84,14 +92,30 @@ export function withCustomerTexts(base: PrototypeConfig, raw: unknown): Customer
   // The default language first: downstream, the first language is the one the bare path shows.
   const locales = [base.defaultLocale, ...served.filter((locale) => locale !== base.defaultLocale && given.includes(locale))];
 
-  const demo = base.content[base.defaultLocale];
+  // A section the demo gained after the words were written: in none of the languages given, it
+  // is left off the page — never filled with the demo's own words.
+  const left = SECTIONS_ADDED_LATER.filter(
+    (id) => base.patterns[id] !== undefined && locales.every((locale) => isRecord(content[locale]) && !Object.hasOwn(content[locale], id))
+  );
+  const demo: Record<string, unknown> = { ...base.content[base.defaultLocale] };
+  for (const id of left) delete demo[id];
   const issues: string[] = [];
   for (const locale of locales) sameShape(demo, content[locale], `content.${locale}`, issues);
   if (issues.length) return { ok: false, error: issues.join("\n") };
 
+  const patterns: Record<string, unknown> = { ...base.patterns };
+  for (const id of left) delete patterns[id];
+  if (left.length && base.patterns.landing) {
+    patterns.landing = {
+      ...base.patterns.landing,
+      sections: base.patterns.landing.sections.filter((section) => !(left as readonly string[]).includes(section)),
+    };
+  }
+
   try {
     const shown = parsePrototypeConfig({
       ...base,
+      patterns,
       appName: typeof appName === "string" ? appName.trim() : base.appName,
       locales,
       content: Object.fromEntries(locales.map((locale) => [locale, content[locale]])),

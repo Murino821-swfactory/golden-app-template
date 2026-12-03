@@ -172,6 +172,41 @@
           }
         },
         "inquireLabel": "Ask about this property"
+      },
+      "blog": {
+        "heading": "Notes from the street",
+        "intro": "Practical notes for buyers and tenants, from the agent who shows you round.",
+        "articles": {
+          "article-1": {
+            "title": "What to look at on a first viewing",
+            "excerpt": "A short list to take with you, so that the second viewing answers questions instead of raising new ones.",
+            "body": [
+              "Look past the furniture. Check the light at the time of day you would be at home, open the windows to hear the street, and look at the corners of the ceilings for marks of damp.",
+              "Ask what the monthly costs cover, which repairs the building has planned and what stays in the flat. Write the answers down: after three viewings, they blur.",
+              "Bring a tape measure for the rooms your own furniture has to fit, and take photos of anything you want to ask about later.",
+              "If the flat still feels right, book a second viewing at a different time of day. Then talk to us about the next step."
+            ]
+          },
+          "article-2": {
+            "title": "Renting or buying: the questions to ask first",
+            "excerpt": "Before you compare offers, decide how long you plan to stay and how much you want to put down.",
+            "body": [
+              "How long you plan to live in a place decides more than the price does. A short stay favours renting; a long one makes the costs of buying easier to carry.",
+              "Write down what you can pay each month and what you could put down at the start. With those two numbers, the listings that fit you sort themselves out.",
+              "If you rent, ask what the deposit covers and how much notice each side has to give. If you buy, ask which costs come on top of the price.",
+              "We are happy to walk you through both, with the offers that fit your numbers."
+            ]
+          },
+          "article-3": {
+            "title": "How to read a listing's floor area",
+            "excerpt": "Two flats of the same size on paper can feel very different. Here is what the number does and does not say.",
+            "body": [
+              "The floor area tells you how much room there is, not how it is laid out. A long corridor counts the same as a living room.",
+              "Look at the plan with the number: how many rooms have a window, where the storage is and whether the kitchen is a room of its own.",
+              "When the plan is missing, ask for it before the viewing. It saves you a trip."
+            ]
+          }
+        }
       }
     }
   }
