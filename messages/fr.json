@@ -62,7 +62,17 @@
     "tryBrandWorking": "Lecture de votre image…",
     "tryBrandHint": "Vos couleurs, votre police et votre image sont sur la page – dans ce navigateur seulement, jusqu'à ce que vous appuyiez sur « Enregistrer ce site ». Ajoutez votre logo en PNG transparent pour le placer en haut de la page.",
     "tryBrandFailed": "Cette image n'a pas pu être lue. Essayez un PNG, JPG ou WebP de moins de 15 Mo.",
-    "tryTextsDock": "Cliquez sur n'importe quel texte et écrivez le vôtre"
+    "tryTextsDock": "Cliquez sur n'importe quel texte et écrivez le vôtre",
+    "galleryInsert": "Insérer une photo",
+    "galleryChange": "Changer la photo",
+    "galleryRemove": "Retirer la photo",
+    "galleryAdd": "Ajouter des photos",
+    "galleryLabel": "Vos photos",
+    "galleryPhotoAlt": "Votre photo {n}",
+    "galleryWorking": "Préparation de vos photos…",
+    "galleryHint": "Vos photos sont sur la page, dans ce navigateur. Enregistrez le site et elles y restent.",
+    "galleryFailed": "Ce fichier n'a pas pu être lu comme une photo. Essayez un JPG, PNG ou WebP de moins de 25 Mo.",
+    "galleryFull": "La galerie contient {max} photos au plus. Retirez-en une pour en ajouter une autre."
   },
   "features": {
     "title": "Fonctionnalités",
@@ -333,7 +343,7 @@
     "keepsLead": "Ce que nous gardons",
     "keepsPage": "Vos textes, vos couleurs, votre police, le mode sombre ou clair et l'apparence du bouton, tels qu'ils sont à l'écran maintenant.",
     "keepsLink": "Votre site reçoit son propre lien. Toute personne qui a le lien peut le voir.",
-    "keepsPictures": "Vos images aussi : l'image et le logo ajoutés avec « Ma marque » et les images choisies avec « Changer l'image ».",
+    "keepsPictures": "Vos images aussi : l'image et le logo ajoutés avec « Ma marque », les images choisies avec « Changer l'image » et les photos mises dans la galerie.",
     "termsAgree": "J'accepte les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>.",
     "news": "Envoyez-moi des e-mails sur les nouvelles fonctionnalités et les statistiques de mon site.",
     "signIn": "Se connecter avec Google et enregistrer",

@@ -28,6 +28,11 @@ function getApp(): FirebaseApp {
   return app;
 }
 
+/** The app itself, for a service loaded only where it is used (Storage: `lib/gallery-upload.ts`). */
+export function getFirebaseApp(): FirebaseApp {
+  return getApp();
+}
+
 export function getAuthInstance(): Auth {
   if (auth) return auth;
   auth = getAuth(getApp());

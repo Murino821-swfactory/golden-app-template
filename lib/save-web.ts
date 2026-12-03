@@ -20,6 +20,8 @@
  * (`lib/save-pictures.ts`) — its picture and logo (founder, 2026-12-02: "obrázok sa neuloží"). The
  * factory keeps the pictures with the web and the saved look names them at the site's own
  * addresses (`/api/saved-web/<token>/<file>`), which a saved web's link puts back on the page.
+ * Since 2026-12-03 also the photos of the features section's gallery (`lib/gallery.ts`): uploaded
+ * once the visitor is signed in (`SendDeps.upload`) and sent as their stored addresses.
  */
 import {
   APPEARANCES,
@@ -32,6 +34,7 @@ import {
   type FontId,
 } from "@tokenwise/shared-ui/theming";
 import { CARD_LOOPS, type CardLoopName } from "./editorial";
+import type { SavedGallery } from "./gallery";
 import { HERO_FILMS, type HeroFilmName } from "./hero-film";
 import type { PrototypeConfig } from "./prototype-config";
 import type { TryPictures } from "./try-pictures";
@@ -239,6 +242,8 @@ export interface SavedPage {
   appName: string;
   content: Record<string, unknown>;
   look: SavedLook;
+  /** The gallery's stored photos (factory-web `saved-web-gallery.ts`); absent: no photos. */
+  gallery?: SavedGallery;
 }
 
 /**
@@ -394,16 +399,26 @@ export async function signInToSave(deps: SignInDeps, body: SaveBody): Promise<"s
 export interface SendDeps {
   /** The signed-in visitor's Firebase ID token, or null. */
   idToken(): Promise<string | null>;
+  /**
+   * The gallery's photos, uploaded into the signed-in visitor's own folder: their stored addresses,
+   * or null when the page has none. A failed upload fails the save (`lib/gallery.ts` `uploadPhotos`).
+   */
+  upload?(): Promise<SavedGallery | null>;
   post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }>;
   /** Opens the customer portal. */
   go(url: string): void;
 }
 
-/** The second half: the page goes to the factory with the visitor's token, and the portal opens. */
+/**
+ * The second half: the gallery's photos go up, then the page goes to the factory with the
+ * visitor's token, and the portal opens.
+ */
 export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" | "limit" | "failed"> {
   try {
     const idToken = await deps.idToken();
     if (!idToken) return "failed";
+    const gallery = deps.upload ? await deps.upload() : null;
+    if (gallery) body = { ...body, page: { ...body.page, gallery } };
     const response = await deps.post(idToken, body);
     const answer = response.status === 200 ? savedAnswer(response.body) : null;
     if (answer) {

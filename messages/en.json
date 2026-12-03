@@ -62,7 +62,17 @@
     "tryBrandWorking": "Reading your picture…",
     "tryBrandHint": "Your colours, typeface and picture are on the page — in this browser only, until you press “Save this web”. Add your logo as a transparent PNG to put it on top.",
     "tryBrandFailed": "That picture could not be read. Try a PNG, JPG or WebP under 15 MB.",
-    "tryTextsDock": "Click any text and type your own"
+    "tryTextsDock": "Click any text and type your own",
+    "galleryInsert": "Insert photo",
+    "galleryChange": "Change photo",
+    "galleryRemove": "Remove photo",
+    "galleryAdd": "Add photos",
+    "galleryLabel": "Your photos",
+    "galleryPhotoAlt": "Your photo {n}",
+    "galleryWorking": "Preparing your photos…",
+    "galleryHint": "Your photos are on the page in this browser. Save the web and they are kept with it.",
+    "galleryFailed": "That file could not be read as a photo. Try a JPG, PNG or WebP under 25 MB.",
+    "galleryFull": "The gallery holds {max} photos. Remove one to add another."
   },
   "features": {
     "title": "Features",
@@ -333,7 +343,7 @@
     "keepsLead": "What we keep",
     "keepsPage": "Your texts, colours, font, dark or light and the button's look, as they are on screen now.",
     "keepsLink": "Your web gets its own link. Anyone who has the link can see it.",
-    "keepsPictures": "Your pictures too: the image and logo you added with “My brand” and the pictures you picked with “Change image”.",
+    "keepsPictures": "Your pictures too: the image and logo you added with “My brand”, the pictures you picked with “Change image” and the photos you put in the gallery.",
     "termsAgree": "I agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "news": "Email me about new features and my web's statistics.",
     "signIn": "Sign in with Google and save",
