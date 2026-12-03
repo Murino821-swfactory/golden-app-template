@@ -71,6 +71,31 @@ async function changedFrom(page: Page, before: Look): Promise<Look> {
   return lookOnScreen(page);
 }
 
+/** Scroll by hand to the foot of the page and wait until it stands still there. */
+async function wheelToTheEnd(page: Page) {
+  const { height } = page.viewportSize()!;
+  await page.mouse.move(4, height / 2);
+  for (let i = 0; i < 6; i++) {
+    const rest = await page.evaluate(() => document.documentElement.scrollHeight - window.scrollY - window.innerHeight);
+    if (rest <= 1) break;
+    await page.mouse.wheel(0, rest + height);
+    await settle(page);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.scrollY - window.innerHeight)).toBeLessThanOrEqual(1);
+  // A pause between two wheel events starts a new gesture (`look-tour.tsx`).
+  await page.waitForTimeout(400);
+}
+
+/** Counts every palette the page puts on from now on. */
+async function countPalettes(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { palettes: number };
+    w.palettes = 0;
+    new MutationObserver(() => w.palettes++).observe(document.documentElement, { attributeFilter: ["data-scheme"] });
+  });
+  return () => page.evaluate(() => (window as unknown as { palettes: number }).palettes);
+}
+
 function paletteLabel(id: string): string {
   return formatLabel(uiCopy.common.changeColourLabel!, {
     name: PALETTES[id as ColorSchemeId].name,
@@ -189,6 +214,77 @@ test.describe("the tour of looks — the golden demo", () => {
     await settle(page);
     expect(await lookOnScreen(page)).toEqual(branded);
     await expect(html).not.toHaveAttribute("data-look-tour", "");
+  });
+
+  /* Founder, 2026-12-03: "when I come to the end and cannot scroll any further, change only the
+     colours". At the foot of the page there is no section left to arrive: each further scroll by
+     hand down puts on another palette — and only the palette. */
+  test("at the end, each further scroll down by hand changes only the colour; up changes nothing", async ({ page }) => {
+    await wheelToTheEnd(page);
+    let before = await lookOnScreen(page);
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.wheel(0, 240);
+      const now = await changedFrom(page, before);
+      for (const key of KEYS) if (key !== "scheme") expect(now[key], key).toBe(before[key]);
+      before = now;
+      await page.waitForTimeout(400);
+    }
+    await page.mouse.wheel(0, -240);
+    await settle(page);
+    expect(await lookOnScreen(page)).toEqual(before);
+  });
+
+  test("at the end, one gesture is one colour: a trackpad's run of wheel events changes it once", async ({ page }) => {
+    await wheelToTheEnd(page);
+    const before = await lookOnScreen(page);
+    const palettes = await countPalettes(page);
+    // A trackpad's run sends an event every frame. Sent from the page in one go: Playwright's own
+    // wheel waits for each scroll, and under a loaded run its calls drift apart past a gesture's gap.
+    await page.evaluate(() => {
+      for (let i = 0; i < 8; i++) document.body.dispatchEvent(new WheelEvent("wheel", { deltaY: 60, bubbles: true }));
+    });
+    await changedFrom(page, before);
+    await page.waitForTimeout(400);
+    expect(await palettes()).toBe(1);
+  });
+
+  test("on a phone, a swipe up at the end changes only the colour", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "a finger on a touch screen");
+    await wheelToTheEnd(page);
+    const before = await lookOnScreen(page);
+    const { width, height } = page.viewportSize()!;
+    const cdp = await page.context().newCDPSession(page);
+    const at = (y: number) => [{ x: width / 2, y }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(height * 0.7) });
+    for (const f of [0.6, 0.5, 0.4]) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(height * f) });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const now = await changedFrom(page, before);
+    for (const key of KEYS) if (key !== "scheme") expect(now[key], key).toBe(before[key]);
+  });
+
+  test("at the end, a scroll inside the open menu is not a scroll of the page: the colour stays", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "the menu opens below 1024px");
+    await wheelToTheEnd(page);
+    await page.getByRole("banner").getByRole("button", { name: uiCopy.common.openMenu! }).click();
+    const menu = page.locator("[data-shared-ui-menu]");
+    await expect(menu).toBeVisible();
+    const before = await lookOnScreen(page);
+    const box = (await menu.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 240);
+    await settle(page);
+    expect(await lookOnScreen(page)).toEqual(before);
+  });
+
+  test("at the end, the visitor's own pick still ends it: a further scroll keeps the picked look", async ({ page }) => {
+    await wheelToTheEnd(page);
+    await page.getByRole("banner").locator('[data-shared-control="palette"]').click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-look-tour", "");
+    const picked = await lookOnScreen(page);
+    await page.waitForTimeout(400);
+    await page.mouse.wheel(0, 240);
+    await settle(page);
+    expect(await lookOnScreen(page)).toEqual(picked);
   });
 });
 
