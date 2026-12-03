@@ -22,6 +22,12 @@
  * addresses (`/api/saved-web/<token>/<file>`), which a saved web's link puts back on the page.
  * Since 2026-12-03 also the photos of the features section's gallery (`lib/gallery.ts`): uploaded
  * once the visitor is signed in (`SendDeps.upload`) and sent as their stored addresses.
+ *
+ * A new version (founder, 2026-12-03): the customer who opened their own saved web from the portal,
+ * signed in, is not asked again — "Save this web" saves the page at once as a NEW version of that web
+ * at a new link (`saveRoute`, `versionBody`, `sendVersion`), the previous one stays under the portal's
+ * "Earlier webs", and the customer stays on the page with "Saved ✓" (`versionSave`). The factory
+ * decides whose web it is: a web that is not the visitor's sends them to the dialog after all.
  */
 import {
   APPEARANCES,
@@ -36,6 +42,7 @@ import {
 import { CARD_LOOPS, type CardLoopName } from "./editorial";
 import type { SavedGallery } from "./gallery";
 import { HERO_FILMS, type HeroFilmName } from "./hero-film";
+import { PREVIEW_TOKEN } from "./customer-texts";
 import type { PrototypeConfig } from "./prototype-config";
 import type { TryPictures } from "./try-pictures";
 
@@ -344,14 +351,31 @@ export const saveDialog = {
 };
 
 /**
- * The page's "Get started" on the golden demo (hero, closing band): the dialog, not the template's
- * own sign-in page the link names. The link stays a link — its look's answer to the click plays
- * first (`action-press.ts` holds the click, then lets it through to this), and a page whose
- * scripts never loaded still leads somewhere.
+ * What a click on the page's own action does is decided by `SaveWeb` (`components/editorial/
+ * save-web.tsx`): the dialog, or — for the customer's own web, opened signed in — a new version at
+ * once (2026-12-03). With nobody to decide (the component is not mounted), the dialog opens.
+ */
+let requestHandler: (() => void) | null = null;
+
+export const saveRequest = {
+  ask(): void {
+    if (requestHandler) requestHandler();
+    else saveDialog.open();
+  },
+  handle(handler: (() => void) | null): void {
+    requestHandler = handler;
+  },
+};
+
+/**
+ * The page's "Get started" on the golden demo (hero, closing band): "Save this web", not the
+ * template's own sign-in page the link names. The link stays a link — its look's answer to the
+ * click plays first (`action-press.ts` holds the click, then lets it through to this), and a page
+ * whose scripts never loaded still leads somewhere.
  */
 export function openSaveWeb(event: { preventDefault(): void }): void {
   event.preventDefault();
-  saveDialog.open();
+  saveRequest.ask();
 }
 
 /**
@@ -396,7 +420,7 @@ export async function signInToSave(deps: SignInDeps, body: SaveBody): Promise<"s
   return outcome === "popup-blocked" ? "blocked" : outcome;
 }
 
-export interface SendDeps {
+export interface SendDeps<B = SaveBody> {
   /** The signed-in visitor's Firebase ID token, or null. */
   idToken(): Promise<string | null>;
   /**
@@ -404,9 +428,15 @@ export interface SendDeps {
    * or null when the page has none. A failed upload fails the save (`lib/gallery.ts` `uploadPhotos`).
    */
   upload?(): Promise<SavedGallery | null>;
-  post(idToken: string, body: SaveBody): Promise<{ status: number; body: unknown }>;
+  post(idToken: string, body: B): Promise<{ status: number; body: unknown }>;
   /** Opens the customer portal. */
   go(url: string): void;
+}
+
+/** The gallery's photos go up once the visitor is signed in; the page then names their addresses. */
+async function withUploadedGallery<T extends { page: SavedPage }>(upload: SendDeps["upload"], body: T): Promise<T> {
+  const gallery = upload ? await upload() : null;
+  return gallery ? { ...body, page: { ...body.page, gallery } } : body;
 }
 
 /**
@@ -417,9 +447,7 @@ export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" 
   try {
     const idToken = await deps.idToken();
     if (!idToken) return "failed";
-    const gallery = deps.upload ? await deps.upload() : null;
-    if (gallery) body = { ...body, page: { ...body.page, gallery } };
-    const response = await deps.post(idToken, body);
+    const response = await deps.post(idToken, await withUploadedGallery(deps.upload, body));
     const answer = response.status === 200 ? savedAnswer(response.body) : null;
     if (answer) {
       deps.go(answer.portal);
@@ -430,6 +458,92 @@ export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" 
     return "failed";
   }
 }
+
+// ── A new version of the customer's own web (founder, 2026-12-03) ─────────────────────────
+
+/**
+ * Pure: where a click on "Save this web" goes. A signed-in visitor on a saved web's link is, as far
+ * as the page can tell, the customer back from the portal: the page is saved at once as a new
+ * version. Anything else — nobody signed in, the golden demo itself — asks in the dialog, which
+ * holds the terms and the sign-in. Whose web it is, the factory decides (`sendVersion`).
+ */
+export function saveRoute(signedIn: boolean, preview: string | null): "version" | "dialog" {
+  return signedIn && preview ? "version" : "dialog";
+}
+
+/**
+ * What the factory is sent for a new version (factory-web saved-web.ts, `version: true`): the page
+ * as `SaveBody` carries it and the web it is a version of. No agreement and no e-mail answer: the
+ * customer gave both when the web was first saved, and the factory keeps them on their record.
+ */
+export interface VersionBody {
+  page: SavedPage;
+  locale: string;
+  /** The saved web the page was opened from: the new version is a version of it. */
+  preview: string;
+  version: true;
+  pictures?: SavePictures;
+}
+
+/** Pure: a new version's body. */
+export function versionBody(page: SavedPage, locale: string, preview: string, pictures?: SavePictures): VersionBody {
+  const sent = pictures && (pictures.image || pictures.logo) ? { pictures } : {};
+  return { page, locale, preview, version: true, ...sent };
+}
+
+/** `dialog`: not the visitor's web, or no agreement on record — the dialog asks after all. */
+export type VersionOutcome = { status: "saved"; preview: string; portal: string } | { status: "dialog" | "limit" | "failed" };
+
+/** Pure: the factory's answer to a new version → the new web's token and the portal, both on this site. */
+export function versionAnswer(value: unknown): { preview: string; portal: string } | null {
+  const saved = savedAnswer(value);
+  if (!saved || !isRecord(value) || typeof value.token !== "string" || !PREVIEW_TOKEN.test(value.token)) return null;
+  return { preview: value.token, portal: saved.portal };
+}
+
+/** A new version: the gallery's photos go up, then the page goes to the factory with the visitor's token. */
+export async function sendVersion(deps: Omit<SendDeps<VersionBody>, "go">, body: VersionBody): Promise<VersionOutcome> {
+  try {
+    const idToken = await deps.idToken();
+    if (!idToken) return { status: "failed" };
+    const response = await deps.post(idToken, await withUploadedGallery(deps.upload, body));
+    const answer = response.status === 200 ? versionAnswer(response.body) : null;
+    if (answer) return { status: "saved", ...answer };
+    const refusal = isRecord(response.body) ? response.body.status : null;
+    if ((response.status === 409 && refusal === "not-yours") || (response.status === 400 && refusal === "terms")) return { status: "dialog" };
+    return { status: response.status === 409 && refusal === "limit" ? "limit" : "failed" };
+  } catch {
+    return { status: "failed" };
+  }
+}
+
+/**
+ * Pure: the page's own address with the new version's link — what the page then says it is, so a
+ * reload shows the newest and the next save is a version of it. A path on this site, never another.
+ */
+export function withPreview(href: string, token: string): string {
+  const url = new URL(href);
+  url.searchParams.set("preview", token);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** What the page says while and after it saves a version: the note at the window's foot. */
+export type VersionSaveState = { status: "idle" | "working" | "limit" | "failed" } | { status: "saved"; portal: string };
+
+let versionState: VersionSaveState = { status: "idle" };
+const versionListeners = new Set<() => void>();
+
+export const versionSave = {
+  get: (): VersionSaveState => versionState,
+  set(next: VersionSaveState): void {
+    versionState = next;
+    versionListeners.forEach((listener) => listener());
+  },
+  subscribe(listener: () => void): () => void {
+    versionListeners.add(listener);
+    return () => void versionListeners.delete(listener);
+  },
+};
 
 // ── A save put aside for a sign-in that leaves the page ────────────────────────────────────
 

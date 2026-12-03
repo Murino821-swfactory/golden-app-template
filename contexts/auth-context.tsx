@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { User as FirebaseUser, AuthError } from "firebase/auth";
 import { isInAppBrowser, escapeInAppBrowser } from "@/lib/auth-browser";
+import { hasFirebaseSession } from "@/lib/auth-session";
 import { isSameSiteAuthDomain, popupFailureAction, type SignInOutcome } from "@/lib/sign-in-policy";
 import type { User } from "@/types";
 
@@ -50,26 +51,6 @@ function mapFirebaseUser(firebaseUser: FirebaseUser): User {
       ? new Date(firebaseUser.metadata.creationTime)
       : null,
   };
-}
-
-/**
- * Synchronous probe for an existing Firebase Auth session.
- * Firebase Auth writes `firebase:authUser:<apiKey>:<authDomain>` to localStorage.
- */
-function hasExistingFirebaseSession(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith("firebase:authUser:")) {
-        const value = localStorage.getItem(key);
-        if (value && value !== "null" && value.length > 4) return true;
-      }
-    }
-  } catch {
-    // localStorage might be blocked (private mode etc.)
-  }
-  return false;
 }
 
 /**
@@ -142,18 +123,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const init = async () => {
-      // Whether Firebase Auth is needed at all is a question only localStorage can
+      // Whether Firebase Auth is needed at all is a question only the browser's storage can
       // answer, so it is asked here rather than in the effect body: `init` owns every
       // state transition in this bootstrap — anonymous exit, redirect result, auth
       // subscription and failure — instead of one of the four sitting apart from the
       // rest as a synchronous setState (react-hooks/set-state-in-effect).
       //
-      // 1. an existing session in localStorage, or
+      // 1. an existing session — in localStorage or in IndexedDB, where tokenwise.sk's portal
+      //    keeps it (`lib/auth-session.ts`, 2026-12-03), or
       // 2. a return trip from the OAuth provider.
       // Neither: skip Firebase Auth entirely, ~250 KB of JS the visitor never downloads.
       // (The login page is the exception: it loads Auth ahead of the tap, `prepareSignIn`.)
       const isRedirectReturn = isPendingRedirect();
-      if (!hasExistingFirebaseSession() && !isRedirectReturn) {
+      if (!isRedirectReturn && !(await hasFirebaseSession())) {
         if (!cancelled) setLoading(false);
         return;
       }

@@ -7,10 +7,14 @@ import {
   SAVE_WEB_MESSAGE,
   isSaveWebRequest,
   lookToShow,
+  openSaveWeb,
   parsePendingSave,
   pendingSaveTexts,
   saveApiUrl,
   saveBody,
+  saveDialog,
+  saveRequest,
+  saveRoute,
   saveView,
   savedAnswer,
   savedLook,
@@ -18,8 +22,11 @@ import {
   savedPage,
   savedPicturesToShow,
   sendSave,
+  sendVersion,
   signInToSave,
   textChanges,
+  versionBody,
+  withPreview,
   withTextChanges,
   type SaveBody,
 } from "../lib/save-web";
@@ -425,5 +432,126 @@ test.describe("the golden demo says how its web is kept (founder, 2026-12-02)", 
       expect(lead, locale).toContain(bundle.saveWeb.cta);
       expect(lead, locale).not.toMatch(/records workflow|AI discovery/);
     }
+  });
+});
+
+// ── A new version of the customer's own web (founder, 2026-12-03) ──────────────────────────
+// "If I went all the way to the customer portal, opened my web, made changes and clicked Save
+// this web, it must not ask me to sign in but save a new version straight away." Chosen the same
+// day: a new version at a new link, the previous one under "Earlier webs"; the customer stays on
+// the page with "Saved ✓".
+
+test.describe("where a click on Save this web goes", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+
+  test("the customer's own web, opened signed in, is saved at once as a new version", () => {
+    expect(saveRoute(true, TOKEN)).toBe("version");
+  });
+
+  test("a visitor who is not signed in, or a page that is no saved web, asks in the dialog", () => {
+    expect(saveRoute(false, TOKEN)).toBe("dialog");
+    expect(saveRoute(false, null)).toBe("dialog");
+    expect(saveRoute(true, null)).toBe("dialog");
+  });
+
+  test("the page's action asks; with nobody to decide, the dialog opens", () => {
+    saveRequest.handle(null);
+    saveDialog.close();
+    openSaveWeb({ preventDefault: () => undefined });
+    expect(saveDialog.get()).toBe(true);
+    saveDialog.close();
+  });
+
+  test("the page's action is decided by its handler, which may open no dialog at all", () => {
+    let asked = 0;
+    saveRequest.handle(() => void asked++);
+    saveDialog.close();
+    let prevented = false;
+    openSaveWeb({ preventDefault: () => void (prevented = true) });
+    expect({ asked, prevented, open: saveDialog.get() }).toEqual({ asked: 1, prevented: true, open: false });
+    saveRequest.handle(null);
+  });
+});
+
+test.describe("versionBody", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+
+  test("the page, the language on screen and the web it is a version of — no agreement asked again, no e-mail answer", () => {
+    expect(versionBody(PAGE, "sk", TOKEN)).toEqual({ page: PAGE, locale: "sk", preview: TOKEN, version: true });
+  });
+
+  test("the brand's pictures go beside the page, and only when there are some", () => {
+    const pictures = { image: { data: "UklGRg==", frame: true } };
+    expect(versionBody(PAGE, "en", TOKEN, pictures)).toEqual({ page: PAGE, locale: "en", preview: TOKEN, version: true, pictures });
+    expect(versionBody(PAGE, "en", TOKEN, {})).toEqual({ page: PAGE, locale: "en", preview: TOKEN, version: true });
+  });
+});
+
+test.describe("sendVersion", () => {
+  const TOKEN = "Pw7_previewToken-0001x";
+  const NEW = "Nw8_newVersionToken-0002y";
+  const VERSION = versionBody(PAGE, "en", TOKEN);
+  const SAVED = { status: 200, body: { status: "saved", token: NEW, path: `/demo/golden/?preview=${NEW}`, portal: "/dashboard", skipped: 0 } };
+  const run = async (answer: { status: number; body: unknown } | Error, token: string | null = "id-token", upload?: () => Promise<unknown>) => {
+    const posted: [string, unknown][] = [];
+    const result = await sendVersion(
+      {
+        idToken: async () => token,
+        ...(upload ? { upload: upload as () => Promise<null> } : {}),
+        post: async (idToken, body) => {
+          posted.push([idToken, body]);
+          if (answer instanceof Error) throw answer;
+          return answer;
+        },
+      },
+      VERSION
+    );
+    return { result, posted };
+  };
+
+  test("the version goes to the factory with the visitor's own token; the answer names the new web and the portal", async () => {
+    expect(await run(SAVED)).toEqual({ result: { status: "saved", preview: NEW, portal: "/dashboard" }, posted: [["id-token", VERSION]] });
+  });
+
+  test("a web that is not the visitor's, or no agreement on record, is asked in the dialog", async () => {
+    expect((await run({ status: 409, body: { status: "not-yours" } })).result).toEqual({ status: "dialog" });
+    // A factory that does not know versions yet asks for the agreement: the dialog, as before.
+    expect((await run({ status: 400, body: { status: "terms" } })).result).toEqual({ status: "dialog" });
+  });
+
+  test("a full account is told so; any other refusal is a failure to try again", async () => {
+    expect((await run({ status: 409, body: { status: "limit", max: 10 } })).result).toEqual({ status: "limit" });
+    for (const answer of [{ status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
+      expect((await run(answer)).result).toEqual({ status: "failed" });
+    }
+  });
+
+  test("an answer that would lead off this site, or names no web, is a failure", async () => {
+    expect((await run({ status: 200, body: { ...SAVED.body, portal: "https://evil.example/dashboard" } })).result).toEqual({ status: "failed" });
+    expect((await run({ status: 200, body: { ...SAVED.body, token: "../x" } })).result).toEqual({ status: "failed" });
+  });
+
+  test("nobody signed in sends nothing", async () => {
+    expect(await run(SAVED, null)).toEqual({ result: { status: "failed" }, posted: [] });
+  });
+
+  test("the gallery's photos go up first, and the version carries their stored addresses", async () => {
+    const gallery = { cards: [null], photos: ["https://firebasestorage.googleapis.com/v0/b/b/o/p1?alt=media&token=t"] };
+    const { result, posted } = await run(SAVED, "id-token", async () => gallery);
+    expect(result).toEqual({ status: "saved", preview: NEW, portal: "/dashboard" });
+    expect(posted).toEqual([["id-token", { ...VERSION, page: { ...VERSION.page, gallery } }]]);
+  });
+
+  test("an upload that fails saves nothing", async () => {
+    expect(await run(SAVED, "id-token", async () => Promise.reject(new Error("storage/unauthorized")))).toEqual({ result: { status: "failed" }, posted: [] });
+  });
+});
+
+test.describe("the page's address after a new version", () => {
+  test("names the new web, so a reload and the next save start from it", () => {
+    expect(withPreview("https://tokenwise.sk/demo/golden/sk?preview=old_token_000000000001&x=1#blog", "Nw8_newVersionToken-0002y")).toBe(
+      "/demo/golden/sk?preview=Nw8_newVersionToken-0002y&x=1#blog"
+    );
+    expect(withPreview("https://tokenwise.sk/demo/golden/", "Nw8_newVersionToken-0002y")).toBe("/demo/golden/?preview=Nw8_newVersionToken-0002y");
   });
 });

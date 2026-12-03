@@ -351,6 +351,9 @@
     "working": "A weboldal mentése…",
     "limit": "Már tíz weboldalt tárol. Nyisson meg egyet a portálon, és mentse újra.",
     "failed": "Nem sikerült menteni a weboldalt. Próbálja újra egy perc múlva.",
+    "versionWorking": "A weboldal új verziójának mentése…",
+    "versionSaved": "Mentve ✓ Ez most a legújabb verzió a portálján.",
+    "backToPortal": "Vissza a portálomra",
     "close": "Bezárás"
   }
 }
