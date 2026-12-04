@@ -11,6 +11,8 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { config, initialButtonStyle } from "@/lib/prototype-config";
 import { localePath, routeFromPathname } from "@/lib/locale-routing";
+import { headerLinks, TOKENWISE_SITE } from "@/lib/demo-header";
+import { saveRequest } from "@/lib/save-web";
 
 /**
  * The prototype's header is `@tokenwise/shared-ui`'s — the same component tokenwise.sk
@@ -25,18 +27,11 @@ import { localePath, routeFromPathname } from "@/lib/locale-routing";
  * palette, font, appearance (dark or light), the look of the landing's action (2026-11-25),
  * language, cart, the prototype's own sign-in — stay the prototype's.
  *
- * The cart opens tokenwise.sk's token window (`/pricing?buy=1`): the one place tokens are
- * bought, priced by its server; payment needs a tokenwise.sk sign-in and the tokens go
- * to the visitor's wallet (sw-factory decision 2026-10-11-token-pricing.md, §5).
+ * The cart leads to tokenwise.sk's pricing (`/pricing?buy=1`); tokens are bought in its customer
+ * portal (sw-factory decision 2026-10-11-token-pricing.md, §5). On the golden demo the cart asks for
+ * "Save this web" and the account menu's "Dashboard" is that portal: the demo is the funnel's middle
+ * step, and one path leads to Stripe (founder, 2026-12-03; `lib/demo-header.ts`).
  */
-
-/** Where tokenwise.sk lives. Absolute, because a prototype is never served from it. */
-const TOKENWISE_SITE = "https://tokenwise.sk";
-
-/** The token window on tokenwise.sk, opened on arrival. */
-const TOKEN_WINDOW_URL = `${TOKENWISE_SITE}/pricing?buy=1`;
-
-const cart = { count: 0, onOpen: () => window.location.assign(TOKEN_WINDOW_URL) };
 
 /** Each language named in ITSELF: a visitor on the wrong language has to be able to read
  * the way out of it, and "Slovak" is no help to someone who only reads Slovak. */
@@ -95,6 +90,12 @@ export function Header() {
     LABEL_KEYS.map((key) => [key, t.raw(key) as string])
   ) as Partial<HeaderLabels>;
 
+  const links = headerLinks({ tryIt: config.patterns.landing?.tryIt === true, dashboardPath: localePath(locale, "/dashboard") });
+  const cart = {
+    count: 0,
+    onOpen: () => (links.cart === "save-web" ? saveRequest.ask() : window.location.assign(links.cart)),
+  };
+
   return (
     <SharedHeader
       variant="prototype"
@@ -128,7 +129,7 @@ export function Header() {
       }))}
       user={withAuth ? (loading ? "loading" : user) : undefined}
       signInHref={localePath(locale, "/login")}
-      userMenuItems={[{ label: t("dashboard"), href: localePath(locale, "/dashboard") }]}
+      userMenuItems={[{ label: t("dashboard"), href: links.dashboard }]}
       onSignOut={signOut}
       cart={cart}
       labels={labels}
