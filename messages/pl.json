@@ -439,6 +439,7 @@
     "selectCard": "Wybierz kartę nadrzędną",
     "desktop": "Komputer",
     "tablet": "Tablet",
-    "mobile": "Telefon"
+    "mobile": "Telefon",
+    "imageScale": "Powiększenie kadru"
   }
 }
