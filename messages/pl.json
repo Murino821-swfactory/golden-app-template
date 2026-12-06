@@ -435,6 +435,7 @@
     "uploadImage": "Prześlij obraz",
     "uploaded": "Obraz dodany do karty.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Wybierz kartę nadrzędną"
   }
 }
