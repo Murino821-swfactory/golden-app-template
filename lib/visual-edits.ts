@@ -21,6 +21,7 @@ export interface VisualEditStyle {
   objectFit?: "cover" | "contain";
   objectPosition?: "center" | "top" | "bottom" | "left" | "right";
   imageOverlay?: number;
+  imageScale?: number;
   columns?: number;
   aspectRatio?: "auto" | "1/1" | "4/3" | "3/2" | "16/9";
 }
@@ -73,7 +74,7 @@ export function sanitizeVisualEdits(value: unknown): VisualEdit[] {
     const numeric: Array<[keyof VisualEditStyle, number, number]> = [
       ["fontSize", 12, 96], ["fontWeight", 100, 900], ["paddingBlock", 0, 160],
       ["paddingInline", 0, 160], ["minHeight", 0, 1400], ["maxWidth", 240, 1600],
-      ["borderRadius", 0, 80], ["imageOverlay", 0, 80], ["columns", 1, 4],
+      ["borderRadius", 0, 80], ["imageOverlay", 0, 80], ["imageScale", 100, 200], ["columns", 1, 4],
     ];
     for (const [key, min, max] of numeric) {
       const parsed = bounded(rawStyle[key], min, max);
@@ -206,6 +207,7 @@ function applyOne(edit: VisualEdit) {
   }
   const image = element instanceof HTMLImageElement ? element : element.querySelector<HTMLImageElement>("img[data-card-photo]");
   if (style.imageOverlay !== undefined && image) setStyle(image, "filter", "brightness(" + (100 - style.imageOverlay) + "%)");
+  if (style.imageScale !== undefined && image) setStyle(image, "transform", "scale(" + (style.imageScale / 100) + ")");
   if (style.aspectRatio !== undefined && image) setStyle(image, "aspect-ratio", style.aspectRatio === "auto" ? "auto" : style.aspectRatio);
   if (edit.alt !== undefined && image) setAttribute(image, "alt", edit.alt);
   if (edit.src !== undefined && image) setAttribute(image, "src", edit.src);
