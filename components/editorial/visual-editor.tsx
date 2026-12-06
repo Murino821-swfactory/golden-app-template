@@ -331,6 +331,7 @@ export function VisualEditor() {
                   <h3>{t("text")}</h3>
                   <p className="visual-editor-hint">{t("inlineHint")}</p>
                   <button type="button" className="visual-editor-action" onClick={editText}>{t("editText")}</button>
+                  <button type="button" className="visual-editor-reset" onClick={selectCard}>{t("selectCard")}</button>
                   {range(t("fontSize"), "fontSize", 12, 72, selection.fontSize)}
                   {range(t("fontWeight"), "fontWeight", 100, 900, selection.fontWeight)}
                   <label className="visual-editor-field">
@@ -346,6 +347,7 @@ export function VisualEditor() {
               {selection.kind === "image" && (
                 <section className="visual-editor-group">
                   <h3>{t("image")}</h3>
+                  <button type="button" className="visual-editor-reset" onClick={selectCard}>{t("selectCard")}</button>
                   <label className="visual-editor-field"><span>{t("altText")}</span>
                     <input type="text" maxLength={200} value={selectedEdit?.alt ?? selection.alt} onChange={(event) => update({ alt: event.currentTarget.value })}/>
                   </label>
@@ -439,6 +441,8 @@ export function VisualEditor() {
                     <input type="text" value={hrefDraft} onChange={(event) => setHrefDraft(event.currentTarget.value)} onBlur={() => update({ href: hrefDraft })}/>
                   </label>
                   {range(t("fontSize"), "fontSize", 12, 32, selection.fontSize)}
+                  {colour(t("textColour"), "color", selection.color)}
+                  {colour(t("background"), "backgroundColor", selection.backgroundColor)}
                   {range(t("radius"), "borderRadius", 0, 48, selection.borderRadius)}
                   {range(t("horizontalPadding"), "paddingInline", 0, 64, selection.paddingInline)}
                   {range(t("verticalPadding"), "paddingBlock", 0, 64, selection.paddingBlock)}
