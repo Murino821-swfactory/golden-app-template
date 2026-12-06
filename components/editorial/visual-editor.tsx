@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { galleryStore } from "@/lib/gallery";
+import { Image as ImageIcon, LayoutGrid, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
+import { BRAND_ACCEPT, insertBrand } from "@/lib/brand-try";
+import { changeCardLoop, initialCardLoop } from "@/lib/editorial";
+import { GALLERY_ACCEPT, GALLERY_MAX_PHOTOS, galleryStore } from "@/lib/gallery";
+import { heroArrange } from "@/lib/hero-arrange";
+import { heroFilm, nextHeroAsset } from "@/lib/hero-film";
+import { config } from "@/lib/prototype-config";
+import { tryPictures } from "@/lib/try-pictures";
 import { saveRequest } from "@/lib/save-web";
 import { readPhotos } from "@/lib/gallery-photo";
 import { textEdit } from "@/lib/text-edit";
@@ -110,6 +117,8 @@ function pickElement(target: EventTarget | null): HTMLElement | null {
 
 export function VisualEditor() {
   const t = useTranslations("visualEditor");
+  const tl = useTranslations("landing");
+  const tc = useTranslations("common");
   const [active, setActive] = useState(false);
   const [device, setDevice] = useState<Device>("desktop");
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -119,14 +128,26 @@ export function VisualEditor() {
   const [hrefDraft, setHrefDraft] = useState("");
   const [srcDraft, setSrcDraft] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const brandInput = useRef<HTMLInputElement>(null);
   const edits = useSyncExternalStore(visualEdits.subscribe, visualEdits.get, () => EMPTY_EDITS);
   const gallery = useSyncExternalStore(galleryStore.subscribe, galleryStore.get, galleryStore.get);
+  const textState = useSyncExternalStore(textEdit.subscribe, textEdit.get, textEdit.off);
+  const arrangeState = useSyncExternalStore(heroArrange.subscribe, heroArrange.get, heroArrange.get);
+  const arranging = arrangeState.arranging;
   const selectedEdit = useMemo(
     () => selection ? edits.find((item) => visualTargetKey(item.target) === visualTargetKey(selection.target)) : undefined,
     [edits, selection]
   );
   const style = selectedEdit?.style ?? {};
-  const selectionHasCard = selection ? Boolean(resolveVisualTarget(selection.target)?.closest("[data-card]")) : false;
+  const selectedElement = selection ? resolveVisualTarget(selection.target) : null;
+  const selectedCard = selectedElement?.closest<HTMLElement>("[data-card]");
+  const selectedCardIndex = selectedCard?.dataset.card !== undefined ? Number(selectedCard.dataset.card) : null;
+  const selectedGalleryId = selectedElement?.closest<HTMLElement>("[data-gallery-id]")?.dataset.galleryId ?? null;
+  const selectionHasCard = selectedCardIndex !== null;
+  const canChangeImage =
+    selectedCardIndex !== null ||
+    (selection?.target.section === "features" && !selectedGalleryId) ||
+    ((!selection || selection.target.section === "hero") && Boolean(heroFilm(config.patterns.landing?.film)));
 
   useEffect(() => {
     visualEdits.apply();
@@ -243,8 +264,107 @@ export function VisualEditor() {
 
   function editText() {
     if (!selection) return;
-    textEdit.toggle(selection.target.section);
+    const origin = selection.target.section;
+    heroArrange.stop();
     closeEditor();
+    textEdit.toggle(origin);
+  }
+
+  function togglePageEditor() {
+    if (active) {
+      closeEditor();
+      return;
+    }
+    textEdit.stop();
+    heroArrange.stop();
+    setActive(true);
+  }
+
+  function toggleTextEditing() {
+    if (textState.editing) {
+      textEdit.stop();
+      return;
+    }
+    const origin = selection?.target.section ?? "hero";
+    heroArrange.stop();
+    closeEditor();
+    textEdit.toggle(origin);
+  }
+
+  function toggleArrange() {
+    if (arranging) {
+      heroArrange.stop();
+      setNotice("");
+      return;
+    }
+    textEdit.stop();
+    closeEditor();
+    heroArrange.toggle();
+    setNotice(tl("tryArrangeHint"));
+  }
+
+  function openGalleryPicker(target: number | "tiles") {
+    const input = document.querySelector<HTMLInputElement>("[data-gallery-input]");
+    if (!input) return;
+    if (target === "tiles" && gallery.photos.length >= GALLERY_MAX_PHOTOS) {
+      setNotice(tl("galleryFull", { max: GALLERY_MAX_PHOTOS }));
+      return;
+    }
+    input.dataset.target = String(target);
+    input.multiple = target === "tiles";
+    input.click();
+  }
+
+  function changeImage() {
+    if (selectedCardIndex !== null) {
+      if (gallery.cards[selectedCardIndex]) {
+        openGalleryPicker(selectedCardIndex);
+        return;
+      }
+      const pictures = tryPictures.get().cards;
+      const current = pictures[selectedCardIndex] ?? initialCardLoop(selectedCardIndex);
+      tryPictures.setCards({ ...pictures, [selectedCardIndex]: changeCardLoop(current, selectedCardIndex) });
+      setNotice(tl("tryImageHint"));
+      return;
+    }
+
+    if (selection?.target.section === "features" && !selectedGalleryId) {
+      const indexes = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-section='features'] [data-card]"),
+        (card) => Number(card.dataset.card)
+      );
+      const pictures = tryPictures.get().cards;
+      tryPictures.setCards(Object.fromEntries(
+        indexes.map((index) => [index, changeCardLoop(pictures[index] ?? initialCardLoop(index), index)])
+      ));
+      setNotice(tl("tryImageHint"));
+      return;
+    }
+
+    const current = tryPictures.get().film ?? heroFilm(config.patterns.landing?.film);
+    if (current) {
+      tryPictures.setFilm(nextHeroAsset(current));
+      setNotice(tl("tryImageHint"));
+    }
+  }
+
+  async function applyBrand(files: File[]) {
+    setNotice(tl("tryBrandWorking"));
+    try {
+      await insertBrand(files);
+      setNotice(tl("tryBrandHint"));
+    } catch {
+      setNotice(tl("tryBrandFailed"));
+    }
+  }
+
+  function addPhotos() {
+    openGalleryPicker("tiles");
+  }
+
+  function removeSelectedPhoto() {
+    if (selectedGalleryId) galleryStore.remove(selectedGalleryId);
+    else if (selectedCardIndex !== null) galleryStore.removeCard(selectedCardIndex);
   }
 
   function moveSection(direction: -1 | 1) {
@@ -303,12 +423,40 @@ export function VisualEditor() {
 
   return (
     <>
-      <div data-visual-editor-ui className="visual-editor-toolbar">
-        <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => { if (active) closeEditor(); else setActive(true); }}>
+      <div data-visual-editor-ui className="visual-editor-toolbar" role="toolbar" aria-label={t("panelTitle")}>
+        <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={togglePageEditor}>
           <span aria-hidden>✦</span>{active ? t("selecting") : t("open")}
         </button>
-        <button type="button" onClick={() => saveRequest.ask()}>{t("save")}</button>
+        <button type="button" disabled={!canChangeImage} onClick={changeImage}>
+          <ImageIcon aria-hidden className="size-4" />{tl("tryImage")}
+        </button>
+        <button type="button" aria-pressed={textState.editing} className={textState.editing ? "is-active" : ""} onClick={toggleTextEditing}>
+          <PenLine aria-hidden className="size-4" />{textState.editing ? tl("tryTextsDone") : tl("tryTexts")}
+        </button>
+        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="palette"]')?.click()}>
+          <Palette aria-hidden className="size-4" />{tc("changeColour")}
+        </button>
+        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="button"]')?.click()}>
+          <MousePointerClick aria-hidden className="size-4" />{tc("changeButton")}
+        </button>
+        <button type="button" onClick={() => brandInput.current?.click()}>
+          <Stamp aria-hidden className="size-4" />{tl("tryBrand")}
+        </button>
+        <input ref={brandInput} hidden type="file" accept={BRAND_ACCEPT} multiple aria-label={tl("tryBrand")}
+          onChange={(event) => {
+            const files = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = "";
+            if (files.length) void applyBrand(files);
+          }}
+        />
+        <button type="button" aria-pressed={arranging} className={arranging ? "is-active" : ""} onClick={toggleArrange}>
+          <LayoutGrid aria-hidden className="size-4" />{arranging ? tl("tryArrangeDone") : tl("tryArrange")}
+        </button>
+        <button type="button" disabled={gallery.photos.length >= GALLERY_MAX_PHOTOS} onClick={addPhotos}>
+          <ImageIcon aria-hidden className="size-4" />{tl("galleryAdd")}
+        </button>
         <span className="visual-editor-divider" />
+        <button type="button" onClick={() => saveRequest.ask()}>{t("save")}</button>
         <button type="button" disabled={!past.length} aria-label={t("undo")} onClick={undo}>↶</button>
         <button type="button" disabled={!future.length} aria-label={t("redo")} onClick={redo}>↷</button>
         <span className="visual-editor-divider" />
@@ -317,6 +465,7 @@ export function VisualEditor() {
             {t(item)}
           </button>
         ))}
+        {notice && !active && <span className="visual-editor-toolbar-note" role="status">{notice}</span>}
         {active && <button type="button" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
       </div>
 
@@ -326,7 +475,7 @@ export function VisualEditor() {
             <div><p>{t("panelEyebrow")}</p><h2>{selection ? t(selection.kind) : t("panelTitle")}</h2></div>
             <button type="button" aria-label={t("close")} onClick={closeEditor}>×</button>
           </div>
-          <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void uploadImage(file); }}/>
+          <input ref={fileInput} hidden type="file" accept={GALLERY_ACCEPT} onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void uploadImage(file); }}/>
 
           {!selection ? (
             <p className="visual-editor-hint">{t("selectHint")}</p>
@@ -366,7 +515,10 @@ export function VisualEditor() {
                     <input type="url" value={srcDraft} onChange={(event) => setSrcDraft(event.currentTarget.value)} onBlur={() => update({ src: srcDraft })}/>
                   </label>
                   {selectionHasCard && <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>}
-                  {!selectionHasCard && <p className="visual-editor-hint">{t("uploadOnlyCards")}</p>}
+                  {((selectedCardIndex !== null && gallery.cards[selectedCardIndex]) || selectedGalleryId) && (
+                    <button type="button" className="visual-editor-reset" onClick={removeSelectedPhoto}>{tl("galleryRemove")}</button>
+                  )}
+                  {!selectionHasCard && !selectedGalleryId && <p className="visual-editor-hint">{t("uploadOnlyCards")}</p>}
                   
                   <label className="visual-editor-field"><span>{t("fit")}</span>
                     <select value={style.objectFit ?? selection.objectFit} onChange={(event) => updateStyle({ objectFit: event.currentTarget.value as VisualEditStyle["objectFit"] })}>
@@ -422,6 +574,9 @@ export function VisualEditor() {
                     <input type="text" maxLength={200} value={selectedEdit?.alt ?? ""} onChange={(event) => update({ alt: event.currentTarget.value })}/>
                   </label>
                   <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>
+                  {selectedCardIndex !== null && gallery.cards[selectedCardIndex] && (
+                    <button type="button" className="visual-editor-reset" onClick={removeSelectedPhoto}>{tl("galleryRemove")}</button>
+                  )}
                   <label className="visual-editor-field"><span>{t("layout")}</span>
                     <select value={selectedEdit?.layout ?? "default"} onChange={(event) => update({ layout: event.currentTarget.value as VisualLayout })}>
                       <option value="default">{t("defaultLayout")}</option><option value="grid">{t("grid")}</option><option value="split">{t("split")}</option><option value="bento">{t("bento")}</option><option value="carousel">{t("carousel")}</option><option value="masonry">{t("masonry")}</option>

@@ -5,7 +5,12 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
   const toolbar = page.locator(".visual-editor-toolbar");
   if (!(await toolbar.count())) test.skip(true, "The visual editor is enabled only in the Golden Demo config");
   await expect(toolbar).toBeVisible();
+  await expect(toolbar).toHaveCount(1);
   await expect(toolbar.getByRole("button", { name: "Edit page" })).toBeVisible();
+  for (const label of ["Change image", "Change texts", "Change colour", "Change button", "My brand", "Arrange", "Add photos", "Save web", "Desktop", "Tablet", "Mobile"]) {
+    await expect(toolbar.getByRole("button", { name: label })).toBeVisible();
+  }
+  await expect(page.locator("[data-try-pad], [data-hero-try], [data-try-bar], [data-try-dock]")).toHaveCount(0);
 
   await toolbar.getByRole("button", { name: "Edit page" }).click();
   await expect(toolbar.getByRole("button", { name: "Select element" })).toHaveAttribute("aria-pressed", "true");
@@ -27,4 +32,9 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
 
   await toolbar.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("complementary", { name: "Select an element" })).toHaveCount(0);
+
+  await toolbar.getByRole("button", { name: "Change texts" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-try-editing", "");
+  await toolbar.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-try-editing", "");
 });

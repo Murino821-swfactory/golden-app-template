@@ -8,8 +8,12 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: .25rem;
-  max-width: calc(100vw - 1.5rem);
+  flex-wrap: nowrap;
+  gap: .15rem;
+  max-width: calc(100vw - 1rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   padding: .4rem;
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   border-radius: 999px;
@@ -17,11 +21,16 @@
   box-shadow: 0 12px 40px color-mix(in oklab, var(--foreground) 18%, transparent);
   color: var(--foreground);
   backdrop-filter: blur(18px);
-  font-size: .75rem;
+  font-size: .7rem;
 }
+.visual-editor-toolbar::-webkit-scrollbar { display: none; }
 .visual-editor-toolbar button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .35rem;
   min-height: 2.4rem;
-  padding: 0 .75rem;
+  padding: 0 .6rem;
   border-radius: 999px;
   white-space: nowrap;
   color: var(--muted-foreground);
@@ -183,11 +192,11 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
   }
   .visual-editor-toolbar {
     top: .5rem;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     border-radius: 1rem;
   }
-  .visual-editor-toolbar button { min-height: 2.25rem; padding-inline: .55rem; }
+  .visual-editor-toolbar button { min-height: 2.25rem; padding-inline: .5rem; }
   .visual-editor-panel {
     left: .5rem;
     right: .5rem;
@@ -206,4 +215,14 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
 .visual-editor-toolbar button:disabled {
   opacity: .35;
   cursor: default;
+}
+
+.visual-editor-toolbar-note {
+  flex: 0 0 auto;
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: .65rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -1,19 +1,19 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { type CSSProperties, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useContent } from "@/hooks/use-content";
-import { bentoSpan, changeCardLoop, initialCardLoop, type CardLoopName } from "@/lib/editorial";
-import { GALLERY_ACCEPT, GALLERY_MAX_PHOTOS, galleryStore, useGallery } from "@/lib/gallery";
+import { bentoSpan, initialCardLoop, type CardLoopName } from "@/lib/editorial";
+import { GALLERY_ACCEPT, galleryStore, useGallery } from "@/lib/gallery";
 import { readPhotos } from "@/lib/gallery-photo";
 import { ICONS } from "@/lib/icons";
 import { config } from "@/lib/prototype-config";
 import type { Feature } from "@/lib/prototype-config";
-import { tryPictures, useTryPictures } from "@/lib/try-pictures";
+import { useTryPictures } from "@/lib/try-pictures";
 import { cn } from "@/lib/utils";
 import { LightLoop } from "./light-loop";
 import { ShowcaseStrip } from "./strip";
-import { EditableText, TryBar, useTextEditing, type TryHint } from "./try-it";
+import { EditableText, useTextEditing } from "./try-it";
 import { DISPLAY_H2, Numeral, SectionHead, Words } from "./ui";
 
 /**
@@ -28,16 +28,10 @@ import { DISPLAY_H2, Numeral, SectionHead, Words } from "./ui";
  * `stage-slab`), the manifesto's pin is a bright panel and the cards switch on like dimming
  * zones (`stage.css`).
  *
- * T-460 (the visitor's own hands, `try-it.tsx`): with `patterns.landing.tryIt` the section offers
- * the hero's two buttons under its heading — "Change image" gives every card the next loop of the
- * library (`CARD_LOOPS`), "Change texts" is the page's one editing (every text of the page
- * editable in place, the caret in this heading). Every card also carries its own "Change image"
- * key (founder, 2026-11-25: every card's picture changes like the first card's): a plain card
- * gains a picture, a card that has one takes the next (`changeCardLoop`). The key stays a key
- * while the texts are edited (`data-try-key`, `lib/text-edit.ts`). At rest the page is the one
- * every prototype shows — the device in the first card only (`initialCardLoop`) — so no visitor
- * downloads a loop they did not ask for. Browser only; no icons on the buttons, because the
- * section's `svg`s are counted.
+ * The Golden demo exposes those actions in its single floating editor rather than alongside
+ * the cards. Selecting a feature card in the visual editor lets the visitor change its picture;
+ * selecting the features section changes the visual loops across all cards. The cards still start
+ * with the same configured defaults — only a visitor's own choice changes the browser preview.
  *
  * The gallery (founder, 2026-12-03: "upraviť túto sekciu na galériu, v ktorej môže zákazník vložiť
  * vlastné obrázky", `lib/gallery.ts`): on the golden demo every card also takes the customer's own
@@ -71,33 +65,18 @@ export function FeaturesSection() {
   // The pictures the visitor changed, by card; a card that is not here wears what it started with.
   // The store's, so "Save this web" keeps them and a saved web puts them back (`lib/try-pictures.ts`).
   const changed = useTryPictures().cards;
-  const { editing, here, toggle } = useTextEditing("features");
+  const { editing, here } = useTextEditing("features");
   const loopOf = (pictures: Readonly<Record<number, CardLoopName>>, i: number) => pictures[i] ?? initialCardLoop(i);
-  const changeCard = (i: number) => tryPictures.setCards({ ...changed, [i]: changeCardLoop(loopOf(changed, i), i) });
-  const changeEveryCard = () => tryPictures.setCards(Object.fromEntries(features.map((_, i) => [i, changeCardLoop(loopOf(changed, i), i)])));
 
-  // The gallery: one picker for the section — a card's key fills that card, "Add photos" the tiles.
+  // The shared toolbar opens the hidden gallery input; drop-to-card remains available on the canvas.
   const gallery = useGallery();
-  const [note, setNote] = useState<TryHint | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  const target = useRef<number | "tiles">("tiles");
-  const pick = (to: number | "tiles") => {
-    const input = picker.current;
-    if (!input) return;
-    target.current = to;
-    input.multiple = to === "tiles";
-    input.click();
-  };
   const put = async (files: File[], to: number | "tiles") => {
     if (files.length === 0) return;
-    setNote("galleryWorking");
-    const { photos, failed } = await readPhotos(to === "tiles" ? files : files.slice(0, 1));
-    let refused = 0;
-    if (to === "tiles") refused = galleryStore.add(photos);
+    const { photos } = await readPhotos(to === "tiles" ? files : files.slice(0, 1));
+    if (to === "tiles") galleryStore.add(photos);
     else if (photos[0]) galleryStore.setCard(to, photos[0]);
-    setNote(failed > 0 ? "galleryFailed" : refused > 0 ? "galleryFull" : "galleryHint");
   };
-  const carriesFiles = (event: DragEvent) => tryIt && Array.from(event.dataTransfer.types).includes("Files");
+    const carriesFiles = (event: DragEvent) => tryIt && Array.from(event.dataTransfer.types).includes("Files");
   const number = (n: number) => String(n).padStart(2, "0");
 
   return (
@@ -119,29 +98,25 @@ export function FeaturesSection() {
     >
       <SectionHead>
         <EditableText as="h2" editing={editing} text={landing?.featuresHeading ?? t("title")} focus={here} className={DISPLAY_H2} />
-        {tryIt && (
-          <TryBar
-            icons={false}
-            onImage={changeEveryCard}
-            onPhotos={() => pick("tiles")}
-            editing={editing}
-            onTexts={toggle}
-            hint={editing ? "tryTextsHint" : note}
-          />
         )}
       </SectionHead>
       {tryIt && (
         <input
-          ref={picker}
           type="file"
           accept={GALLERY_ACCEPT}
           hidden
+          multiple
           data-gallery-input
+          data-target="tiles"
           aria-label={tl("galleryAdd")}
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
+            const destination = event.currentTarget.dataset.target ?? "tiles";
             event.currentTarget.value = "";
-            void put(files, target.current);
+            event.currentTarget.dataset.target = "tiles";
+            event.currentTarget.multiple = true;
+            const target = /^\d+$/.test(destination) ? Number(destination) : "tiles";
+            void put(files, target);
           }}
         />
       )}
@@ -193,46 +168,6 @@ export function FeaturesSection() {
                 text={feature.description}
                 className={cn("mt-2 max-w-prose text-sm text-muted-foreground sm:text-base", span.wide && "lg:max-w-xl")}
               />
-              {/* The card's own key, at its foot: the card is a column so the keys of one row
-                  stand on one line whatever the length of the words above them. */}
-              {tryIt && (
-                <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                  {!photo && (
-                    <button
-                      type="button"
-                      data-try="image"
-                      data-try-key
-                      aria-label={`${tl("tryImage")} ${number(i + 1)}`}
-                      className="editorial-try-button"
-                      onClick={() => changeCard(i)}
-                    >
-                      {tl("tryImage")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    data-try="photo"
-                    data-try-key
-                    aria-label={`${photo ? tl("galleryChange") : tl("galleryInsert")} ${number(i + 1)}`}
-                    className="editorial-try-button"
-                    onClick={() => pick(i)}
-                  >
-                    {photo ? tl("galleryChange") : tl("galleryInsert")}
-                  </button>
-                  {photo && (
-                    <button
-                      type="button"
-                      data-try="photo-remove"
-                      data-try-key
-                      aria-label={`${tl("galleryRemove")} ${number(i + 1)}`}
-                      className="editorial-try-button"
-                      onClick={() => galleryStore.removeCard(i)}
-                    >
-                      {tl("galleryRemove")}
-                    </button>
-                  )}
-                </div>
-              )}
             </li>
           );
         })}
@@ -243,30 +178,11 @@ export function FeaturesSection() {
       {tryIt && gallery.photos.length > 0 && (
         <ul data-gallery aria-label={tl("galleryLabel")} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {gallery.photos.map((tile, n) => (
-            <li key={tile.id} data-gallery-photo className="editorial-card editorial-gallery-tile relative overflow-clip rounded-3xl">
+            <li key={tile.id} data-gallery-photo data-gallery-id={tile.id} className="editorial-card editorial-gallery-tile relative overflow-clip rounded-3xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={tile.url} alt={tl("galleryPhotoAlt", { n: number(features.length + n + 1) })} decoding="async" className="editorial-gallery-photo" />
-              <div className="absolute bottom-4 left-4">
-                <button
-                  type="button"
-                  data-try="photo-remove"
-                  data-try-key
-                  aria-label={`${tl("galleryRemove")} ${number(features.length + n + 1)}`}
-                  className="editorial-try-button"
-                  onClick={() => galleryStore.remove(tile.id)}
-                >
-                  {tl("galleryRemove")}
-                </button>
-              </div>
             </li>
           ))}
-          {gallery.photos.length < GALLERY_MAX_PHOTOS && (
-            <li>
-              <button type="button" data-try="photos" data-try-key className="editorial-gallery-add" onClick={() => pick("tiles")}>
-                {tl("galleryAdd")}
-              </button>
-            </li>
-          )}
         </ul>
       )}
 
