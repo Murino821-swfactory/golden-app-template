@@ -122,6 +122,7 @@ export function VisualEditor() {
     [edits, selection]
   );
   const style = selectedEdit?.style ?? {};
+  const selectionHasCard = selection ? Boolean(resolveVisualTarget(selection.target)?.closest("[data-card]")) : false;
 
   useEffect(() => {
     visualEdits.apply();
@@ -332,7 +333,7 @@ export function VisualEditor() {
                   <h3>{t("text")}</h3>
                   <p className="visual-editor-hint">{t("inlineHint")}</p>
                   <button type="button" className="visual-editor-action" onClick={editText}>{t("editText")}</button>
-                  <button type="button" className="visual-editor-reset" onClick={selectCard}>{t("selectCard")}</button>
+                  {selectionHasCard && <button type="button" className="visual-editor-reset" onClick={selectCard}>{t("selectCard")}</button>}
                   {range(t("fontSize"), "fontSize", 12, 72, selection.fontSize)}
                   {range(t("fontWeight"), "fontWeight", 100, 900, selection.fontWeight)}
                   <label className="visual-editor-field">
@@ -355,7 +356,7 @@ export function VisualEditor() {
                   <label className="visual-editor-field"><span>{t("imageUrl")}</span>
                     <input type="url" value={srcDraft} onChange={(event) => setSrcDraft(event.currentTarget.value)} onBlur={() => update({ src: srcDraft })}/>
                   </label>
-                  <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>
+                  {selectionHasCard && <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>}
                   
                   <label className="visual-editor-field"><span>{t("fit")}</span>
                     <select value={style.objectFit ?? selection.objectFit} onChange={(event) => updateStyle({ objectFit: event.currentTarget.value as VisualEditStyle["objectFit"] })}>
