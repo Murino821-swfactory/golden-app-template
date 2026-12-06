@@ -362,6 +362,11 @@
                     "minimum": 0,
                     "maximum": 80
                   },
+                  "imageScale": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 200
+                  },
                   "columns": {
                     "type": "integer",
                     "minimum": 1,
@@ -376,11 +381,6 @@
                       "3/2",
                       "16/9"
                     ]
-                  },
-                  "imageScale": {
-                    "type": "integer",
-                    "minimum": 100,
-                    "maximum": 200
                   }
                 }
               },
@@ -1776,6 +1776,11 @@
                           "minimum": 0,
                           "maximum": 80
                         },
+                        "imageScale": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 200
+                        },
                         "columns": {
                           "type": "integer",
                           "minimum": 1,
@@ -1790,11 +1795,6 @@
                             "3/2",
                             "16/9"
                           ]
-                        },
-                        "imageScale": {
-                          "type": "integer",
-                          "minimum": 100,
-                          "maximum": 200
                         }
                       }
                     },
