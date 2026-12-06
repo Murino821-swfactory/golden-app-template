@@ -440,6 +440,7 @@
     "desktop": "Desktop",
     "tablet": "Tablet",
     "mobile": "Mobil",
-    "imageScale": "Zoom des Bildausschnitts"
+    "imageScale": "Zoom des Bildausschnitts",
+    "uploadOnlyCards": "Datei-Uploads sind für Feature-Karten verfügbar. Für andere Bilder verwenden Sie eine Bild-URL."
   }
 }
