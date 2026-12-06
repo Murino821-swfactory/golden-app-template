@@ -240,7 +240,7 @@ export function VisualEditor() {
   function editText() {
     if (!selection) return;
     textEdit.toggle(selection.target.section);
-    setActive(false);
+    closeEditor();
   }
 
   function moveSection(direction: -1 | 1) {
@@ -320,7 +320,7 @@ export function VisualEditor() {
         <aside data-visual-editor-ui className="visual-editor-panel" aria-label={t("panelTitle")}>
           <div className="visual-editor-panel-head">
             <div><p>{t("panelEyebrow")}</p><h2>{selection ? t(selection.kind) : t("panelTitle")}</h2></div>
-            <button type="button" aria-label={t("close")} onClick={() => setActive(false)}>×</button>
+            <button type="button" aria-label={t("close")} onClick={closeEditor}>×</button>
           </div>
           <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void uploadImage(file); }}/>
 
@@ -474,7 +474,7 @@ export function VisualEditor() {
 
               <div className="visual-editor-panel-actions">
                 <button type="button" className="visual-editor-reset" onClick={reset}>{t("reset")}</button>
-                <button type="button" className="visual-editor-action" onClick={() => setActive(false)}>{t("done")}</button>
+                <button type="button" className="visual-editor-action" onClick={closeEditor}>{t("done")}</button>
               </div>
               {notice && <p className="visual-editor-status" role="status">{notice}</p>}
             </>
