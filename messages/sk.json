@@ -436,6 +436,9 @@
     "uploaded": "Obrázok bol pridaný do karty.",
     "uploading": "Pripravujem obrázok…",
     "verticalPadding": "Zvislé odsadenie",
-    "selectCard": "Vybrať nadradenú kartu"
+    "selectCard": "Vybrať nadradenú kartu",
+    "desktop": "Počítač",
+    "tablet": "Tablet",
+    "mobile": "Mobil"
   }
 }
