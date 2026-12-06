@@ -316,6 +316,7 @@ export function VisualEditor() {
             <div><p>{t("panelEyebrow")}</p><h2>{selection ? t(selection.kind) : t("panelTitle")}</h2></div>
             <button type="button" aria-label={t("close")} onClick={() => setActive(false)}>×</button>
           </div>
+          <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void uploadImage(file); }}/>
 
           {!selection ? (
             <p className="visual-editor-hint">{t("selectHint")}</p>
@@ -355,7 +356,7 @@ export function VisualEditor() {
                     <input type="url" value={srcDraft} onChange={(event) => setSrcDraft(event.currentTarget.value)} onBlur={() => update({ src: srcDraft })}/>
                   </label>
                   <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>
-                  <input ref={fileInput} hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void uploadImage(file); }}/>
+                  
                   <label className="visual-editor-field"><span>{t("fit")}</span>
                     <select value={style.objectFit ?? selection.objectFit} onChange={(event) => updateStyle({ objectFit: event.currentTarget.value as VisualEditStyle["objectFit"] })}>
                       <option value="cover">{t("cover")}</option><option value="contain">{t("contain")}</option>
