@@ -172,6 +172,8 @@ function restore(element: HTMLElement) {
   touched.delete(element);
 }
 function layoutHost(element: HTMLElement): HTMLElement {
+  const card = element.closest<HTMLElement>("[data-card]");
+  if (card?.parentElement?.matches("[data-bento]")) return card.parentElement;
   return element.matches("[data-bento], .grid") ? element : element.querySelector<HTMLElement>("[data-bento], .grid") ?? element;
 }
 
@@ -201,9 +203,9 @@ function applyOne(edit: VisualEdit) {
     const shadows = { none: "none", soft: "0 8px 24px rgb(0 0 0 / 16%)", strong: "0 18px 48px rgb(0 0 0 / 28%)" };
     setStyle(element, "box-shadow", shadows[style.shadow]);
   }
-  if (style.imageOverlay !== undefined && element instanceof HTMLImageElement) {
-    setStyle(element, "filter", "brightness(" + (100 - style.imageOverlay) + "%)");
-  }
+  const image = element instanceof HTMLImageElement ? element : element.querySelector<HTMLImageElement>("img[data-card-photo]");
+  if (style.imageOverlay !== undefined && image) setStyle(image, "filter", "brightness(" + (100 - style.imageOverlay) + "%)");
+  if (style.aspectRatio !== undefined && image) setStyle(image, "aspect-ratio", style.aspectRatio === "auto" ? "auto" : style.aspectRatio);
   const image = element instanceof HTMLImageElement ? element : element.querySelector<HTMLImageElement>("img[data-card-photo]");
   if (edit.alt !== undefined && image) setAttribute(image, "alt", edit.alt);
   if (edit.src !== undefined && image) setAttribute(image, "src", edit.src);
