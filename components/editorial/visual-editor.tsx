@@ -226,6 +226,28 @@ export function VisualEditor() {
     setActive(false);
   }
 
+  function moveSection(direction: -1 | 1) {
+    if (!selection || selection.kind !== "section") return;
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-story-panel]"))
+      .map((panel) => ({ panel, id: panel.querySelector<HTMLElement>("[data-section]")?.dataset.section }))
+      .filter((item): item is { panel: HTMLElement; id: string } => Boolean(item.id));
+    const from = panels.findIndex((item) => item.id === selection.target.section);
+    const to = from + direction;
+    if (from < 0 || to < 0 || to >= panels.length) return;
+    const order = panels.map((item) => item.id);
+    [order[from], order[to]] = [order[to]!, order[from]!];
+    const next = [...edits];
+    order.forEach((id, index) => {
+      const key = id + ":";
+      const existing = next.find((item) => visualTargetKey(item.target) === key);
+      const filtered = next.filter((item) => visualTargetKey(item.target) !== key);
+      filtered.push({ ...(existing ?? {}), target: { section: id, path: [] }, sectionOrder: index });
+      next.splice(0, next.length, ...filtered);
+    });
+    commit(next);
+    setNotice(t("sectionMoved"));
+  }
+
   function reset() {
     if (!selection) return;
     const key = visualTargetKey(selection.target);
@@ -343,6 +365,10 @@ export function VisualEditor() {
               {selection.kind === "section" && (
                 <section className="visual-editor-group">
                   <h3>{t("section")}</h3>
+                  <div className="visual-editor-order">
+                    <button type="button" className="visual-editor-reset" onClick={() => moveSection(-1)}>{t("moveUp")}</button>
+                    <button type="button" className="visual-editor-reset" onClick={() => moveSection(1)}>{t("moveDown")}</button>
+                  </div>
                   {range(t("height"), "minHeight", 0, 1200, selection.minHeight)}
                   {range(t("maxWidth"), "maxWidth", 240, 1600, selection.maxWidth)}
                   {range(t("verticalPadding"), "paddingBlock", 0, 160, selection.paddingBlock)}
