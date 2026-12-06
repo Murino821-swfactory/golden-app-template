@@ -374,6 +374,7 @@ const visualEditSchema = z.object({
     aspectRatio: z.enum(["auto", "1/1", "4/3", "3/2", "16/9"]).optional(),
   }).optional(),
   layout: z.enum(["default", "grid", "split", "bento", "carousel", "masonry"]).optional(),
+  sectionOrder: z.number().int().min(0).max(20).optional(),
   alt: z.string().max(200).optional(),
   href: z.string().max(500).optional(),
   src: z.string().max(500).optional(),
