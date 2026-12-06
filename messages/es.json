@@ -439,6 +439,7 @@
     "selectCard": "Seleccionar tarjeta principal",
     "desktop": "Escritorio",
     "tablet": "Tableta",
-    "mobile": "Móvil"
+    "mobile": "Móvil",
+    "imageScale": "Zoom del recorte"
   }
 }
