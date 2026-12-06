@@ -352,7 +352,7 @@ export function listingCopyIssues(listings: ListingsPattern, copy: ListingsCopy 
  */
 const visualEditSchema = z.object({
   target: z.object({
-    section: z.string().regex(/^[a-z][a-zA-Z0-9-]{0,40}$/),
+    section: z.enum(SECTION_IDS),
     path: z.array(z.number().int().min(0).max(100)).max(16),
   }),
   style: z.object({
