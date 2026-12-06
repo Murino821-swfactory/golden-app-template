@@ -443,3 +443,13 @@ export function VisualEditor() {
     </>
   );
 }
+
+
+/** Apply the same whitelisted edits to a generated customer site (no editor UI). */
+export function SavedVisualEdits({ edits }: { edits: unknown }) {
+  useEffect(() => {
+    visualEdits.show(edits);
+    return () => visualEdits.clear();
+  }, [edits]);
+  return null;
+}
