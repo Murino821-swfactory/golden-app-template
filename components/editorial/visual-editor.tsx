@@ -367,6 +367,7 @@ export function VisualEditor() {
                     </select>
                   </label>
                   {range(t("overlay"), "imageOverlay", 0, 80, 0, "%")}
+                  {range(t("imageScale"), "imageScale", 100, 200, 100, "%")}
                   {range(t("radius"), "borderRadius", 0, 80, selection.borderRadius)}
                   <label className="visual-editor-field"><span>{t("imageRatio")}</span>
                     <select value={style.aspectRatio ?? "auto"} onChange={(event) => updateStyle({ aspectRatio: event.currentTarget.value as VisualEditStyle["aspectRatio"] })}>
@@ -421,6 +422,7 @@ export function VisualEditor() {
                     </select>
                   </label>
                   {range(t("radius"), "borderRadius", 0, 80, selection.borderRadius)}
+                  {range(t("imageScale"), "imageScale", 100, 200, 100, "%")}
                   {range(t("verticalPadding"), "paddingBlock", 0, 80, selection.paddingBlock)}
                   {range(t("horizontalPadding"), "paddingInline", 0, 80, selection.paddingInline)}
                   <label className="visual-editor-field"><span>{t("shadow")}</span>
