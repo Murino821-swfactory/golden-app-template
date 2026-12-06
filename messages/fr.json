@@ -440,6 +440,7 @@
     "desktop": "Ordinateur",
     "tablet": "Tablette",
     "mobile": "Mobile",
-    "imageScale": "Zoom du recadrage"
+    "imageScale": "Zoom du recadrage",
+    "uploadOnlyCards": "L'importation de fichiers est disponible pour les cartes de fonctionnalités. Pour les autres images, utilisez une URL."
   }
 }
