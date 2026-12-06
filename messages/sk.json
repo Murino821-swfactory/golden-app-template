@@ -440,6 +440,7 @@
     "desktop": "Počítač",
     "tablet": "Tablet",
     "mobile": "Mobil",
-    "imageScale": "Priblíženie výrezu"
+    "imageScale": "Priblíženie výrezu",
+    "uploadOnlyCards": "Nahrávanie súborov je dostupné pre karty funkcií. Pri ostatných obrázkoch použite URL."
   }
 }
