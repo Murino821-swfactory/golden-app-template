@@ -370,6 +370,7 @@ const visualEditSchema = z.object({
     objectFit: z.enum(["cover", "contain"]).optional(),
     objectPosition: z.enum(["center", "top", "bottom", "left", "right"]).optional(),
     imageOverlay: z.number().int().min(0).max(80).optional(),
+    imageScale: z.number().int().min(100).max(200).optional(),
     columns: z.number().int().min(1).max(4).optional(),
     aspectRatio: z.enum(["auto", "1/1", "4/3", "3/2", "16/9"]).optional(),
   }).optional(),
