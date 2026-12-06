@@ -22,6 +22,7 @@ export interface VisualEditStyle {
   objectPosition?: "center" | "top" | "bottom" | "left" | "right";
   imageOverlay?: number;
   columns?: number;
+  aspectRatio?: "auto" | "1/1" | "4/3" | "3/2" | "16/9";
 }
 export interface VisualEdit {
   target: VisualEditTarget;
@@ -82,6 +83,7 @@ export function sanitizeVisualEdits(value: unknown): VisualEdit[] {
     if (rawStyle.shadow === "none" || rawStyle.shadow === "soft" || rawStyle.shadow === "strong") style.shadow = rawStyle.shadow;
     if (rawStyle.objectFit === "cover" || rawStyle.objectFit === "contain") style.objectFit = rawStyle.objectFit;
     if (["center", "top", "bottom", "left", "right"].includes(String(rawStyle.objectPosition))) style.objectPosition = rawStyle.objectPosition as VisualEditStyle["objectPosition"];
+    if (["auto", "1/1", "4/3", "3/2", "16/9"].includes(String(rawStyle.aspectRatio))) style.aspectRatio = rawStyle.aspectRatio as VisualEditStyle["aspectRatio"];
 
     const edit: VisualEdit = { target: { section: target.section, path: [...target.path] as number[] } };
     if (Object.keys(style).length) edit.style = style;
@@ -186,7 +188,7 @@ function applyOne(edit: VisualEdit) {
     ["maxWidth", "max-width", (v) => String(v) + "px"],
     ["borderRadius", "border-radius", (v) => String(v) + "px"],
     ["objectFit", "object-fit", String],
-    ["objectPosition", "object-position", String],
+    ["objectPosition", "object-position", String], ["aspectRatio", "aspect-ratio", String],
   ];
   for (const [key, property, format] of values) {
     const value = style[key];
