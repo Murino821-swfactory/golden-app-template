@@ -87,7 +87,7 @@ export function LandingStory({ chapters, presentation, tone }: {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("hashchange", onHash);
     };
-  }, [story, chapters.length]);
+  }, [story, orderedChapters]);
 
   function goTo(index: number) {
     const node = root.current!;
