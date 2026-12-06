@@ -241,6 +241,13 @@ function applyOne(edit: VisualEdit) {
       setStyle(host, "display", "grid");
       setStyle(host, "grid-template-columns", "repeat(" + (edit.layout === "split" ? 2 : columns) + ", minmax(0, 1fr))");
       setStyle(host, "gap", "16px");
+      if (edit.layout === "bento") {
+        Array.from(host.children).forEach((child, index) => {
+          if (!(child instanceof HTMLElement)) return;
+          const wide = columns > 1 && (index % 5 === 0 || (columns >= 3 && index % 5 === 3));
+          if (wide) setStyle(child, "grid-column", "span 2");
+        });
+      }
     }
   }
 }
