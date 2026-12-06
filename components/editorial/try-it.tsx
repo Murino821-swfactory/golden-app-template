@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { editTexts, textEdit } from "@/lib/text-edit";
 import { textChanges } from "@/lib/save-web";
 import { cn } from "@/lib/utils";
