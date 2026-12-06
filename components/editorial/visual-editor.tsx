@@ -357,6 +357,7 @@ export function VisualEditor() {
                     <input type="url" value={srcDraft} onChange={(event) => setSrcDraft(event.currentTarget.value)} onBlur={() => update({ src: srcDraft })}/>
                   </label>
                   {selectionHasCard && <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>}
+                  {!selectionHasCard && <p className="visual-editor-hint">{t("uploadOnlyCards")}</p>}
                   
                   <label className="visual-editor-field"><span>{t("fit")}</span>
                     <select value={style.objectFit ?? selection.objectFit} onChange={(event) => updateStyle({ objectFit: event.currentTarget.value as VisualEditStyle["objectFit"] })}>
