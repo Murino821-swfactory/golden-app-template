@@ -204,8 +204,9 @@ function applyOne(edit: VisualEdit) {
   if (style.imageOverlay !== undefined && element instanceof HTMLImageElement) {
     setStyle(element, "filter", "brightness(" + (100 - style.imageOverlay) + "%)");
   }
-  if (edit.alt !== undefined && element instanceof HTMLImageElement) setAttribute(element, "alt", edit.alt);
-  if (edit.src !== undefined && element instanceof HTMLImageElement) setAttribute(element, "src", edit.src);
+  const image = element instanceof HTMLImageElement ? element : element.querySelector<HTMLImageElement>("img[data-card-photo]");
+  if (edit.alt !== undefined && image) setAttribute(image, "alt", edit.alt);
+  if (edit.src !== undefined && image) setAttribute(image, "src", edit.src);
   if (edit.href !== undefined && element instanceof HTMLAnchorElement) setAttribute(element, "href", edit.href);
 
   if (edit.sectionOrder !== undefined) {
