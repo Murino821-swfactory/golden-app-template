@@ -436,6 +436,9 @@
     "uploaded": "Image added to the card.",
     "uploading": "Preparing image…",
     "verticalPadding": "Vertical padding",
-    "selectCard": "Select parent card"
+    "selectCard": "Select parent card",
+    "desktop": "Desktop",
+    "tablet": "Tablet",
+    "mobile": "Mobile"
   }
 }
