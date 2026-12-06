@@ -195,7 +195,7 @@ function applyOne(edit: VisualEdit) {
     ["maxWidth", "max-width", (v) => String(v) + "px"],
     ["borderRadius", "border-radius", (v) => String(v) + "px"],
     ["objectFit", "object-fit", String],
-    ["objectPosition", "object-position", String], ["aspectRatio", "aspect-ratio", String],
+    ["objectPosition", "object-position", String],
   ];
   for (const [key, property, format] of values) {
     const value = style[key];
