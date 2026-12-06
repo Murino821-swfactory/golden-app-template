@@ -439,6 +439,7 @@
     "selectCard": "Szülőkártya kiválasztása",
     "desktop": "Asztali",
     "tablet": "Tablet",
-    "mobile": "Mobil"
+    "mobile": "Mobil",
+    "imageScale": "Képkivágás nagyítása"
   }
 }
