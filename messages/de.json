@@ -436,6 +436,9 @@
     "uploaded": "Bild zur Karte hinzugefügt.",
     "uploading": "Preparing image…",
     "verticalPadding": "Vertical padding",
-    "selectCard": "Übergeordnete Karte auswählen"
+    "selectCard": "Übergeordnete Karte auswählen",
+    "desktop": "Desktop",
+    "tablet": "Tablet",
+    "mobile": "Mobil"
   }
 }
