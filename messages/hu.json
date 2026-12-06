@@ -436,6 +436,9 @@
     "uploaded": "Kép hozzáadva a kártyához.",
     "uploading": "Preparing image…",
     "verticalPadding": "Vertical padding",
-    "selectCard": "Szülőkártya kiválasztása"
+    "selectCard": "Szülőkártya kiválasztása",
+    "desktop": "Asztali",
+    "tablet": "Tablet",
+    "mobile": "Mobil"
   }
 }
