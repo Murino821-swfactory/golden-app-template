@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { galleryStore } from "@/lib/gallery";
+import { saveRequest } from "@/lib/save-web";
 import { readPhotos } from "@/lib/gallery-photo";
 import { textEdit } from "@/lib/text-edit";
 import {
   resolveVisualTarget,
-  sanitizeVisualEdits,
   visualEdits,
   visualTargetFor,
   visualTargetKey,
@@ -116,6 +116,7 @@ export function VisualEditor() {
   const [srcDraft, setSrcDraft] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const edits = useSyncExternalStore(visualEdits.subscribe, visualEdits.get, () => EMPTY_EDITS);
+  const gallery = useSyncExternalStore(galleryStore.subscribe, galleryStore.get, galleryStore.get);
   const selectedEdit = useMemo(
     () => selection ? edits.find((item) => visualTargetKey(item.target) === visualTargetKey(selection.target)) : undefined,
     [edits, selection]
@@ -124,7 +125,7 @@ export function VisualEditor() {
 
   useEffect(() => {
     visualEdits.apply();
-  }, []);
+  }, [gallery, edits]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -203,7 +204,6 @@ export function VisualEditor() {
 
   async function uploadImage(file: File | undefined) {
     if (!file || !selection) return;
-    const element = resolveVisualTarget(selection.target);
     const imageTarget = resolveVisualTarget(selection.target);
     const card = imageTarget?.closest<HTMLElement>("[data-card]");
     if (!card || !imageTarget) {
@@ -218,6 +218,17 @@ export function VisualEditor() {
     } else {
       setNotice(failed ? t("uploadFailed") : "");
     }
+  }
+
+  function selectCard() {
+    if (!selection) return;
+    const element = resolveVisualTarget(selection.target);
+    const card = element?.closest<HTMLElement>("[data-card]");
+    if (!card) return;
+    document.querySelectorAll("[data-visual-selected]").forEach((node) => node.removeAttribute("data-visual-selected"));
+    card.setAttribute("data-visual-selected", "");
+    const target = visualTargetFor(card);
+    if (target) setSelection(SelectionInfo(card, target));
   }
 
   function editText() {
@@ -286,6 +297,7 @@ export function VisualEditor() {
         <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => setActive((value) => !value)}>
           <span aria-hidden>✦</span>{active ? t("selecting") : t("open")}
         </button>
+        <button type="button" onClick={() => saveRequest.ask()}>{t("save")}</button>
         <span className="visual-editor-divider" />
         <button type="button" disabled={!past.length} aria-label={t("undo")} onClick={undo}>↶</button>
         <button type="button" disabled={!future.length} aria-label={t("redo")} onClick={redo}>↷</button>
@@ -391,6 +403,21 @@ export function VisualEditor() {
               {selection.kind === "card" && (
                 <section className="visual-editor-group">
                   <h3>{t("card")}</h3>
+                  <label className="visual-editor-field"><span>{t("altText")}</span>
+                    <input type="text" maxLength={200} value={selectedEdit?.alt ?? ""} onChange={(event) => update({ alt: event.currentTarget.value })}/>
+                  </label>
+                  <button type="button" className="visual-editor-action" onClick={() => fileInput.current?.click()}>{t("uploadImage")}</button>
+                  <label className="visual-editor-field"><span>{t("layout")}</span>
+                    <select value={selectedEdit?.layout ?? "default"} onChange={(event) => update({ layout: event.currentTarget.value as VisualLayout })}>
+                      <option value="default">{t("defaultLayout")}</option><option value="grid">{t("grid")}</option><option value="split">{t("split")}</option><option value="bento">{t("bento")}</option><option value="carousel">{t("carousel")}</option><option value="masonry">{t("masonry")}</option>
+                    </select>
+                  </label>
+                  {range(t("columns"), "columns", 1, 4, style.columns ?? 2, "")}
+                  <label className="visual-editor-field"><span>{t("imageRatio")}</span>
+                    <select value={style.aspectRatio ?? "auto"} onChange={(event) => updateStyle({ aspectRatio: event.currentTarget.value as VisualEditStyle["aspectRatio"] })}>
+                      <option value="auto">{t("auto")}</option><option value="1/1">1:1</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9</option>
+                    </select>
+                  </label>
                   {range(t("radius"), "borderRadius", 0, 80, selection.borderRadius)}
                   {range(t("verticalPadding"), "paddingBlock", 0, 80, selection.paddingBlock)}
                   {range(t("horizontalPadding"), "paddingInline", 0, 80, selection.paddingInline)}
@@ -399,7 +426,7 @@ export function VisualEditor() {
                       <option value="none">{t("none")}</option><option value="soft">{t("soft")}</option><option value="strong">{t("strong")}</option>
                     </select>
                   </label>
-                  {colour(t("background"), "backgroundColor", "#ffffff")}
+                  {colour(t("background"), "backgroundColor", selection.backgroundColor)}
                 </section>
               )}
 
