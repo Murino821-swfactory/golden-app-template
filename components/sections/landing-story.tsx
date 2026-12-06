@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { visualEdits, type VisualEdit } from "@/lib/visual-edits";
 import { useTranslations } from "next-intl";
 
 /** All chapters ship as HTML. Only the `story` presentation on an eligible, hydrated desktop
  * gets a sticky stage; `editorial` (the default since 2026-10-26) and `document` are long
  * pages. Native page scrolling drives the stage; there is no wheel interception or body
  * scroll lock. `data-presentation` names which of the three the config chose. */
+const EMPTY_VISUAL_EDITS: VisualEdit[] = [];
+
 export function LandingStory({ chapters, presentation, tone }: {
   chapters: { id: string; content: ReactNode }[];
   presentation?: "editorial" | "story" | "document";
@@ -14,6 +17,12 @@ export function LandingStory({ chapters, presentation, tone }: {
   tone?: "light" | "bold";
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const edits = useSyncExternalStore(visualEdits.subscribe, visualEdits.get, () => EMPTY_VISUAL_EDITS);
+  const orderedChapters = useMemo(() => {
+    const order = new Map(edits.filter((edit) => edit.sectionOrder !== undefined).map((edit) => [edit.target.section, edit.sectionOrder!]));
+    const original = new Map(chapters.map((chapter, index) => [chapter.id, index]));
+    return [...chapters].sort((a, b) => (order.get(a.id) ?? original.get(a.id)!) - (order.get(b.id) ?? original.get(b.id)!));
+  }, [chapters, edits]);
   const [story, setStory] = useState(false);
   const [active, setActive] = useState(0);
   const [labels, setLabels] = useState<string[]>([]);
@@ -100,7 +109,7 @@ export function LandingStory({ chapters, presentation, tone }: {
         let id: string;
         try { id = decodeURIComponent(url.hash.slice(1)); } catch { return; }
         const target = document.getElementById(id)?.closest<HTMLElement>("[data-story-panel]");
-        const index = target ? chapters.findIndex((c) => c.id === target.dataset.storyPanel) : -1;
+        const index = target ? orderedChapters.findIndex((c) => c.id === target.dataset.storyPanel) : -1;
         if (index >= 0) {
           event.preventDefault();
           event.stopPropagation();
@@ -110,7 +119,7 @@ export function LandingStory({ chapters, presentation, tone }: {
         }
       }}>
       <div data-story-stage>
-        {chapters.map((chapter, i) => (
+        {orderedChapters.map((chapter, i) => (
           <div key={chapter.id} id={`chapter-${chapter.id}`} data-story-panel={chapter.id}
             data-active={i === active} tabIndex={-1}
             inert={story && i !== active ? true : undefined}
@@ -119,7 +128,7 @@ export function LandingStory({ chapters, presentation, tone }: {
           </div>
         ))}
         {story && <nav data-story-navigation aria-label={t("chapters")}>
-          {chapters.map((chapter, i) => (
+          {orderedChapters.map((chapter, i) => (
             <button key={chapter.id} type="button" aria-label={labels[i] || t("chapter", { number: i + 1 })}
               aria-controls={`chapter-${chapter.id}`} aria-current={i === active ? "step" : undefined}
               onClick={() => goTo(i)}>
