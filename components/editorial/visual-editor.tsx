@@ -106,6 +106,8 @@ export function VisualEditor() {
   const [device, setDevice] = useState<Device>("desktop");
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notice, setNotice] = useState("");
+  const [past, setPast] = useState<VisualEdit[][]>([]);
+  const [future, setFuture] = useState<VisualEdit[][]>([]);
   const [hrefDraft, setHrefDraft] = useState("");
   const [srcDraft, setSrcDraft] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -157,14 +159,42 @@ export function VisualEditor() {
     }
   }, [active]);
 
+  function commit(next: VisualEdit[]) {
+    setPast((items) => [...items.slice(-39), visualEdits.toSave()]);
+    setFuture([]);
+    visualEdits.show(next);
+  }
+
   function updateStyle(patch: Partial<VisualEditStyle>) {
     if (!selection) return;
-    visualEdits.update(selection.target, { style: { ...(selectedEdit?.style ?? {}), ...patch } });
+    const key = visualTargetKey(selection.target);
+    const previous = edits.find((item) => visualTargetKey(item.target) === key);
+    const next = edits.filter((item) => visualTargetKey(item.target) !== key);
+    next.push({ ...(previous ?? {}), target: selection.target, style: { ...(previous?.style ?? {}), ...patch } });
+    commit(next);
   }
 
   function update(patch: Partial<VisualEdit>) {
     if (!selection) return;
-    visualEdits.update(selection.target, patch);
+    const key = visualTargetKey(selection.target);
+    const previous = edits.find((item) => visualTargetKey(item.target) === key);
+    const next = edits.filter((item) => visualTargetKey(item.target) !== key);
+    next.push({ ...(previous ?? {}), ...patch, target: selection.target, style: { ...(previous?.style ?? {}), ...(patch.style ?? {}) } });
+    commit(next);
+  }
+
+  function undo() {
+    if (!past.length) return;
+    setFuture((items) => [visualEdits.toSave(), ...items].slice(0, 40));
+    visualEdits.show(past[past.length - 1]);
+    setPast((items) => items.slice(0, -1));
+  }
+
+  function redo() {
+    if (!future.length) return;
+    setPast((items) => [...items, visualEdits.toSave()].slice(-40));
+    visualEdits.show(future[0]);
+    setFuture((items) => items.slice(1));
   }
 
   async function uploadImage(file: File | undefined) {
@@ -193,7 +223,8 @@ export function VisualEditor() {
 
   function reset() {
     if (!selection) return;
-    visualEdits.reset(selection.target);
+    const key = visualTargetKey(selection.target);
+    commit(edits.filter((item) => visualTargetKey(item.target) !== key));
     const element = resolveVisualTarget(selection.target);
     if (element) element.removeAttribute("data-visual-selected");
     setSelection(element ? describeSelection(element) : null);
@@ -228,6 +259,9 @@ export function VisualEditor() {
         <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => setActive((value) => !value)}>
           <span aria-hidden>✦</span>{active ? t("selecting") : t("open")}
         </button>
+        <span className="visual-editor-divider" />
+        <button type="button" disabled={!past.length} aria-label={t("undo")} onClick={undo}>↶</button>
+        <button type="button" disabled={!future.length} aria-label={t("redo")} onClick={redo}>↷</button>
         <span className="visual-editor-divider" />
         {DEVICES.map((item) => (
           <button key={item} type="button" className={device === item ? "is-current" : ""} aria-pressed={device === item} onClick={() => setDevice(item)}>
@@ -293,6 +327,11 @@ export function VisualEditor() {
                   </label>
                   {range(t("overlay"), "imageOverlay", 0, 80, 0, "%")}
                   {range(t("radius"), "borderRadius", 0, 80, selection.borderRadius)}
+                  <label className="visual-editor-field"><span>{t("imageRatio")}</span>
+                    <select value={style.aspectRatio ?? "auto"} onChange={(event) => updateStyle({ aspectRatio: event.currentTarget.value as VisualEditStyle["aspectRatio"] })}>
+                      <option value="auto">{t("auto")}</option><option value="1/1">1:1</option><option value="4/3">4:3</option><option value="3/2">3:2</option><option value="16/9">16:9</option>
+                    </select>
+                  </label>
                 </section>
               )}
 
@@ -344,6 +383,7 @@ export function VisualEditor() {
                   {range(t("fontSize"), "fontSize", 12, 32, selection.fontSize)}
                   {range(t("radius"), "borderRadius", 0, 48, selection.borderRadius)}
                   {range(t("horizontalPadding"), "paddingInline", 0, 64, selection.paddingInline)}
+                  {range(t("verticalPadding"), "paddingBlock", 0, 64, selection.paddingBlock)}
                 </section>
               )}
 
