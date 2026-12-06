@@ -350,6 +350,35 @@ export function listingCopyIssues(listings: ListingsPattern, copy: ListingsCopy 
  * Adding a pattern means a slice here, an entry in `PATTERN_PURPOSE`, and files listed in
  * `PATTERN_IMPLEMENTATIONS` — `tests/` fails if any of the three is missing.
  */
+const visualEditSchema = z.object({
+  target: z.object({
+    section: z.string().regex(/^[a-z][a-zA-Z0-9-]{0,40}$/),
+    path: z.array(z.number().int().min(0).max(100)).max(16),
+  }),
+  style: z.object({
+    fontSize: z.number().int().min(12).max(96).optional(),
+    fontWeight: z.number().int().min(100).max(900).optional(),
+    textAlign: z.enum(["left", "center", "right"]).optional(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    paddingBlock: z.number().int().min(0).max(160).optional(),
+    paddingInline: z.number().int().min(0).max(160).optional(),
+    minHeight: z.number().int().min(0).max(1400).optional(),
+    maxWidth: z.number().int().min(240).max(1600).optional(),
+    borderRadius: z.number().int().min(0).max(80).optional(),
+    shadow: z.enum(["none", "soft", "strong"]).optional(),
+    objectFit: z.enum(["cover", "contain"]).optional(),
+    objectPosition: z.enum(["center", "top", "bottom", "left", "right"]).optional(),
+    imageOverlay: z.number().int().min(0).max(80).optional(),
+    columns: z.number().int().min(1).max(4).optional(),
+    aspectRatio: z.enum(["auto", "1/1", "4/3", "3/2", "16/9"]).optional(),
+  }).optional(),
+  layout: z.enum(["default", "grid", "split", "bento", "carousel", "masonry"]).optional(),
+  alt: z.string().max(200).optional(),
+  href: z.string().max(500).optional(),
+  src: z.string().max(500).optional(),
+});
+
 export const PATTERN_SCHEMAS = {
   landing: z.object({
     sections: z.array(z.enum(SECTION_IDS)).min(1),
@@ -379,6 +408,7 @@ export const PATTERN_SCHEMAS = {
       .boolean()
       .optional()
       .describe("Leave out — the content call never sets this. true shows every visitor two buttons under the hero's action and under the features heading, Change image and Change texts, and a Change image key in every feature card, that change the page in their own browser only (the golden demo, where a visitor tries the page with their own hands). A customer's page never carries them."),
+    visualEdits: z.array(visualEditSchema).max(80).optional().describe("Saved deterministic preview adjustments. They contain only whitelisted styles and target paths, never executable code."),
   }),
   dashboard: z.object({
     kpis: z
