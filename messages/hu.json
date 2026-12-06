@@ -440,6 +440,7 @@
     "desktop": "Asztali",
     "tablet": "Tablet",
     "mobile": "Mobil",
-    "imageScale": "Képkivágás nagyítása"
+    "imageScale": "Képkivágás nagyítása",
+    "uploadOnlyCards": "Fájlfeltöltés a funkciókártyákhoz érhető el. Más képekhez használjon kép-URL-t."
   }
 }
