@@ -439,6 +439,7 @@
     "selectCard": "Select parent card",
     "desktop": "Desktop",
     "tablet": "Tablet",
-    "mobile": "Mobile"
+    "mobile": "Mobile",
+    "imageScale": "Crop zoom"
   }
 }
