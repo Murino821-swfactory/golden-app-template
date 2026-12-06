@@ -8,7 +8,7 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
 
   await toolbar.getByRole("button", { name: "Edit page" }).click();
   await expect(toolbar.getByRole("button", { name: "Select element" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("complementary", { name: "Visual properties" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Select an element" })).toBeVisible();
 
   await toolbar.getByRole("button", { name: "mobile" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-visual-editor-device", "mobile");
