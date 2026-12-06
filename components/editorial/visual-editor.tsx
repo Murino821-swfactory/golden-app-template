@@ -276,7 +276,7 @@ export function VisualEditor() {
       <input
         type="range" min={min} max={max} step={key === "fontWeight" ? 100 : 1}
         value={Number(style[key] ?? fallback)}
-        onChange={(event) => updateStyle({ [key]: Number(event.currentTarget.value) } as Partial<VisualEditStyle>)}
+        onChange={(event) => { const value = Number(event.currentTarget.value); if (key === "columns") update({ layout: selectedEdit?.layout && selectedEdit.layout !== "default" ? selectedEdit.layout : "grid", style: { ...style, columns: value } }); else updateStyle({ [key]: value } as Partial<VisualEditStyle>); }}
       />
     </label>
   );
