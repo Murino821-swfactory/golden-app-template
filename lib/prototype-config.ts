@@ -410,7 +410,7 @@ export const PATTERN_SCHEMAS = {
       .boolean()
       .optional()
       .describe("Leave out — the content call never sets this. true shows every visitor two buttons under the hero's action and under the features heading, Change image and Change texts, and a Change image key in every feature card, that change the page in their own browser only (the golden demo, where a visitor tries the page with their own hands). A customer's page never carries them."),
-    visualEdits: z.array(visualEditSchema).max(80).optional().describe("Saved deterministic preview adjustments. They contain only whitelisted styles and target paths, never executable code."),
+    visualEdits: z.array(visualEditSchema).max(80).optional(),
   }),
   dashboard: z.object({
     kpis: z
