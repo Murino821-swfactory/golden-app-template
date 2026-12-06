@@ -439,6 +439,7 @@
     "selectCard": "Sélectionner la carte parente",
     "desktop": "Ordinateur",
     "tablet": "Tablette",
-    "mobile": "Mobile"
+    "mobile": "Mobile",
+    "imageScale": "Zoom du recadrage"
   }
 }
