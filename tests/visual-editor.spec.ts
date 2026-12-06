@@ -17,13 +17,13 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
   await expect(page.getByRole("button", { name: "Edit text" })).toBeVisible();
 
 
-  await toolbar.getByRole("button", { name: "mobile" }).click();
+  await toolbar.getByRole("button", { name: "Mobile" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-visual-editor-device", "mobile");
-  await toolbar.getByRole("button", { name: "tablet" }).click();
+  await toolbar.getByRole("button", { name: "Tablet" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-visual-editor-device", "tablet");
-  await toolbar.getByRole("button", { name: "desktop" }).click();
+  await toolbar.getByRole("button", { name: "Desktop" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-visual-editor-device", "desktop");
 
   await toolbar.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByRole("complementary", { name: "Visual properties" })).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Select an element" })).toHaveCount(0);
 });
