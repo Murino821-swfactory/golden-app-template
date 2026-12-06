@@ -4,7 +4,7 @@ import { sanitizeVisualEdits, visualTargetKey } from "../lib/visual-edits";
 test("visual edit sanitizer keeps supported, bounded settings", () => {
   const clean = sanitizeVisualEdits([{
     target: { section: "features", path: [0, 2, 1] },
-    style: { fontSize: 36, fontWeight: 700, textAlign: "left", color: "#aabbcc", aspectRatio: "16/9" },
+    style: { fontSize: 36, fontWeight: 700, textAlign: "left", color: "#aabbcc", aspectRatio: "16/9", imageScale: 140 },
     layout: "bento",
     sectionOrder: 3,
     alt: "Team at work",
