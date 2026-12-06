@@ -28,6 +28,7 @@ export interface VisualEdit {
   target: VisualEditTarget;
   style?: VisualEditStyle;
   layout?: VisualLayout;
+  sectionOrder?: number;
   alt?: string;
   href?: string;
   src?: string;
@@ -88,12 +89,14 @@ export function sanitizeVisualEdits(value: unknown): VisualEdit[] {
     const edit: VisualEdit = { target: { section: target.section, path: [...target.path] as number[] } };
     if (Object.keys(style).length) edit.style = style;
     if (typeof item.layout === "string" && (LAYOUTS as readonly string[]).includes(item.layout)) edit.layout = item.layout as VisualLayout;
+    const sectionOrder = bounded(item.sectionOrder, 0, 20);
+    if (sectionOrder !== undefined) edit.sectionOrder = sectionOrder;
     if (typeof item.alt === "string") edit.alt = item.alt.slice(0, 200);
     const href = safeWebPath(item.href);
     if (href) edit.href = href;
     const src = safeWebPath(item.src);
     if (src) edit.src = src;
-    if (edit.style || edit.layout || edit.alt !== undefined || edit.href !== undefined || edit.src !== undefined) result.push(edit);
+    if (edit.style || edit.layout || edit.sectionOrder !== undefined || edit.alt !== undefined || edit.href !== undefined || edit.src !== undefined) result.push(edit);
   }
   return result;
 }
@@ -204,6 +207,17 @@ function applyOne(edit: VisualEdit) {
   if (edit.alt !== undefined && element instanceof HTMLImageElement) setAttribute(element, "alt", edit.alt);
   if (edit.src !== undefined && element instanceof HTMLImageElement) setAttribute(element, "src", edit.src);
   if (edit.href !== undefined && element instanceof HTMLAnchorElement) setAttribute(element, "href", edit.href);
+
+  if (edit.sectionOrder !== undefined) {
+    const sectionRoot = element.closest<HTMLElement>("[data-section]");
+    const panel = sectionRoot?.closest<HTMLElement>("[data-story-panel]");
+    const stage = panel?.parentElement;
+    if (panel && stage instanceof HTMLElement) {
+      setStyle(stage, "display", "flex");
+      setStyle(stage, "flex-direction", "column");
+      setStyle(panel, "order", String(edit.sectionOrder));
+    }
+  }
 
   const host = layoutHost(element);
   if (edit.layout && edit.layout !== "default") {
