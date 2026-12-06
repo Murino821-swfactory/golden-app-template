@@ -39,6 +39,8 @@ interface Selection {
   borderRadius: number;
   objectFit: "cover" | "contain";
   objectPosition: "center" | "top" | "bottom" | "left" | "right";
+  color: string;
+  backgroundColor: string;
 }
 
 const EMPTY_EDITS: VisualEdit[] = [];
@@ -75,6 +77,8 @@ function SelectionInfo(element: HTMLElement, target: VisualEditTarget): Selectio
     minHeight: px(computed.minHeight, 0),
     maxWidth: px(computed.maxWidth, 1200),
     borderRadius: px(computed.borderRadius, 0),
+    color: hexColour(computed.color),
+    backgroundColor: hexColour(computed.backgroundColor, "#000000"),
     objectFit: fit,
     objectPosition: position,
   };
@@ -200,8 +204,9 @@ export function VisualEditor() {
   async function uploadImage(file: File | undefined) {
     if (!file || !selection) return;
     const element = resolveVisualTarget(selection.target);
-    const card = element?.closest<HTMLElement>("[data-card]");
-    if (!card) {
+    const imageTarget = resolveVisualTarget(selection.target);
+    const card = imageTarget?.closest<HTMLElement>("[data-card]");
+    if (!card || !imageTarget) {
       setNotice(t("uploadCardOnly"));
       return;
     }
@@ -300,7 +305,7 @@ export function VisualEditor() {
                       <option value="left">{t("left")}</option><option value="center">{t("center")}</option><option value="right">{t("right")}</option>
                     </select>
                   </label>
-                  {colour(t("textColour"), "color", "#ffffff")}
+                  {colour(t("textColour"), "color", selection.color)}
                 </section>
               )}
 
@@ -342,7 +347,7 @@ export function VisualEditor() {
                   {range(t("maxWidth"), "maxWidth", 240, 1600, selection.maxWidth)}
                   {range(t("verticalPadding"), "paddingBlock", 0, 160, selection.paddingBlock)}
                   {range(t("horizontalPadding"), "paddingInline", 0, 160, selection.paddingInline)}
-                  {colour(t("background"), "backgroundColor", "#ffffff")}
+                  {colour(t("background"), "backgroundColor", selection.backgroundColor)}
                   <label className="visual-editor-field"><span>{t("layout")}</span>
                     <select value={selectedEdit?.layout ?? "default"} onChange={(event) => update({ layout: event.currentTarget.value as VisualLayout })}>
                       <option value="default">{t("defaultLayout")}</option>
