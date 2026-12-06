@@ -128,7 +128,7 @@ export async function PrototypeShell({
           <AuthProvider>
             <div className="flex min-h-screen flex-col">
               <Header />
-              <main className="flex-1">{children}</main>
+              <main className="flex-1" data-visual-editor-canvas>{children}</main>
               <Footer />
             </div>
             {/* The idea chat's launcher floats over every page (founder, 2026-10-27). */}
