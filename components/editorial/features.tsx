@@ -76,7 +76,7 @@ export function FeaturesSection() {
     if (to === "tiles") galleryStore.add(photos);
     else if (photos[0]) galleryStore.setCard(to, photos[0]);
   };
-    const carriesFiles = (event: DragEvent) => tryIt && Array.from(event.dataTransfer.types).includes("Files");
+  const carriesFiles = (event: DragEvent) => tryIt && Array.from(event.dataTransfer.types).includes("Files");
   const number = (n: number) => String(n).padStart(2, "0");
 
   return (
@@ -98,7 +98,6 @@ export function FeaturesSection() {
     >
       <SectionHead>
         <EditableText as="h2" editing={editing} text={landing?.featuresHeading ?? t("title")} focus={here} className={DISPLAY_H2} />
-        )}
       </SectionHead>
       {tryIt && (
         <input
