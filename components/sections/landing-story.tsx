@@ -128,7 +128,7 @@ export function LandingStory({ chapters, presentation, tone }: {
           </div>
         ))}
         {story && <nav data-story-navigation aria-label={t("chapters")}>
-          {chapters.map((chapter, i) => (
+          {orderedChapters.map((chapter, i) => (
             <button key={chapter.id} type="button" aria-label={labels[i] || t("chapter", { number: i + 1 })}
               aria-controls={`chapter-${chapter.id}`} aria-current={i === active ? "step" : undefined}
               onClick={() => goTo(i)}>
