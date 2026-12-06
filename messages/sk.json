@@ -439,6 +439,7 @@
     "selectCard": "Vybrať nadradenú kartu",
     "desktop": "Počítač",
     "tablet": "Tablet",
-    "mobile": "Mobil"
+    "mobile": "Mobil",
+    "imageScale": "Priblíženie výrezu"
   }
 }
