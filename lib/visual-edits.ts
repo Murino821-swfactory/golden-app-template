@@ -213,17 +213,6 @@ function applyOne(edit: VisualEdit) {
   if (edit.src !== undefined && image) setAttribute(image, "src", edit.src);
   if (edit.href !== undefined && element instanceof HTMLAnchorElement) setAttribute(element, "href", edit.href);
 
-  if (edit.sectionOrder !== undefined) {
-    const sectionRoot = element.closest<HTMLElement>("[data-section]");
-    const panel = sectionRoot?.closest<HTMLElement>("[data-story-panel]");
-    const stage = panel?.parentElement;
-    if (panel && stage instanceof HTMLElement) {
-      setStyle(stage, "display", "flex");
-      setStyle(stage, "flex-direction", "column");
-      setStyle(panel, "order", String(edit.sectionOrder));
-    }
-  }
-
   const host = layoutHost(element);
   if (edit.layout && edit.layout !== "default") {
     const columns = style.columns ?? (edit.layout === "bento" ? 3 : 2);
