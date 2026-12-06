@@ -435,6 +435,7 @@
     "uploadImage": "Nahrát obrázek",
     "uploaded": "Obrázek byl přidán do karty.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Svislé odsazení"
+    "verticalPadding": "Svislé odsazení",
+    "selectCard": "Vybrat nadřazenou kartu"
   }
 }
