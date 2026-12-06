@@ -161,7 +161,6 @@ export function VisualEditor() {
   useEffect(() => {
     if (!active) {
       document.querySelectorAll("[data-visual-selected]").forEach((node) => node.removeAttribute("data-visual-selected"));
-      setSelection(null);
     }
   }, [active]);
 
@@ -232,6 +231,12 @@ export function VisualEditor() {
     if (target) setSelection(SelectionInfo(card, target));
   }
 
+  function closeEditor() {
+    setActive(false);
+    setSelection(null);
+    document.querySelectorAll("[data-visual-selected]").forEach((node) => node.removeAttribute("data-visual-selected"));
+  }
+
   function editText() {
     if (!selection) return;
     textEdit.toggle(selection.target.section);
@@ -295,7 +300,7 @@ export function VisualEditor() {
   return (
     <>
       <div data-visual-editor-ui className="visual-editor-toolbar">
-        <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => setActive((value) => !value)}>
+        <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => { if (active) closeEditor(); else setActive(true); }}>
           <span aria-hidden>✦</span>{active ? t("selecting") : t("open")}
         </button>
         <button type="button" onClick={() => saveRequest.ask()}>{t("save")}</button>
@@ -308,7 +313,7 @@ export function VisualEditor() {
             {t(item)}
           </button>
         ))}
-        {active && <button type="button" className="visual-editor-done" onClick={() => setActive(false)}>{t("done")}</button>}
+        {active && <button type="button" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
       </div>
 
       {active && (
