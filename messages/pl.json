@@ -440,6 +440,7 @@
     "desktop": "Komputer",
     "tablet": "Tablet",
     "mobile": "Telefon",
-    "imageScale": "Powiększenie kadru"
+    "imageScale": "Powiększenie kadru",
+    "uploadOnlyCards": "Przesyłanie plików jest dostępne dla kart funkcji. W przypadku innych obrazów użyj adresu URL."
   }
 }
