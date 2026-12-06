@@ -139,3 +139,15 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
   .visual-editor-toolbar button { min-height: 2.25rem; padding-inline: .55rem; }
   .visual-editor-panel { top: 1rem; right: .5rem; bottom: 4.5rem; width: min(21rem, calc(100vw - 1rem)); }
 }
+
+.visual-editor-order {
+  display: flex;
+  gap: .5rem;
+}
+.visual-editor-order > button {
+  flex: 1;
+}
+.visual-editor-toolbar button:disabled {
+  opacity: .35;
+  cursor: default;
+}
