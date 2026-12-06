@@ -3,8 +3,8 @@
   position: fixed;
   z-index: 90;
   left: 50%;
-  top: max(1rem, env(safe-area-inset-top));
-  bottom: auto;
+  top: auto;
+  bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -115,7 +115,6 @@ html[data-visual-editor-selecting] [data-section] { cursor: crosshair; }
 html[data-visual-editor-selecting] [data-section] :is(h1,h2,h3,p,img,button,a,[data-card],article) { cursor: crosshair; }
 /* Reserve real preview space for the inspector so it never blocks the element being selected. */
 html[data-visual-editor-selecting] [data-visual-editor-canvas] {
-  padding-top: 4.5rem;
   padding-right: 24rem;
 }
 html[data-visual-editor-selecting][data-visual-editor-device="tablet"] [data-visual-editor-canvas] {
@@ -155,8 +154,13 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
 }
 @media (max-width: 1023px) {
   html[data-visual-editor-selecting] [data-visual-editor-canvas] {
+    padding-top: 4rem;
     padding-right: 0;
     padding-bottom: 48vh;
+  }
+  .visual-editor-toolbar {
+    top: .5rem;
+    bottom: auto;
   }
   html[data-visual-editor-selecting][data-visual-editor-device="tablet"] [data-visual-editor-canvas],
   html[data-visual-editor-selecting][data-visual-editor-device="mobile"] [data-visual-editor-canvas] {
