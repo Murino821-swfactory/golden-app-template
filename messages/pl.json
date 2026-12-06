@@ -436,6 +436,9 @@
     "uploaded": "Obraz dodany do karty.",
     "uploading": "Preparing image…",
     "verticalPadding": "Vertical padding",
-    "selectCard": "Wybierz kartę nadrzędną"
+    "selectCard": "Wybierz kartę nadrzędną",
+    "desktop": "Komputer",
+    "tablet": "Tablet",
+    "mobile": "Telefon"
   }
 }
