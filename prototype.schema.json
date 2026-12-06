@@ -376,6 +376,11 @@
                       "3/2",
                       "16/9"
                     ]
+                  },
+                  "imageScale": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 200
                   }
                 }
               },
@@ -1785,6 +1790,11 @@
                             "3/2",
                             "16/9"
                           ]
+                        },
+                        "imageScale": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 200
                         }
                       }
                     },
