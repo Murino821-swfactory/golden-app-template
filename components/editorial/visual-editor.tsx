@@ -53,6 +53,7 @@ function px(value: string, fallback: number): number {
 
 function SelectionInfo(element: HTMLElement, target: VisualEditTarget): Selection {
   const computed = window.getComputedStyle(element);
+  const rootComputed = window.getComputedStyle(document.documentElement);
   const isImage = element instanceof HTMLImageElement;
   const isButton = element instanceof HTMLButtonElement || element instanceof HTMLAnchorElement;
   const isCard = element.matches("[data-card], article");
@@ -77,17 +78,20 @@ function SelectionInfo(element: HTMLElement, target: VisualEditTarget): Selectio
     minHeight: px(computed.minHeight, 0),
     maxWidth: px(computed.maxWidth, 1200),
     borderRadius: px(computed.borderRadius, 0),
-    color: hexColour(computed.color),
-    backgroundColor: hexColour(computed.backgroundColor, "#000000"),
+    color: hexColour(computed.color, rootComputed.color),
+    backgroundColor: hexColour(computed.backgroundColor, rootComputed.backgroundColor),
     objectFit: fit,
     objectPosition: position,
   };
 }
 
-function hexColour(value: string, fallback = "#ffffff"): string {
-  const match = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*[\d.]+)?\s*\)$/);
-  if (!match) return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
-  return "#" + match.slice(1).map((part) => Number(part).toString(16).padStart(2, "0")).join("");
+function hexColour(value: string, fallback: string): string {
+  const toHex = (input: string): string | null => {
+    const match = input.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+    if (!match || (match[4] !== undefined && Number(match[4]) === 0)) return null;
+    return "#" + match.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("");
+  };
+  return toHex(value) ?? toHex(fallback) ?? value;
 }
 
 function describeSelection(element: HTMLElement): Selection | null {
