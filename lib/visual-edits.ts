@@ -35,6 +35,7 @@ export interface VisualEdit {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const SECTION_IDS = new Set(["hero", "features", "howItWorks", "useCases", "comparison", "listings", "blog", "pricing", "testimonials", "faq", "contact", "cta"]);
 const SECTION = /^[a-z][a-zA-Z0-9-]{0,40}$/;
 const LAYOUTS: readonly VisualLayout[] = ["default", "grid", "split", "bento", "carousel", "masonry"];
 const bounded = (value: unknown, min: number, max: number): number | undefined =>
@@ -63,7 +64,7 @@ export function sanitizeVisualEdits(value: unknown): VisualEdit[] {
     const t = item.target;
     if (!t || typeof t !== "object" || Array.isArray(t)) continue;
     const target = t as Record<string, unknown>;
-    if (typeof target.section !== "string" || !SECTION.test(target.section) || !Array.isArray(target.path) || target.path.length > 16) continue;
+    if (typeof target.section !== "string" || !SECTION.test(target.section) || !SECTION_IDS.has(target.section) || !Array.isArray(target.path) || target.path.length > 16) continue;
     if (!target.path.every((part) => typeof part === "number" && Number.isInteger(part) && part >= 0 && part <= 100)) continue;
 
     const rawStyle = item.style && typeof item.style === "object" && !Array.isArray(item.style)
@@ -122,7 +123,7 @@ export function visualTargetFor(element: Element): VisualEditTarget | null {
 }
 
 export function resolveVisualTarget(target: VisualEditTarget): HTMLElement | null {
-  if (!SECTION.test(target.section)) return null;
+  if (!SECTION.test(target.section) || !SECTION_IDS.has(target.section)) return null;
   const section = Array.from(document.querySelectorAll<HTMLElement>("[data-section]"))
     .find((element) => element.dataset.section === target.section);
   if (!section) return null;
