@@ -440,6 +440,7 @@
     "desktop": "Escritorio",
     "tablet": "Tableta",
     "mobile": "Móvil",
-    "imageScale": "Zoom del recorte"
+    "imageScale": "Zoom del recorte",
+    "uploadOnlyCards": "La carga de archivos está disponible para las tarjetas de funciones. Para otras imágenes, usa una URL."
   }
 }
