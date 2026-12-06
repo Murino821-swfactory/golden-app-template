@@ -435,6 +435,7 @@
     "uploadImage": "Upload image",
     "uploaded": "Image added to the card.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Select parent card"
   }
 }
