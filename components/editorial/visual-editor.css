@@ -13,7 +13,7 @@
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   border-radius: 999px;
   background: color-mix(in oklab, var(--background) 92%, transparent);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 24%);
+  box-shadow: 0 12px 40px color-mix(in oklab, var(--foreground) 18%, transparent);
   color: var(--foreground);
   backdrop-filter: blur(18px);
   font-size: .75rem;
@@ -55,7 +55,7 @@
   border-radius: 1.25rem;
   background: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 18px 60px rgb(0 0 0 / 28%);
+  box-shadow: 0 18px 60px color-mix(in oklab, var(--foreground) 22%, transparent);
 }
 .visual-editor-panel-head {
   display: flex;
@@ -118,11 +118,11 @@ html[data-visual-editor-selecting] [data-section] :is(h1,h2,h3,p,img,button,a,[d
 }
 html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] {
   width: min(768px, 100%); margin-inline: auto; overflow: clip;
-  box-shadow: 0 0 0 1px var(--border), 0 20px 70px rgb(0 0 0 / 22%);
+  box-shadow: 0 0 0 1px var(--border), 0 20px 70px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 html[data-visual-editor-device="mobile"] [data-visual-editor-canvas] {
   width: min(390px, 100%); min-height: 100vh; margin-inline: auto; overflow: clip;
-  box-shadow: 0 0 0 1px var(--border), 0 20px 70px rgb(0 0 0 / 22%);
+  box-shadow: 0 0 0 1px var(--border), 0 20px 70px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 html[data-visual-editor-device="mobile"] [data-visual-editor-canvas] [data-bento],
 html[data-visual-editor-device="mobile"] [data-visual-editor-canvas] .grid {
