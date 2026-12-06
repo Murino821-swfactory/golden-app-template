@@ -85,7 +85,7 @@ function SelectionInfo(element: HTMLElement, target: VisualEditTarget): Selectio
 }
 
 function hexColour(value: string, fallback = "#ffffff"): string {
-  const match = value.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);
+  const match = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*[\d.]+)?\s*\)$/);
   if (!match) return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
   return "#" + match.slice(1).map((part) => Number(part).toString(16).padStart(2, "0")).join("");
 }
