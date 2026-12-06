@@ -435,6 +435,7 @@
     "uploadImage": "Subir imagen",
     "uploaded": "Imagen añadida a la tarjeta.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Seleccionar tarjeta principal"
   }
 }
