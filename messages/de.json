@@ -439,6 +439,7 @@
     "selectCard": "Übergeordnete Karte auswählen",
     "desktop": "Desktop",
     "tablet": "Tablet",
-    "mobile": "Mobil"
+    "mobile": "Mobil",
+    "imageScale": "Zoom des Bildausschnitts"
   }
 }
