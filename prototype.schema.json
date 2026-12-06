@@ -248,7 +248,20 @@
                 "properties": {
                   "section": {
                     "type": "string",
-                    "pattern": "^[a-z][a-zA-Z0-9-]{0,40}$"
+                    "enum": [
+                      "hero",
+                      "features",
+                      "howItWorks",
+                      "useCases",
+                      "comparison",
+                      "listings",
+                      "blog",
+                      "pricing",
+                      "testimonials",
+                      "faq",
+                      "contact",
+                      "cta"
+                    ]
                   },
                   "path": {
                     "maxItems": 16,
@@ -1644,7 +1657,20 @@
                       "properties": {
                         "section": {
                           "type": "string",
-                          "pattern": "^[a-z][a-zA-Z0-9-]{0,40}$"
+                          "enum": [
+                            "hero",
+                            "features",
+                            "howItWorks",
+                            "useCases",
+                            "comparison",
+                            "listings",
+                            "blog",
+                            "pricing",
+                            "testimonials",
+                            "faq",
+                            "contact",
+                            "cta"
+                          ]
                         },
                         "path": {
                           "maxItems": 16,
