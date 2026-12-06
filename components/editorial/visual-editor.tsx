@@ -59,7 +59,7 @@ function SelectionInfo(element: HTMLElement, target: VisualEditTarget): Selectio
   const isSection = element === element.closest("[data-section]");
   const tag = element.tagName.toLowerCase();
   const kind: Kind = isImage ? "image" : isButton ? "button" : isCard ? "card"
-    : isSection ? "section" : /^(h1|h2|h3|p|span)$/.test(tag) ? "text" : "layout";
+    : isSection ? "section" : /^(h[1-6]|p|span|strong|em|small|blockquote)$/.test(tag) ? "text" : "layout";
   const align = computed.textAlign === "left" || computed.textAlign === "right" ? computed.textAlign : "center";
   const fit = isImage && element.style.objectFit === "contain" ? "contain" : "cover";
   const position = ["top", "bottom", "left", "right"].includes(computed.objectPosition)
@@ -100,7 +100,7 @@ function pickElement(target: EventTarget | null): HTMLElement | null {
   if (target.closest("[data-visual-editor-ui], [data-try-bar], [data-try-key], [data-try-dock], [data-pattern='map-base'], [role='dialog']")) return null;
   const section = target.closest<HTMLElement>("[data-section]");
   if (!section) return null;
-  const candidate = target.closest<HTMLElement>("img, button, a, h1, h2, h3, p, [data-card], article");
+  const candidate = target.closest<HTMLElement>("img, button, a, h1, h2, h3, h4, h5, h6, p, span, strong, em, small, blockquote, [data-card], article");
   return candidate && section.contains(candidate) ? candidate : section;
 }
 
