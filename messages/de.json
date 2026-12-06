@@ -435,6 +435,7 @@
     "uploadImage": "Bild hochladen",
     "uploaded": "Bild zur Karte hinzugefügt.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Übergeordnete Karte auswählen"
   }
 }
