@@ -3,7 +3,8 @@
   position: fixed;
   z-index: 90;
   left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: auto;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -112,6 +113,24 @@
 .visual-editor-status { margin: .65rem 0 0; color: var(--muted-foreground); font-size: .75rem; }
 html[data-visual-editor-selecting] [data-section] { cursor: crosshair; }
 html[data-visual-editor-selecting] [data-section] :is(h1,h2,h3,p,img,button,a,[data-card],article) { cursor: crosshair; }
+/* Reserve real preview space for the inspector so it never blocks the element being selected. */
+html[data-visual-editor-selecting] [data-visual-editor-canvas] {
+  padding-top: 4.5rem;
+  padding-right: 24rem;
+}
+html[data-visual-editor-selecting][data-visual-editor-device="tablet"] [data-visual-editor-canvas] {
+  width: min(768px, calc(100vw - 26rem));
+  margin-left: auto;
+  margin-right: 24rem;
+  padding-right: 0;
+}
+html[data-visual-editor-selecting][data-visual-editor-device="mobile"] [data-visual-editor-canvas] {
+  width: min(390px, calc(100vw - 26rem));
+  margin-left: auto;
+  margin-right: 24rem;
+  padding-right: 0;
+}
+
 [data-visual-selected] {
   outline: 2px solid var(--primary) !important;
   outline-offset: 3px !important;
@@ -134,10 +153,43 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] [data-bento
 html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
+@media (max-width: 1023px) {
+  html[data-visual-editor-selecting] [data-visual-editor-canvas] {
+    padding-right: 0;
+    padding-bottom: 48vh;
+  }
+  html[data-visual-editor-selecting][data-visual-editor-device="tablet"] [data-visual-editor-canvas],
+  html[data-visual-editor-selecting][data-visual-editor-device="mobile"] [data-visual-editor-canvas] {
+    width: min(768px, 100%);
+    margin-inline: auto;
+  }
+  .visual-editor-panel {
+    top: auto;
+    left: .5rem;
+    right: .5rem;
+    bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem));
+    width: auto;
+    height: min(42vh, 23rem);
+    max-height: 42vh;
+  }
+}
 @media (max-width: 640px) {
-  .visual-editor-toolbar { flex-wrap: wrap; justify-content: center; border-radius: 1rem; }
+  html[data-visual-editor-selecting] [data-visual-editor-canvas] {
+    padding-top: 4rem;
+  }
+  .visual-editor-toolbar {
+    top: .5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 1rem;
+  }
   .visual-editor-toolbar button { min-height: 2.25rem; padding-inline: .55rem; }
-  .visual-editor-panel { top: 1rem; right: .5rem; bottom: 4.5rem; width: min(21rem, calc(100vw - 1rem)); }
+  .visual-editor-panel {
+    left: .5rem;
+    right: .5rem;
+    bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem));
+    width: auto;
+  }
 }
 
 .visual-editor-order {
