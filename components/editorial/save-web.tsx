@@ -231,7 +231,7 @@ export function SaveWeb() {
 
   async function act() {
     if (!view.enabled) return;
-    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave());
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave(), visualEdits.toSave());
     const page = savedPage(shown, locale, textChanges.get(), look);
     const preview = previewTokenFrom(window.location.search);
     const body = (sent: SavePictures | undefined) => saveBody(page, locale, preview, news, sent);
