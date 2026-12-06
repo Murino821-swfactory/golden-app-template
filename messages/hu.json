@@ -435,6 +435,7 @@
     "uploadImage": "Kép feltöltése",
     "uploaded": "Kép hozzáadva a kártyához.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Szülőkártya kiválasztása"
   }
 }
