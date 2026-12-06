@@ -435,6 +435,7 @@
     "uploadImage": "Importer une image",
     "uploaded": "Image ajoutée à la carte.",
     "uploading": "Preparing image…",
-    "verticalPadding": "Vertical padding"
+    "verticalPadding": "Vertical padding",
+    "selectCard": "Sélectionner la carte parente"
   }
 }
