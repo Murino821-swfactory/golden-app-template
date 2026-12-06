@@ -236,6 +236,169 @@
         "tryIt": {
           "description": "Leave out — the content call never sets this. true shows every visitor two buttons under the hero's action and under the features heading, Change image and Change texts, and a Change image key in every feature card, that change the page in their own browser only (the golden demo, where a visitor tries the page with their own hands). A customer's page never carries them.",
           "type": "boolean"
+        },
+        "visualEdits": {
+          "maxItems": 80,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "object",
+                "properties": {
+                  "section": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9-]{0,40}$"
+                  },
+                  "path": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "required": [
+                  "section",
+                  "path"
+                ]
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "fontSize": {
+                    "type": "integer",
+                    "minimum": 12,
+                    "maximum": 96
+                  },
+                  "fontWeight": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 900
+                  },
+                  "textAlign": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "center",
+                      "right"
+                    ]
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "backgroundColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "paddingBlock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 160
+                  },
+                  "paddingInline": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 160
+                  },
+                  "minHeight": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1400
+                  },
+                  "maxWidth": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 1600
+                  },
+                  "borderRadius": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 80
+                  },
+                  "shadow": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "soft",
+                      "strong"
+                    ]
+                  },
+                  "objectFit": {
+                    "type": "string",
+                    "enum": [
+                      "cover",
+                      "contain"
+                    ]
+                  },
+                  "objectPosition": {
+                    "type": "string",
+                    "enum": [
+                      "center",
+                      "top",
+                      "bottom",
+                      "left",
+                      "right"
+                    ]
+                  },
+                  "imageOverlay": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 80
+                  },
+                  "columns": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "aspectRatio": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "1/1",
+                      "4/3",
+                      "3/2",
+                      "16/9"
+                    ]
+                  }
+                }
+              },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "grid",
+                  "split",
+                  "bento",
+                  "carousel",
+                  "masonry"
+                ]
+              },
+              "sectionOrder": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "alt": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "href": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "src": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
         }
       },
       "required": [
@@ -1469,6 +1632,169 @@
               "tryIt": {
                 "description": "Leave out — the content call never sets this. true shows every visitor two buttons under the hero's action and under the features heading, Change image and Change texts, and a Change image key in every feature card, that change the page in their own browser only (the golden demo, where a visitor tries the page with their own hands). A customer's page never carries them.",
                 "type": "boolean"
+              },
+              "visualEdits": {
+                "maxItems": 80,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": "object",
+                      "properties": {
+                        "section": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-zA-Z0-9-]{0,40}$"
+                        },
+                        "path": {
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          }
+                        }
+                      },
+                      "required": [
+                        "section",
+                        "path"
+                      ]
+                    },
+                    "style": {
+                      "type": "object",
+                      "properties": {
+                        "fontSize": {
+                          "type": "integer",
+                          "minimum": 12,
+                          "maximum": 96
+                        },
+                        "fontWeight": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 900
+                        },
+                        "textAlign": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "color": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "backgroundColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paddingBlock": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 160
+                        },
+                        "paddingInline": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 160
+                        },
+                        "minHeight": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1400
+                        },
+                        "maxWidth": {
+                          "type": "integer",
+                          "minimum": 240,
+                          "maximum": 1600
+                        },
+                        "borderRadius": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "shadow": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "soft",
+                            "strong"
+                          ]
+                        },
+                        "objectFit": {
+                          "type": "string",
+                          "enum": [
+                            "cover",
+                            "contain"
+                          ]
+                        },
+                        "objectPosition": {
+                          "type": "string",
+                          "enum": [
+                            "center",
+                            "top",
+                            "bottom",
+                            "left",
+                            "right"
+                          ]
+                        },
+                        "imageOverlay": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "columns": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 4
+                        },
+                        "aspectRatio": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "1/1",
+                            "4/3",
+                            "3/2",
+                            "16/9"
+                          ]
+                        }
+                      }
+                    },
+                    "layout": {
+                      "type": "string",
+                      "enum": [
+                        "default",
+                        "grid",
+                        "split",
+                        "bento",
+                        "carousel",
+                        "masonry"
+                      ]
+                    },
+                    "sectionOrder": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "alt": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "href": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "src": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ]
+                }
               }
             },
             "required": [
