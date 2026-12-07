@@ -423,54 +423,54 @@ export function VisualEditor() {
 
   return (
     <>
-      <div data-visual-editor-ui className="visual-editor-toolbar" role="toolbar" aria-label={t("panelTitle")}>
-        <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={togglePageEditor}>
+      <div data-visual-editor-ui data-visual-editor-toolbar className="visual-editor-toolbar" role="toolbar" aria-label={t("panelTitle")}>
+        <button type="button" data-try="edit" className={active ? "is-active" : ""} aria-pressed={active} onClick={togglePageEditor}>
           <span aria-hidden>✦</span>{active ? t("selecting") : t("open")}
         </button>
-        <button type="button" disabled={!canChangeImage} onClick={changeImage}>
+        <button type="button" data-try="image" disabled={!canChangeImage} onClick={changeImage}>
           <ImageIcon aria-hidden className="size-4" />{tl("tryImage")}
         </button>
-        <button type="button" aria-pressed={textState.editing} className={textState.editing ? "is-active" : ""} onClick={toggleTextEditing}>
+        <button type="button" data-try="texts" aria-pressed={textState.editing} className={textState.editing ? "is-active" : ""} onClick={toggleTextEditing}>
           <PenLine aria-hidden className="size-4" />{textState.editing ? tl("tryTextsDone") : tl("tryTexts")}
         </button>
-        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="palette"]')?.click()}>
+        <button type="button" data-try="colour" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="palette"]')?.click()}>
           <Palette aria-hidden className="size-4" />{tc("changeColour")}
         </button>
-        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="button"]')?.click()}>
+        <button type="button" data-try="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="button"]')?.click()}>
           <MousePointerClick aria-hidden className="size-4" />{tc("changeButton")}
         </button>
-        <button type="button" onClick={() => brandInput.current?.click()}>
+        <button type="button" data-try="brand" onClick={() => brandInput.current?.click()}>
           <Stamp aria-hidden className="size-4" />{tl("tryBrand")}
         </button>
-        <input ref={brandInput} hidden type="file" accept={BRAND_ACCEPT} multiple aria-label={tl("tryBrand")}
+        <input ref={brandInput} data-try-input="brand" hidden type="file" accept={BRAND_ACCEPT} multiple aria-label={tl("tryBrand")}
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = "";
             if (files.length) void applyBrand(files);
           }}
         />
-        <button type="button" aria-pressed={arranging} className={arranging ? "is-active" : ""} onClick={toggleArrange}>
+        <button type="button" data-try="arrange" aria-pressed={arranging} className={arranging ? "is-active" : ""} onClick={toggleArrange}>
           <LayoutGrid aria-hidden className="size-4" />{arranging ? tl("tryArrangeDone") : tl("tryArrange")}
         </button>
-        <button type="button" disabled={gallery.photos.length >= GALLERY_MAX_PHOTOS} onClick={addPhotos}>
+        <button type="button" data-try="photos" disabled={gallery.photos.length >= GALLERY_MAX_PHOTOS} onClick={addPhotos}>
           <ImageIcon aria-hidden className="size-4" />{tl("galleryAdd")}
         </button>
         <span className="visual-editor-divider" />
-        <button type="button" onClick={() => saveRequest.ask()}>{t("save")}</button>
+        <button type="button" data-try="save" onClick={() => saveRequest.ask()}>{t("save")}</button>
         <button type="button" disabled={!past.length} aria-label={t("undo")} onClick={undo}>↶</button>
         <button type="button" disabled={!future.length} aria-label={t("redo")} onClick={redo}>↷</button>
         <span className="visual-editor-divider" />
         {DEVICES.map((item) => (
-          <button key={item} type="button" className={device === item ? "is-current" : ""} aria-pressed={device === item} onClick={() => setDevice(item)}>
+          <button key={item} type="button" data-try-device={item} className={device === item ? "is-current" : ""} aria-pressed={device === item} onClick={() => setDevice(item)}>
             {t(item)}
           </button>
         ))}
         {notice && !active && <span className="visual-editor-toolbar-note" role="status">{notice}</span>}
-        {active && <button type="button" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
+        {active && <button type="button" data-try="done" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
       </div>
 
       {active && (
-        <aside data-visual-editor-ui className="visual-editor-panel" aria-label={t("panelTitle")}>
+        <aside data-visual-editor-ui data-visual-editor-panel className="visual-editor-panel" aria-label={t("panelTitle")}>
           <div className="visual-editor-panel-head">
             <div><p>{t("panelEyebrow")}</p><h2>{selection ? t(selection.kind) : t("panelTitle")}</h2></div>
             <button type="button" aria-label={t("close")} onClick={closeEditor}>×</button>

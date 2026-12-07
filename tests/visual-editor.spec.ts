@@ -1,4 +1,45 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+import { config } from "../lib/prototype-config";
+
+const TRY = config.patterns.landing?.tryIt === true;
+
+function overlaps(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box!;
+}
+
+// The CI of PR #156 found the toolbar fixed over the header below 1024px: the header's colour,
+// menu and sign-in could not be pressed on a phone (header.spec.ts, shared-header.spec.ts).
+for (const width of [390, 768, 1023, 1440]) {
+  test(`at ${width}px the editor's toolbar and panel leave the header free`, async ({ page }) => {
+    test.skip(!TRY, "The visual editor is enabled only in the Golden Demo config");
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./");
+    const toolbar = page.locator("[data-visual-editor-toolbar]");
+    const header = page.getByRole("banner");
+    expect(overlaps(await boxOf(toolbar), await boxOf(header))).toBe(false);
+
+    await toolbar.locator("[data-try='edit']").click();
+    const panel = page.locator("[data-visual-editor-panel]");
+    await expect(panel).toBeVisible();
+    expect(overlaps(await boxOf(panel), await boxOf(header))).toBe(false);
+    expect(overlaps(await boxOf(panel), await boxOf(toolbar))).toBe(false);
+    // The header still answers while the editor is open.
+    if (width < 1024) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    } else {
+      const scheme = await page.locator("html").getAttribute("data-scheme");
+      await header.locator("[data-shared-control='palette']").click();
+      await expect(page.locator("html")).not.toHaveAttribute("data-scheme", scheme ?? "");
+    }
+  });
+}
 
 test("Golden Demo exposes the visual editor and responsive preview controls", async ({ page }) => {
   await page.goto("/");

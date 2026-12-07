@@ -1,10 +1,19 @@
 /* The editor is a local preview tool: no generated source and no AI call. */
+/* The toolbar stands at the foot of the window at every width, above the idea chat's launcher,
+   and the panel stands above the toolbar: neither may lie over the sticky header, whose colour,
+   menu and sign-in stay pressable while the editor is open (PR #156's CI: below 1024px the
+   toolbar stood at the top, over the header). */
+:root {
+  --visual-editor-toolbar-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
+  --visual-editor-toolbar-height: 3.4rem;
+  --visual-editor-panel-bottom: calc(var(--visual-editor-toolbar-bottom) + var(--visual-editor-toolbar-height) + .5rem);
+}
 .visual-editor-toolbar {
   position: fixed;
   z-index: 90;
   left: 50%;
   top: auto;
-  bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
+  bottom: var(--visual-editor-toolbar-bottom);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -57,7 +66,7 @@
   z-index: 89;
   top: 5.5rem;
   right: 1rem;
-  bottom: 5rem;
+  bottom: var(--visual-editor-panel-bottom);
   width: min(22rem, calc(100vw - 2rem));
   overflow: auto;
   padding: 1rem;
@@ -163,13 +172,8 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
 }
 @media (max-width: 1023px) {
   html[data-visual-editor-selecting] [data-visual-editor-canvas] {
-    padding-top: 4rem;
     padding-right: 0;
     padding-bottom: 48vh;
-  }
-  .visual-editor-toolbar {
-    top: .5rem;
-    bottom: auto;
   }
   html[data-visual-editor-selecting][data-visual-editor-device="tablet"] [data-visual-editor-canvas],
   html[data-visual-editor-selecting][data-visual-editor-device="mobile"] [data-visual-editor-canvas] {
@@ -180,18 +184,14 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
     top: auto;
     left: .5rem;
     right: .5rem;
-    bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem));
+    bottom: var(--visual-editor-panel-bottom);
     width: auto;
     height: min(42vh, 23rem);
-    max-height: 42vh;
+    max-height: calc(100vh - var(--visual-editor-panel-bottom) - 6rem);
   }
 }
 @media (max-width: 640px) {
-  html[data-visual-editor-selecting] [data-visual-editor-canvas] {
-    padding-top: 4rem;
-  }
   .visual-editor-toolbar {
-    top: .5rem;
     flex-wrap: nowrap;
     justify-content: flex-start;
     border-radius: 1rem;
@@ -200,7 +200,6 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
   .visual-editor-panel {
     left: .5rem;
     right: .5rem;
-    bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem));
     width: auto;
   }
 }
