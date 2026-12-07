@@ -1,0 +1,55 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+
+/**
+ * The golden demo's controls since 2026-12-07 (PR #156): one floating toolbar, the visual editor
+ * (`components/editorial/visual-editor.tsx`). It replaced the hero's control pad, the two bars
+ * under the hero and the features heading, each feature card's own "Change image" key and the
+ * dock of "Change texts". Its keys carry the old `data-try` names, so the suites ask for them the
+ * same way: `editorKey(page, "texts")`.
+ *
+ * What a card's own key did, the editor does on a selection: "Edit page", a click on the card,
+ * then the toolbar's "Change image" (`selectInEditor`).
+ */
+export const TOOLBAR = "[data-visual-editor-toolbar]";
+export const PANEL = "[data-visual-editor-panel]";
+
+export type EditorKey = "edit" | "image" | "texts" | "colour" | "button" | "brand" | "arrange" | "photos" | "save" | "done";
+
+export function editorKey(page: Page, key: EditorKey): Locator {
+  return page.locator(`${TOOLBAR} button[data-try='${key}']`);
+}
+
+/** The line under the keys: what the last key did, or what the real function does on the visitor's own page. */
+export function editorHint(page: Page): Locator {
+  return page.locator(`${TOOLBAR} [data-try-hint]`);
+}
+
+/** "My brand"'s file input (the toolbar's key opens it). */
+export function brandInput(page: Page): Locator {
+  return page.locator(`${TOOLBAR} input[data-try-input='brand']`);
+}
+
+/** Opens the editor ("Edit page") if it is not open, and selects what `target` points at. */
+export async function selectInEditor(page: Page, target: Locator): Promise<void> {
+  const edit = editorKey(page, "edit");
+  if ((await edit.getAttribute("aria-pressed")) !== "true") await edit.click();
+  await expect(edit).toHaveAttribute("aria-pressed", "true");
+  // On a phone the sticky header covers the top of the window, and the open panel and the toolbar
+  // its lower part: a visitor scrolls what they want into the band between and taps it. The test
+  // does the same — the element's top just under the header, a real click near its top left
+  // corner (Playwright would centre it, under the panel).
+  await target.evaluate((el) => {
+    const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    window.scrollBy(0, el.getBoundingClientRect().top - header - 12);
+  });
+  const box = (await target.boundingBox())!;
+  await page.mouse.click(box.x + 6, box.y + 6);
+  await expect(page.locator(PANEL)).toBeVisible();
+}
+
+/** Closes the editor's selection mode, so a click on the page acts again. */
+export async function closeEditor(page: Page): Promise<void> {
+  const done = editorKey(page, "done");
+  if (await done.count()) await done.click();
+  await expect(editorKey(page, "edit")).toHaveAttribute("aria-pressed", "false");
+}

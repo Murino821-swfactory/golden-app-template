@@ -41,17 +41,30 @@ for (const width of [390, 768, 1023, 1440]) {
   });
 }
 
-// The funnel's one way on, "Save this web", stands at the foot of a phone's first screen: the
-// toolbar must not lie over it, nor over the idea chat's launcher.
-test("on a phone the toolbar leaves the hero's Save this web and the idea chat's launcher free", async ({ page }) => {
-  test.skip(!TRY, "The visual editor is enabled only in the Golden Demo config");
-  await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto("./");
-  const toolbar = await boxOf(page.locator("[data-visual-editor-toolbar]"));
-  expect(overlaps(toolbar, await boxOf(page.locator("[data-save-web]")))).toBe(false);
-  expect(overlaps(toolbar, await boxOf(page.locator("[data-idea-launcher]")))).toBe(false);
-  expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(664);
-});
+// The funnel's one way on, "Save this web", stands low in the first screen — at its foot on a phone
+// and on a laptop's 720px: the toolbar must not lie over it, nor over the idea chat's launcher.
+for (const [width, height] of [[390, 664], [390, 844], [768, 1024], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]] as const) {
+  test(`at ${width}×${height} the toolbar leaves the hero's Save this web and the idea chat's launcher free`, async ({ page }) => {
+    test.skip(!TRY, "The visual editor is enabled only in the Golden Demo config");
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const action = page.locator("[data-save-web]");
+    // The hero's copy enters on load (`editorial-enter`): measure where it comes to rest.
+    await expect(action).toHaveCSS("opacity", "1");
+    const toolbar = await boxOf(page.locator("[data-visual-editor-toolbar]"));
+    expect(overlaps(toolbar, await boxOf(action))).toBe(false);
+    expect(overlaps(toolbar, await boxOf(page.locator("[data-idea-launcher]")))).toBe(false);
+    expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(height);
+    expect(toolbar.x).toBeGreaterThanOrEqual(0);
+    // While the hero is arranged its sectors carry handles and stand a little lower: the action is
+    // still free to be dragged (tests/hero-arrange.spec.ts).
+    if (width >= 768) {
+      await page.locator("[data-visual-editor-toolbar] button[data-try='arrange']").click();
+      await expect(page.locator("html")).toHaveAttribute("data-hero-arranging", "");
+      expect(overlaps(await boxOf(page.locator("[data-visual-editor-toolbar]")), await boxOf(page.locator("[data-hero-sector='action']")))).toBe(false);
+    }
+  });
+}
 
 test("Golden Demo exposes the visual editor and responsive preview controls", async ({ page }) => {
   await page.goto("/");
@@ -60,9 +73,12 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
   await expect(toolbar).toBeVisible();
   await expect(toolbar).toHaveCount(1);
   await expect(toolbar.getByRole("button", { name: "Edit page" })).toBeVisible();
-  for (const label of ["Change image", "Change texts", "Change colour", "Change button", "My brand", "Arrange", "Add photos", "Save web", "Desktop", "Tablet", "Mobile"]) {
+  for (const label of ["Change image", "Change texts", "Change colour", "Change button", "My brand", "Add photos", "Save web", "Desktop", "Tablet", "Mobile"]) {
     await expect(toolbar.getByRole("button", { name: label })).toBeVisible();
   }
+  // "Arrange" drags the hero's sectors with a mouse on a wide window: not on a phone (2026-12-03).
+  if (page.viewportSize()!.width >= 768) await expect(toolbar.getByRole("button", { name: "Arrange" })).toBeVisible();
+  else await expect(toolbar.getByRole("button", { name: "Arrange" })).toBeHidden();
   await expect(page.locator("[data-try-pad], [data-hero-try], [data-try-bar], [data-try-dock]")).toHaveCount(0);
 
   await toolbar.getByRole("button", { name: "Edit page" }).click();

@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { heroFilm } from "../lib/hero-film";
 import { config, landingPresentation } from "../lib/prototype-config";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
+import { editorKey } from "./visual-editor-keys";
 
 /**
  * The veil over the hero's picture, on or off (founder, 2026-11-26: "a configuration that turns
@@ -179,7 +180,7 @@ test.describe("the image veil — the hero's picture", () => {
   test("off, a bright business scene shows in its own colours too", async ({ page }) => {
     await openWith(page, { imageVeil: "off" });
     const hero = page.locator('[data-section="hero"]');
-    await hero.locator("[data-hero-try] button[data-try='image']").click();
+    await editorKey(page, "image").click();
     await expect(hero.locator("[data-hero-film]")).toHaveAttribute("data-hero-bright", "");
     expectClear(await veilStops(page));
   });

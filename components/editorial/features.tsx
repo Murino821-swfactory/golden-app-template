@@ -4,7 +4,8 @@ import { type CSSProperties, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useContent } from "@/hooks/use-content";
 import { bentoSpan, initialCardLoop, type CardLoopName } from "@/lib/editorial";
-import { GALLERY_ACCEPT, galleryStore, useGallery } from "@/lib/gallery";
+import { GALLERY_ACCEPT, GALLERY_MAX_PHOTOS, galleryStore, useGallery } from "@/lib/gallery";
+import { editorNote } from "@/lib/editor-note";
 import { readPhotos } from "@/lib/gallery-photo";
 import { ICONS } from "@/lib/icons";
 import { config } from "@/lib/prototype-config";
@@ -70,11 +71,15 @@ export function FeaturesSection() {
 
   // The shared toolbar opens the hidden gallery input; drop-to-card remains available on the canvas.
   const gallery = useGallery();
+  // How it went is said on the line beside the editor's keys (`lib/editor-note.ts`).
   const put = async (files: File[], to: number | "tiles") => {
     if (files.length === 0) return;
-    const { photos } = await readPhotos(to === "tiles" ? files : files.slice(0, 1));
-    if (to === "tiles") galleryStore.add(photos);
+    editorNote.set(tl("galleryWorking"));
+    const { photos, failed } = await readPhotos(to === "tiles" ? files : files.slice(0, 1));
+    let refused = 0;
+    if (to === "tiles") refused = galleryStore.add(photos);
     else if (photos[0]) galleryStore.setCard(to, photos[0]);
+    editorNote.set(failed > 0 ? tl("galleryFailed") : refused > 0 ? tl("galleryFull", { max: GALLERY_MAX_PHOTOS }) : tl("galleryHint"));
   };
   const carriesFiles = (event: DragEvent) => tryIt && Array.from(event.dataTransfer.types).includes("Files");
   const number = (n: number) => String(n).padStart(2, "0");

@@ -13,6 +13,7 @@ import { tryPictures } from "@/lib/try-pictures";
 import { saveRequest } from "@/lib/save-web";
 import { readPhotos } from "@/lib/gallery-photo";
 import { textEdit } from "@/lib/text-edit";
+import { editorNote } from "@/lib/editor-note";
 import {
   resolveVisualTarget,
   visualEdits,
@@ -108,7 +109,7 @@ function describeSelection(element: HTMLElement): Selection | null {
 
 function pickElement(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
-  if (target.closest("[data-visual-editor-ui], [data-try-bar], [data-try-key], [data-try-dock], [data-pattern='map-base'], [role='dialog']")) return null;
+  if (target.closest("[data-visual-editor-ui], [data-pattern='map-base'], [role='dialog'], input, select, textarea")) return null;
   const section = target.closest<HTMLElement>("[data-section]");
   if (!section) return null;
   const candidate = target.closest<HTMLElement>("img, button, a, h1, h2, h3, h4, h5, h6, p, span, strong, em, small, blockquote, [data-card], article");
@@ -122,7 +123,8 @@ export function VisualEditor() {
   const [active, setActive] = useState(false);
   const [device, setDevice] = useState<Device>("desktop");
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [notice, setNotice] = useState("");
+  const notice = useSyncExternalStore(editorNote.subscribe, editorNote.get, () => "");
+  const setNotice = editorNote.set;
   const [past, setPast] = useState<VisualEdit[][]>([]);
   const [future, setFuture] = useState<VisualEdit[][]>([]);
   const [hrefDraft, setHrefDraft] = useState("");
@@ -167,7 +169,10 @@ export function VisualEditor() {
 
   useEffect(() => {
     const click = (event: MouseEvent) => {
-      if (!active) return;
+      // Only the visitor's own click selects. A key that presses another element for them — the
+      // gallery's hidden file input (`openGalleryPicker`), the header's palette — must act: taken
+      // for a selection, its default (the file chooser) was cancelled.
+      if (!active || !event.isTrusted) return;
       const element = pickElement(event.target);
       if (!element) return;
       event.preventDefault();
@@ -289,6 +294,8 @@ export function VisualEditor() {
     heroArrange.stop();
     closeEditor();
     textEdit.toggle(origin);
+    // What the real function does on the visitor's own page (the copy rewrite), as the pad said.
+    setNotice(tl("tryTextsHint"));
   }
 
   function toggleArrange() {
@@ -465,7 +472,7 @@ export function VisualEditor() {
             {t(item)}
           </button>
         ))}
-        {notice && !active && <span className="visual-editor-toolbar-note" role="status">{notice}</span>}
+        {notice && !active && <span data-try-hint className="visual-editor-toolbar-note" role="status">{notice}</span>}
         {active && <button type="button" data-try="done" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
       </div>
 

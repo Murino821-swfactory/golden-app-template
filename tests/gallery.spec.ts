@@ -3,12 +3,16 @@ import { initialCardLoop } from "../lib/editorial";
 import { GALLERY_EDGE, GALLERY_MAX_PHOTOS } from "../lib/gallery";
 import { config, landingPresentation } from "../lib/prototype-config";
 import { formatLabel, uiCopy } from "./ui-copy";
+import { PANEL, closeEditor, editorHint, editorKey, selectInEditor } from "./visual-editor-keys";
 
 /**
  * The gallery on the golden demo's features section (founder, 2026-12-03): every card takes the
  * customer's own photo above its words, "Add photos" adds tiles after the cards, and all of it
  * happens in this browser until the web is saved — no request while the visitor tries the page.
+ * Since 2026-12-07 the keys are the visual editor's (PR #156): a card selected in the editor takes,
+ * changes and gives up its photo in the panel; "Add photos" is a key of the toolbar.
  */
+const editor = uiCopy.visualEditor!;
 
 const sections: readonly string[] = config.patterns.landing?.sections ?? [];
 const TRY = config.patterns.landing?.tryIt === true && landingPresentation(config) === "editorial" && sections.includes("features");
@@ -56,18 +60,16 @@ test.describe("the features section is a gallery of the customer's own photos", 
     const features = page.locator('[data-section="features"]');
     const cards = features.locator("[data-bento] > li");
     const count = await cards.count();
-    const key = (i: number) => cards.nth(i).locator("button[data-try='photo']");
+    const panel = page.locator(PANEL);
+    const upload = panel.getByRole("button", { name: editor.uploadImage! });
+    const remove = panel.getByRole("button", { name: copy.galleryRemove! });
 
-    // One key in every card, a touch target, each saying which card it fills.
-    await expect(cards.locator("button[data-try='photo']")).toHaveCount(count);
-    const names = await cards.locator("button[data-try='photo']").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""));
-    expect(new Set(names).size).toBe(count);
-    for (let i = 0; i < count; i++) {
-      await expect(key(i)).toHaveText(copy.galleryInsert!);
-      expect((await key(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    }
-
-    await choose(page, () => key(0).click(), [await photo(page, "shop.jpg")]);
+    // No key on the cards themselves: the first card is selected in the editor, and the panel takes it.
+    await expect(cards.locator("button")).toHaveCount(0);
+    await selectInEditor(page, cards.nth(0).locator("h3"));
+    await panel.getByRole("button", { name: editor.selectCard! }).click();
+    await expect(remove).toHaveCount(0);
+    await choose(page, () => upload.click(), [await photo(page, "shop.jpg")]);
     const first = cards.nth(0);
     const img = first.locator("img[data-card-photo]");
     await expect(img).toBeVisible();
@@ -82,31 +84,31 @@ test.describe("the features section is a gallery of the customer's own photos", 
     const photoBox = (await img.boundingBox())!;
     const titleBox = (await first.locator("h3").boundingBox())!;
     expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y + 1);
-    // With a photo the card's keys change it or take it away; the library's picture would be hidden.
-    await expect(key(0)).toHaveText(copy.galleryChange!);
-    await expect(first.locator("button[data-try='image']")).toHaveCount(0);
-    await expect(first.locator("button[data-try='photo-remove']")).toHaveText(copy.galleryRemove!);
-    // No other card changed.
+    // With a photo the card can give it up; no other card changed.
+    await expect(remove).toHaveCount(1);
     for (let i = 1; i < count; i++) await expect(cards.nth(i).locator("img[data-card-photo]")).toHaveCount(0);
 
-    // Changed: the new photo takes the card.
+    // Changed: the toolbar's "Change image" on a card with a photo asks for a new photo — the
+    // library's picture would stand hidden under it.
     const before = await img.getAttribute("src");
-    await choose(page, () => key(0).click(), [await photo(page, "door.jpg", "#a52")]);
+    await choose(page, () => editorKey(page, "image").click(), [await photo(page, "door.jpg", "#a52")]);
     await expect(img).not.toHaveAttribute("src", before!);
+    await expect(first.locator("[data-card-light]")).toHaveCount(0);
 
     // Taken away: the card is as it was, with its own light.
-    await first.locator("button[data-try='photo-remove']").click();
+    await remove.click();
     await expect(first.locator("img[data-card-photo]")).toHaveCount(0);
     await expect(first).not.toHaveAttribute("data-photo", /.*/);
     await expect(first.locator("[data-card-light]")).toHaveAttribute("data-loop", initialCardLoop(0)!);
-    await expect(key(0)).toHaveText(copy.galleryInsert!);
+    await closeEditor(page);
     expect(api).toEqual([]);
   });
 
   test("\"Add photos\" adds tiles after the cards, up to the limit, and a tile can be taken away", async ({ page }) => {
     const features = page.locator('[data-section="features"]');
-    const add = features.locator("[data-try-bar] button[data-try='photos']");
+    const add = editorKey(page, "photos");
     await expect(add).toHaveText(copy.galleryAdd!);
+    expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const tiles = features.locator("ul[data-gallery] > li[data-gallery-photo]");
     await expect(tiles).toHaveCount(0);
 
@@ -115,34 +117,35 @@ test.describe("the features section is a gallery of the customer's own photos", 
     await expect(tiles.first().locator("img")).toHaveAttribute("src", /^blob:/);
     // The cards stay the cards: the tiles are a list of their own after them.
     await expect(features.locator("[data-bento] > li")).toHaveCount(config.content[config.defaultLocale]!.landing!.features!.length);
-    const hint = features.locator("[data-try-bar] [data-try-hint]");
+    const hint = editorHint(page);
     await expect(hint).toHaveText(copy.galleryHint!);
 
-    // The list ends on a tile that adds more.
-    const more = features.locator("ul[data-gallery] button[data-try='photos']");
-    await expect(more).toHaveText(copy.galleryAdd!);
+    // Up to the limit: what does not fit is said, and the key rests until a tile goes.
     const many = await Promise.all(Array.from({ length: GALLERY_MAX_PHOTOS }, (_, i) => photo(page, `p${i}.jpg`)));
-    await choose(page, () => more.click(), many);
+    await choose(page, () => add.click(), many);
     await expect(tiles).toHaveCount(GALLERY_MAX_PHOTOS);
     await expect(hint).toHaveText(formatLabel(copy.galleryFull!, { max: GALLERY_MAX_PHOTOS }));
-    await expect(more).toHaveCount(0);
+    await expect(add).toBeDisabled();
 
-    await tiles.first().locator("button[data-try='photo-remove']").click();
+    // A tile selected in the editor is taken away in the panel.
+    await selectInEditor(page, tiles.first().locator("img"));
+    await page.locator(PANEL).getByRole("button", { name: copy.galleryRemove! }).click();
     await expect(tiles).toHaveCount(GALLERY_MAX_PHOTOS - 1);
-    await expect(more).toHaveCount(1);
+    await closeEditor(page);
+    await expect(add).toBeEnabled();
 
     // The section's contract holds: one heading, and no svg for any of it.
     await expect(features.locator("h2")).toHaveCount(1);
-    await expect(features.locator("[data-try-bar] svg, ul[data-gallery] svg")).toHaveCount(0);
+    await expect(features.locator("ul[data-gallery] svg")).toHaveCount(0);
     expect(api).toEqual([]);
   });
 
   test("a file that is not a photo is said so, and nothing changes", async ({ page }) => {
     const features = page.locator('[data-section="features"]');
-    await choose(page, () => features.locator("[data-try-bar] button[data-try='photos']").click(), [
+    await choose(page, () => editorKey(page, "photos").click(), [
       { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") },
     ]);
-    await expect(features.locator("[data-try-bar] [data-try-hint]")).toHaveText(copy.galleryFailed!);
+    await expect(editorHint(page)).toHaveText(copy.galleryFailed!);
     await expect(features.locator("ul[data-gallery]")).toHaveCount(0);
   });
 

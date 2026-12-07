@@ -1,12 +1,19 @@
 /* The editor is a local preview tool: no generated source and no AI call. */
-/* The toolbar stands at the foot of the window at every width, above the idea chat's launcher,
-   and the panel stands above the toolbar: neither may lie over the sticky header, whose colour,
-   menu and sign-in stay pressable while the editor is open (the visual editor PR's CI: below 1024px the
-   toolbar stood at the top, over the header). */
+/* The toolbar stands at the window's foot at every width, in line with the idea chat's launcher
+   (bottom-4 right-4, sm:bottom-6 sm:right-6, size-12) and short of it, and the panel stands above
+   the toolbar: neither may lie over the sticky header, whose colour, menu and sign-in stay
+   pressable while the editor is open (the visual editor PR's CI: below 1024px the toolbar stood
+   at the top, over the header). As low as it can go, so the hero's "Save this web" stays free on
+   a laptop's 720px too (tests/visual-editor.spec.ts). */
 :root {
-  --visual-editor-toolbar-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
-  --visual-editor-toolbar-height: 3.4rem;
+  --visual-editor-toolbar-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  --visual-editor-toolbar-height: 3.5rem;
   --visual-editor-panel-bottom: calc(var(--visual-editor-toolbar-bottom) + var(--visual-editor-toolbar-height) + .5rem);
+}
+/* The toolbar never leaves the window, so the page ends with room for it: the footer's last line
+   scrolls clear of it (the editor sets data-visual-editor-device on <html> while it is mounted). */
+html[data-visual-editor-device] body {
+  padding-bottom: var(--visual-editor-panel-bottom);
 }
 .visual-editor-toolbar {
   position: fixed;
@@ -19,11 +26,12 @@
   align-items: center;
   flex-wrap: nowrap;
   gap: .15rem;
-  max-width: calc(100vw - 1rem);
+  /* Centred, and as far from either edge as the launcher takes on its own (1.5rem + 3rem + 1rem). */
+  max-width: calc(100vw - 11rem);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: .4rem;
+  padding: .3rem;
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   border-radius: 999px;
   background: color-mix(in oklab, var(--background) 92%, transparent);
@@ -33,12 +41,13 @@
   font-size: .7rem;
 }
 .visual-editor-toolbar::-webkit-scrollbar { display: none; }
+/* Touch targets, as every try-it key was (44px). */
 .visual-editor-toolbar button {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: .35rem;
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   padding: 0 .6rem;
   border-radius: 999px;
   white-space: nowrap;
@@ -205,12 +214,18 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
     justify-content: flex-start;
     border-radius: 1rem;
   }
-  .visual-editor-toolbar button { min-height: 2.25rem; padding-inline: .5rem; }
+  .visual-editor-toolbar button { padding-inline: .5rem; }
   .visual-editor-panel {
     left: .5rem;
     right: .5rem;
     width: auto;
   }
+}
+
+/* "Arrange" moves the hero's sectors with a mouse on a wide window (hero-arrange.tsx): a phone or
+   a narrow tablet does not show it, as the control pad did not (founder, 2026-12-03). */
+@media (max-width: 767px) {
+  .visual-editor-toolbar button[data-try="arrange"] { display: none; }
 }
 
 .visual-editor-order {
