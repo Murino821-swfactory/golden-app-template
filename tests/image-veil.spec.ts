@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { heroFilm } from "../lib/hero-film";
 import { config, landingPresentation } from "../lib/prototype-config";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
-import { editorKey } from "./visual-editor-keys";
+import { GOLDEN, editorKey, looks } from "./visual-editor-keys";
 
 /**
  * The veil over the hero's picture, on or off (founder, 2026-11-26: "a configuration that turns
@@ -24,12 +24,14 @@ const PICTURE =
 /** Where the fade into the page starts when the veil is off — the AI hero image's strip. */
 const FADE_START = 80;
 
-function control(page: Page) {
-  return page.getByRole("banner").locator('[data-shared-control="veil"]');
+/** The veil's and the transparency's controls: the header's, or on the golden demo the editor's
+ * "Look" panel's (2026-12-07, founder: one place for the page's look) — the same switchers. */
+async function control(page: Page) {
+  return (await looks(page)).locator('[data-shared-control="veil"]');
 }
 
-function transparency(page: Page) {
-  return page.getByRole("banner").locator('[data-shared-control="image"]');
+async function transparency(page: Page) {
+  return (await looks(page)).locator('[data-shared-control="image"]');
 }
 
 function stateName(state: Veil): string {
@@ -78,13 +80,12 @@ test.describe("the image veil — the header", () => {
 
   test("is one button in the header, right after the transparency's", async ({ page }) => {
     await page.goto("./");
-    await expect(control(page)).toHaveCount(1);
-    await expect(control(page)).toBeVisible();
-    const box = (await control(page).boundingBox())!;
+    await expect(await control(page)).toHaveCount(1);
+    await expect(await control(page)).toBeVisible();
+    const box = (await (await control(page)).boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    const order = await page
-      .getByRole("banner")
+    const order = await (await looks(page))
       .locator("[data-shared-control]")
       .evaluateAll((els) => els.filter((el) => (el as HTMLElement).offsetParent !== null).map((el) => el.getAttribute("data-shared-control")));
     expect(order.indexOf("veil")).toBe(order.indexOf("image") + 1);
@@ -93,18 +94,18 @@ test.describe("the image veil — the header", () => {
 
   test("one click turns it off, the next on again, and its name says the state on screen", async ({ page }) => {
     await page.goto("./");
-    await expect(control(page)).toHaveAttribute("aria-label", labelFor("on"));
-    await control(page).click();
+    await expect(await control(page)).toHaveAttribute("aria-label", labelFor("on"));
+    await (await control(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "off");
-    await expect(control(page)).toHaveAttribute("aria-label", labelFor("off"));
-    await control(page).click();
+    await expect(await control(page)).toHaveAttribute("aria-label", labelFor("off"));
+    await (await control(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "on");
-    await expect(control(page)).toHaveAttribute("aria-label", labelFor("on"));
+    await expect(await control(page)).toHaveAttribute("aria-label", labelFor("on"));
   });
 
   test("the choice survives a reload and is in place before the header is parsed", async ({ page }) => {
     await page.goto("./");
-    await control(page).click();
+    await (await control(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "off");
 
     // Records the attribute at the moment the parser inserts the <header>, before React runs:
@@ -125,7 +126,7 @@ test.describe("the image veil — the header", () => {
 
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "off");
     expect(await page.evaluate(() => (window as unknown as { __veilAtHeader: string }).__veilAtHeader)).toBe("off");
-    await expect(control(page)).toHaveAttribute("aria-label", labelFor("off"));
+    await expect(await control(page)).toHaveAttribute("aria-label", labelFor("off"));
   });
 
   test("an unknown stored state falls back to on", async ({ page }) => {
@@ -135,13 +136,13 @@ test.describe("the image veil — the header", () => {
 
   test("neither control moves the other: the veil and the transparency are stored apart", async ({ page }) => {
     await page.goto("./");
-    await transparency(page).click();
-    await transparency(page).click();
+    await (await transparency(page)).click();
+    await (await transparency(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-transparency", "20");
-    await control(page).click();
+    await (await control(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "off");
     await expect(page.locator("html")).toHaveAttribute("data-image-transparency", "20");
-    await transparency(page).click();
+    await (await transparency(page)).click();
     await expect(page.locator("html")).toHaveAttribute("data-image-transparency", "30");
     await expect(page.locator("html")).toHaveAttribute("data-image-veil", "off");
     expect(await page.evaluate(() => [localStorage.getItem("imageVeil"), localStorage.getItem("imageTransparency")])).toEqual(["off", "30"]);
@@ -208,9 +209,14 @@ test.describe("the image veil — at 390px", () => {
 
   test("it lives in the menu, after the transparency, and toggles from there", async ({ page }) => {
     await page.goto("./");
-    await expect(control(page)).toBeHidden();
-    await page.getByRole("button", { name: uiCopy.common.openMenu! }).click();
-    const dialog = page.getByRole("dialog", { name: uiCopy.common.menu! });
+    await expect(page.getByRole("banner").locator('[data-shared-control="veil"]')).toBeHidden();
+    // On the golden demo the rows are the editor's "Look" panel's, not the menu's (2026-12-07).
+    let dialog;
+    if (GOLDEN) dialog = await looks(page);
+    else {
+      await page.getByRole("button", { name: uiCopy.common.openMenu! }).click();
+      dialog = page.getByRole("dialog", { name: uiCopy.common.menu! });
+    }
     const row = dialog.getByRole("button", { name: labelPrefix(uiCopy.common.changeImageVeilLabel!.split("{name}")[0]!) });
     await expect(row).toBeVisible();
     await expect(row).toContainText(uiCopy.common.imageVeil!);

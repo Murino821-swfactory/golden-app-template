@@ -17,7 +17,7 @@ import {
 } from "../lib/hero-film";
 import { CARD_LOOPS, MOTION_SMALL_QUERY, changeCardLoop, initialCardLoop, motionLoop, nextCardLoop, type CardLoopName } from "../lib/editorial";
 import en from "../messages/en.json";
-import { TOOLBAR, closeEditor, editorHint, editorKey, selectInEditor } from "./visual-editor-keys";
+import { TOOLBAR, closeEditor, editorHint, editorKey, looks, selectInEditor } from "./visual-editor-keys";
 
 /**
  * The hero film (T-460, 2026-11-17, after the cinematic landings of wismeo and PropCheck): real
@@ -477,7 +477,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     expect(api).toEqual([]);
   });
 
-  test("the editor's toolbar: picture, words, colour, the action's look, the visitor's brand and the rest as touch keys at the window's foot, in reach before any scroll", async ({ page }, info) => {
+  test("the editor's toolbar: picture, words, the page's look, the visitor's brand and the rest as touch keys at the window's foot, in reach before any scroll", async ({ page }, info) => {
     test.skip(!TRY, "no try-it buttons in this config");
     await page.goto("./");
     const hero = page.locator('[data-section="hero"]');
@@ -490,15 +490,16 @@ test.describe("hero film — the visitor changes the page with their own hands",
     const keys = toolbar.locator("button[data-try]:visible");
     const arrange = info.project.name === "mobile" ? [] : ["arrange"];
     expect(await keys.evaluateAll((els) => els.map((el) => el.getAttribute("data-try")))).toEqual(
-      ["edit", "image", "texts", "colour", "button", "brand", ...arrange, "photos", "save"]
+      ["edit", "image", "texts", "look", "brand", ...arrange, "photos", "save"]
     );
     for (const box of await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
     // In reach before any scroll: the toolbar stands inside the first screen.
     const box = (await toolbar.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-    // The colour key steps the page's palette — the header's own "Change colour".
+    // The "Look" key opens the page's looks (2026-12-07: they left the header) — its colour row steps
+    // the page's palette.
     const before = await page.locator("html").getAttribute("data-scheme");
-    await editorKey(page, "colour").click();
+    await (await looks(page)).locator('[data-shared-control="palette"]').click();
     await expect(page.locator("html")).not.toHaveAttribute("data-scheme", before!);
     // Keys, not links: the toolbar carries none and the hero keeps its one action.
     await expect(toolbar.locator("a")).toHaveCount(0);

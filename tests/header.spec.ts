@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { COLOR_SCHEME_IDS, PALETTES, nextSchemeId, rolesFor } from "@tokenwise/shared-ui/theming";
 import { LOCALES, config } from "../lib/prototype-config";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
+import { GOLDEN, looks } from "./visual-editor-keys";
 
 /**
  * The header is the only chrome every prototype shows on every page, so it is also the
@@ -18,8 +19,10 @@ import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 
 const START = config.theme.colorScheme;
 
-function changeColour(page: Page) {
-  return page.getByRole("banner").getByRole("button", { name: labelPrefix(uiCopy.common.changeColour!) });
+/** "Change colour": the header's, or on the golden demo the editor's "Look" panel's (2026-12-07,
+ * founder: one place for the page's look) — the same switcher, the same name. */
+async function changeColour(page: Page) {
+  return (await looks(page)).getByRole("button", { name: labelPrefix(uiCopy.common.changeColour!) });
 }
 
 function readBackground(page: Page): Promise<string> {
@@ -93,14 +96,17 @@ test.describe("header identity", () => {
     test.skip(!config.patterns.authGoogle, "authGoogle not enabled in this config");
     await page.goto("./login");
     await expect(page.getByRole("banner").getByRole("link", { name: "tokenwise.sk" })).toBeVisible();
-    await expect(changeColour(page)).toBeVisible();
+    // The golden demo's colour is its editor's, on the landing; its sign-in page keeps the
+    // visitor's palette (`ThemeBootstrap`) with no control in the header.
+    if (GOLDEN) await expect(page.getByRole("banner").locator('[data-shared-control="palette"]')).toHaveCount(0);
+    else await expect((await changeColour(page))).toBeVisible();
   });
 });
 
 test.describe("Change colour", () => {
   test("is one button, not a palette picker", async ({ page }) => {
     await page.goto("./");
-    await expect(changeColour(page)).toHaveCount(1);
+    await expect((await changeColour(page))).toHaveCount(1);
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
   });
 
@@ -110,7 +116,7 @@ test.describe("Change colour", () => {
       rolesFor(START).background.toLowerCase()
     );
 
-    await changeColour(page).click();
+    await (await changeColour(page)).click();
 
     const next = nextSchemeId(START);
     await expect(page.locator("html")).toHaveAttribute("data-scheme", next);
@@ -123,10 +129,12 @@ test.describe("Change colour", () => {
   // repaint after a click has its own test above — thirty repaints of the landing (its loops,
   // blends and glows) cost a slow two-core runner more than the test's 30 s (T-384).
   test("one click per palette walks the whole list and lands back at the start", async ({ page }) => {
-    await page.goto("login");
+    // The golden demo's colour is on its landing only (the editor's "Look" panel).
+    if (GOLDEN) test.slow();
+    await page.goto(GOLDEN ? "./" : "login");
     let expected = START;
     for (let i = 0; i < COLOR_SCHEME_IDS.length; i++) {
-      await changeColour(page).click();
+      await (await changeColour(page)).click();
       expected = nextSchemeId(expected);
       await expect(page.locator("html")).toHaveAttribute("data-scheme", expected);
     }
@@ -135,14 +143,14 @@ test.describe("Change colour", () => {
 
   test("its accessible name says which palette is on screen and where it sits", async ({ page }) => {
     await page.goto("./");
-    await expect(changeColour(page)).toHaveAttribute("aria-label", labelFor(START));
-    await changeColour(page).click();
-    await expect(changeColour(page)).toHaveAttribute("aria-label", labelFor(nextSchemeId(START)));
+    await expect((await changeColour(page))).toHaveAttribute("aria-label", labelFor(START));
+    await (await changeColour(page)).click();
+    await expect((await changeColour(page))).toHaveAttribute("aria-label", labelFor(nextSchemeId(START)));
   });
 
   test("the choice survives a reload", async ({ page }) => {
     await page.goto("./");
-    await changeColour(page).click();
+    await (await changeColour(page)).click();
     const next = nextSchemeId(START);
     await expect(page.locator("html")).toHaveAttribute("data-scheme", next);
 
@@ -165,7 +173,7 @@ test.describe("Change colour", () => {
     await page.addInitScript(() => localStorage.setItem("scheme", "green"));
     await page.goto("./");
     await expect(page.locator("html")).toHaveAttribute("data-scheme", START);
-    await expect(changeColour(page)).toHaveAttribute("aria-label", labelFor(START));
+    await expect((await changeColour(page))).toHaveAttribute("aria-label", labelFor(START));
   });
 
   test("on a phone the header stays one row, however long the logo", async ({ page }) => {
@@ -179,7 +187,10 @@ test.describe("Change colour", () => {
           "An Extremely Long Customer Application Name That Keeps Going";
       });
 
-    await expect(changeColour(page)).toBeInViewport({ ratio: 1 });
+    // The bar's last control is still on screen: the colour, or on the golden demo (whose colour
+    // is the editor's) the cart.
+    const last = GOLDEN ? page.getByRole("banner").locator('[data-shared-control="cart"]') : await changeColour(page);
+    await expect(last).toBeInViewport({ ratio: 1 });
     const box = await page.getByRole("banner").boundingBox();
     expect(box!.height).toBeLessThan(80);
   });
@@ -210,9 +221,10 @@ test.describe("icon-only controls", () => {
       await page.goto("./");
       const bar = page.getByRole("banner");
 
-      await expect(changeColour(page)).toHaveText("");
+      // The golden demo's colour and font are the editor's "Look" panel's, spelled out there.
+      if (!GOLDEN) await expect((await changeColour(page))).toHaveText("");
       await expect(bar.getByRole("button", { name: labelPrefix(uiCopy.common.cart!) })).toHaveText("");
-      if (width >= 1024) {
+      if (width >= 1024 && !GOLDEN) {
         // "Aa" is the icon, set in the face on screen; the face's name is only in the label.
         const font = bar.getByRole("button", { name: labelPrefix(uiCopy.common.changeFontLabel!.split("{name}")[0]!) });
         await expect(font).toHaveText("Aa");

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { config } from "../lib/prototype-config";
 
 /**
  * The golden demo's controls since 2026-12-07 (PR #156): one floating toolbar, the visual editor
@@ -12,8 +13,12 @@ import { expect, type Locator, type Page } from "@playwright/test";
  */
 export const TOOLBAR = "[data-visual-editor-toolbar]";
 export const PANEL = "[data-visual-editor-panel]";
+export const LOOK = "[data-visual-editor-look]";
 
-export type EditorKey = "edit" | "image" | "texts" | "colour" | "button" | "brand" | "arrange" | "photos" | "save" | "done";
+/** The golden demo: the editor is mounted, and the page's look is the editor's (2026-12-07). */
+export const GOLDEN = config.patterns.landing?.tryIt === true;
+
+export type EditorKey = "edit" | "image" | "texts" | "look" | "brand" | "arrange" | "photos" | "save" | "done";
 
 export function editorKey(page: Page, key: EditorKey): Locator {
   return page.locator(`${TOOLBAR} button[data-try='${key}']`);
@@ -52,4 +57,26 @@ export async function closeEditor(page: Page): Promise<void> {
   const done = editorKey(page, "done");
   if (await done.count()) await done.click();
   await expect(editorKey(page, "edit")).toHaveAttribute("aria-pressed", "false");
+}
+
+/**
+ * Where the page's look controls are — colour, font, dark/light, the action's look, the picture's
+ * transparency and its veil (`[data-shared-control]`). A customer's prototype (and tokenwise.sk):
+ * the header. The golden demo since 2026-12-07 (founder: one place, no duplicate): the toolbar's
+ * "Look" panel, opened here if it is not — the landing only, where the editor is mounted.
+ */
+export async function looks(page: Page): Promise<Locator> {
+  if (!GOLDEN) return page.getByRole("banner");
+  const key = editorKey(page, "look");
+  if ((await key.getAttribute("aria-expanded")) !== "true") await key.click();
+  const panel = page.locator(LOOK);
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+/** Closes the "Look" panel if it is open (the golden demo), so it lies over nothing. */
+export async function closeLooks(page: Page): Promise<void> {
+  if (!GOLDEN) return;
+  if (await page.locator(LOOK).isVisible()) await page.keyboard.press("Escape");
+  await expect(page.locator(LOOK)).toBeHidden();
 }
