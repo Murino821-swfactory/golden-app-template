@@ -613,8 +613,8 @@ them) through `sendVersion` (the gallery goes up first, as in `sendSave`). facto
 with the new web's token → the page's address takes it (`withPreview`, `history.replaceState`), so a reload
 shows the newest and the next save is a version of it, and the note at the window's foot (`VersionNote`,
 `[data-save-version]`, the store `versionSave`) says `versionSaved` with `backToPortal`; `not-yours` (409)
-or `terms` (400, also an older factory) opens the dialog after all; `limit` and the rest are said in the
-note. Texts `saveWeb.versionWorking`, `versionSaved`, `backToPortal` in all 8 bundles.
+or `terms` (400, also an older factory) opens the dialog after all; anything else is said in the note
+as a failure to try again. Texts `saveWeb.versionWorking`, `versionSaved`, `backToPortal` in all 8 bundles.
 
 **The save has two halves** (`lib/save-web.ts`, both pure with their effects injected):
 `signInToSave` puts the save aside (`pendingSave`, the tab's `sessionStorage`, good for ten minutes) and
@@ -627,7 +627,9 @@ signs nobody in, reopens the page in the phone's real browser with `?startLogin=
 mark opens the dialog, so the visitor goes on where they were (their edits were this browser's and are
 gone; a preview link is kept). A closed window is nothing; a blocked
 one and an app's built-in browser are said in the dialog with the sign-in page's own sentences
-(`auth.popupBlocked`, `auth.inAppEscaping`); an account that keeps its ten webs is told to save over one.
+(`auth.popupBlocked`, `auth.inAppEscaping`). A full account is never refused (factory-web, founder
+2026-12-07: "ak je limit plný tak prepíše najstaršiu verziu"): the oldest saved web leaves the list, so the
+page has no `limit` answer any more.
 
 **Firebase loads when the dialog opens, never with the page** (`prepareSignIn` in an effect on `open`): the
 Google window opens only inside the tap that asks for it, and an anonymous reader of the landing still
@@ -767,7 +769,9 @@ editor previews the whole page on a desktop, a tablet and a phone.
   `[data-try-device]`): fixed at the window's foot at every width, in line with the idea chat's
   launcher and short of it, never over the sticky header (its colour, menu and sign-in stay
   pressable) nor over the hero's "Save this web" (checked from 390×664 to 1920×1080 and while the
-  hero is arranged). Keys are 44px touch targets; "Arrange" is hidden below 768px; `<body>` ends with
+  hero is arranged). A dialog (`components/ui/dialog.tsx`, `z-[100]`) stands above it and above the
+  cookie card, and the note of a new version stands above it as the cookie card does (founder,
+  2026-12-07: the toolbar covered the save dialog's note on a phone; `tests/save-web.spec.ts`). Keys are 44px touch targets; "Arrange" is hidden below 768px; `<body>` ends with
   room for the toolbar, so the footer's last line scrolls clear of it.
 - **The page's look in one place** (founder, 2026-12-07: "duplicita … zjednotíme to na jedno miesto do
   plávajúcej lišty"): on the golden demo the header (`components/layout/header.tsx`, `tryIt`) carries
@@ -1464,7 +1468,19 @@ real-estate specific. Record: sw-factory `docs/decisions/2026-10-09-listings-pat
 - **Map:** when `mapBase` is enabled, offers with a location are pinned on it (dashboard)
   and, on the landing, on a map mounted only after "Show on map": loading third-party tiles
   on page load would put a network dependency into every prototype's console-clean smoke
-  gate. The map is optional (founder 2026-10-10): the model picks it only when place is
+  gate. **The golden demo's map opens on Bratislava's Old Town** (`patterns.mapBase.center` on
+  Hlavné námestie, zoom 15, its three offers in the historic centre; founder 2026-12-07), and on
+  the golden demo (`tryIt`) "Change location" (`[data-map-place-change]`) lets the visitor move it
+  to their own place: a pin marks the centre (`[data-map-place-pin]`), one finger moves the map
+  meanwhile, "Use this place" keeps it. The offers' pins move with it, each keeping its metres
+  north and east of the centre (`movedPoints`). `lib/map-place.ts` (pure rules + the store
+  `mapPlace`), `components/patterns/map-base` (`data-map-place` says the place shown); "Save this
+  web" keeps it as `look.map {lat, lng, zoom}` and a saved web's link puts it back
+  (`customer-texts.tsx`); factory-web keeps it by the same rule (`preview-want.ts` `wantedMap`).
+  No place search: nothing is asked of a geocoding service. tokenwise.sk's own CSP must list CARTO
+  (`connect-src`), as this repo's `firebase.json` does — the demo is served under factory-web's
+  headers. Texts `map.changePlace`, `placeHint`, `usePlace`, `cancelPlace` in all 8 bundles; tests
+  `tests/map-place-logic.spec.ts`, `tests/map-place.spec.ts`. The map is optional (founder 2026-10-10): the model picks it only when place is
   part of the idea; without it, offers carry no location. Its texts — the template's and
   MapLibre's own controls — come from `map` in all 8 `messages/*.json`; one finger scrolls
   the page past it (`cooperativeGestures`); a style that never loads shows `map.loadError`.

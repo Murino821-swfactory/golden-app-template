@@ -317,7 +317,11 @@
     "popupClose": "Cerrar la ventana",
     "gestureMobile": "Usa dos dedos para mover el mapa",
     "gestureWindows": "Usa Ctrl + rueda para hacer zoom",
-    "gestureMac": "Usa ⌘ + rueda para hacer zoom"
+    "gestureMac": "Usa ⌘ + rueda para hacer zoom",
+    "changePlace": "Cambiar ubicación",
+    "placeHint": "Mueve el mapa hasta que el marcador señale tu lugar y pulsa «Usar este lugar».",
+    "usePlace": "Usar este lugar",
+    "cancelPlace": "Cancelar"
   },
   "footer": {
     "generatedBy": "Generado por Tokenwise AI",
@@ -366,7 +370,6 @@
     "signIn": "Iniciar sesión con Google y guardar",
     "save": "Guardar y abrir mi portal",
     "working": "Guardando tu web…",
-    "limit": "Ya guardas diez webs. Abre una de ellas desde tu portal y guárdala de nuevo.",
     "failed": "No pudimos guardar tu web. Inténtalo de nuevo en un minuto.",
     "versionWorking": "Guardando una versión nueva de tu web…",
     "versionSaved": "Guardado ✓ Ahora es la versión más reciente en tu portal.",
