@@ -317,7 +317,11 @@
     "popupClose": "Zavrieť bublinu",
     "gestureMobile": "Mapu posúvajte dvoma prstami",
     "gestureWindows": "Mapu priblížite pomocou Ctrl + koliesko",
-    "gestureMac": "Mapu priblížite pomocou ⌘ + koliesko"
+    "gestureMac": "Mapu priblížite pomocou ⌘ + koliesko",
+    "changePlace": "Zmeniť lokalitu",
+    "placeHint": "Posúvajte mapu, kým špendlík neukáže na vaše miesto, a stlačte „Použiť toto miesto“.",
+    "usePlace": "Použiť toto miesto",
+    "cancelPlace": "Zrušiť"
   },
   "footer": {
     "generatedBy": "Vytvorené pomocou Tokenwise AI",
@@ -366,7 +370,6 @@
     "signIn": "Prihlásiť sa cez Google a uložiť",
     "save": "Uložiť a otvoriť môj portál",
     "working": "Ukladáme váš web…",
-    "limit": "Už máte uložených desať webov. Otvorte jeden z nich v portáli a uložte ho znova.",
     "failed": "Web sa nepodarilo uložiť. Skúste to o chvíľu znova.",
     "versionWorking": "Ukladáme novú verziu vášho webu…",
     "versionSaved": "Uložené ✓ Toto je teraz najnovšia verzia vo vašom portáli.",

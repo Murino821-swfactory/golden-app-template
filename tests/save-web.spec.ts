@@ -113,6 +113,32 @@ test.describe("\"Save this web\" on the golden demo", () => {
     await expect(action(page)).toBeDisabled();
   });
 
+  // Founder, 2026-12-07 (a screenshot of a refused save on a phone): the dialog's note stood under the
+  // visual editor's toolbar, so a save that did not go through looked like nothing happened.
+  test("the dialog stands above the editor's toolbar: its action and its note are never covered", async ({ page }) => {
+    await page.setViewportSize({ width: 430, height: 932 });
+    await factory(page);
+    await openDemo(page);
+    await expect(page.locator("[data-visual-editor-toolbar]")).toHaveCount(1);
+    await cta(page).click();
+    await expect(dialog(page)).toBeVisible();
+    for (const part of [action(page), dialog(page).locator("[role='status']")]) {
+      const box = (await part.boundingBox())!;
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      // What is painted on top there. A modal dialog turns hit testing off behind it (pointer-events:
+      // none), which would hide a toolbar painted over it from `elementFromPoint`; on for the look.
+      const onTop = await page.evaluate(({ x, y }) => {
+        const all = document.createElement("style");
+        all.textContent = "* { pointer-events: auto !important; }";
+        document.head.append(all);
+        const top = document.elementFromPoint(x, y);
+        all.remove();
+        return top?.closest("[data-save-dialog]") ? "dialog" : (top?.outerHTML.slice(0, 80) ?? "nothing");
+      }, centre);
+      expect(onTop).toBe("dialog");
+    }
+  });
+
   test("e-mails about new features are the visitor's own tick, never one made for them", async ({ page }) => {
     await factory(page);
     await openDemo(page);

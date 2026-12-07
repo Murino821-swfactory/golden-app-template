@@ -317,7 +317,11 @@
     "popupClose": "Zamknij dymek",
     "gestureMobile": "Przesuwaj mapę dwoma palcami",
     "gestureWindows": "Przybliżaj mapę za pomocą Ctrl + kółko",
-    "gestureMac": "Przybliżaj mapę za pomocą ⌘ + kółko"
+    "gestureMac": "Przybliżaj mapę za pomocą ⌘ + kółko",
+    "changePlace": "Zmień lokalizację",
+    "placeHint": "Przesuwaj mapę, aż pinezka wskaże Twoje miejsce, a potem naciśnij „Użyj tego miejsca”.",
+    "usePlace": "Użyj tego miejsca",
+    "cancelPlace": "Anuluj"
   },
   "footer": {
     "generatedBy": "Wygenerowane przez Tokenwise AI",
@@ -366,7 +370,6 @@
     "signIn": "Zaloguj się przez Google i zapisz",
     "save": "Zapisz i otwórz mój portal",
     "working": "Zapisujemy Twoją stronę…",
-    "limit": "Masz już dziesięć zapisanych stron. Otwórz jedną z nich w portalu i zapisz ją ponownie.",
     "failed": "Nie udało się zapisać strony. Spróbuj ponownie za minutę.",
     "versionWorking": "Zapisujemy nową wersję Twojej strony…",
     "versionSaved": "Zapisano ✓ To jest teraz najnowsza wersja w Twoim portalu.",

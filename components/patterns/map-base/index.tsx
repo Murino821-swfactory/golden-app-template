@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { MapPin } from "lucide-react";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Skeleton } from "@/components/ui/skeleton";
 import { config } from "@/lib/prototype-config";
 import type { MapPoint } from "@/lib/listings";
+import { mapPlace, movedPoints, useMapPlace } from "@/lib/map-place";
 
 /**
  * map-base — an interactive MapLibre map centred where the config says.
@@ -26,15 +29,33 @@ import type { MapPoint } from "@/lib/listings";
  * `messages/*.json` through its `locale` option, so nothing on the map is English on a
  * Slovak page. A style that never loads (CARTO down, no network) fires `error` before
  * `load`; it ends in the message instead of an endless skeleton.
+ *
+ * The place (founder, 2026-12-07): on the golden demo (`tryIt`) "Change location" lets the visitor
+ * move the map to their own place — a pin marks the centre, one finger moves the map meanwhile, and
+ * "Use this place" keeps it (`lib/map-place.ts`); the offers' pins move with it. A new place is a new
+ * map (`MapView` is keyed by it), so loading starts over. `data-map-place` says the place shown.
  */
 
 const MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
 export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
+  const mapConfig = config.patterns.mapBase;
+  const place = useMapPlace();
+  const shown = useMemo(() => (place && mapConfig ? movedPoints(points, mapConfig.center, place) : points), [place, mapConfig, points]);
+  if (!mapConfig) return null;
+  const lat = place?.lat ?? mapConfig.center.lat;
+  const lng = place?.lng ?? mapConfig.center.lng;
+  const zoom = place?.zoom ?? mapConfig.zoom;
+  return <MapView key={`${lat},${lng},${zoom}`} lat={lat} lng={lng} zoom={zoom} points={shown} canPick={config.patterns.landing?.tryIt === true} />;
+}
+
+function MapView({ lat, lng, zoom, points, canPick }: { lat: number; lng: number; zoom: number; points: readonly MapPoint[]; canPick: boolean }) {
   const t = useTranslations("map");
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [picking, setPicking] = useState(false);
   // Read once: a language switch is a new document, and a new object here would rebuild the map.
   const [locale] = useState<Record<string, string>>(() => ({
     "Map.Title": t("title"),
@@ -49,12 +70,10 @@ export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
     "CooperativeGesturesHandler.MacHelpText": t("gestureMac"),
   }));
 
-  const mapConfig = config.patterns.mapBase;
-
   useEffect(() => {
-    if (!mapConfig || !containerRef.current) return;
+    if (!containerRef.current) return;
 
-    let map: { remove: () => void } | null = null;
+    let map: MapLibreMap | null = null;
     let cancelled = false;
     let loaded = false;
 
@@ -66,8 +85,8 @@ export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
         const instance = new maplibre.Map({
           container: containerRef.current,
           style: MAP_STYLE,
-          center: [mapConfig.center.lng, mapConfig.center.lat],
-          zoom: mapConfig.zoom,
+          center: [lng, lat],
+          zoom,
           attributionControl: { compact: true },
           cooperativeGestures: true,
           locale,
@@ -97,6 +116,7 @@ export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
           setFailed(true);
         });
         map = instance;
+        mapRef.current = instance;
       } catch (err) {
         console.error("[map-base] failed to initialise MapLibre:", err);
         if (!cancelled) setFailed(true);
@@ -105,14 +125,37 @@ export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
 
     return () => {
       cancelled = true;
+      mapRef.current = null;
       map?.remove();
     };
-  }, [mapConfig, points, locale]);
+  }, [lat, lng, zoom, points, locale]);
 
-  if (!mapConfig) return null;
+  /** Picking starts on the place itself (the view may have fitted the pins), and one finger moves the map. */
+  function startPicking() {
+    const map = mapRef.current;
+    if (!map) return;
+    map.jumpTo({ center: [lng, lat] });
+    map.cooperativeGestures.disable();
+    setPicking(true);
+  }
 
+  function stopPicking() {
+    mapRef.current?.cooperativeGestures.enable();
+    setPicking(false);
+  }
+
+  /** The centre under the pin is the new place; the store's new place remounts the map there. */
+  function keepPlace() {
+    const map = mapRef.current;
+    if (!map) return;
+    const centre = map.getCenter();
+    stopPicking();
+    mapPlace.set({ lat: centre.lat, lng: centre.lng, zoom: map.getZoom() });
+  }
+
+  const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium";
   return (
-    <section data-pattern="map-base" className="space-y-3">
+    <section data-pattern="map-base" data-map-place={`${lat},${lng}`} className="space-y-3">
       <div className="relative overflow-hidden rounded-lg border border-border">
         <div
           ref={containerRef}
@@ -127,6 +170,35 @@ export function MapBase({ points = [] }: { points?: readonly MapPoint[] }) {
           <div className="absolute inset-0 flex items-center justify-center bg-card p-6 text-center text-sm text-muted-foreground">
             {t("loadError")}
           </div>
+        )}
+        {canPick && ready && !picking && (
+          <button
+            type="button"
+            data-map-place-change
+            onClick={startPicking}
+            className={`${button} absolute left-3 top-3 border border-border bg-card text-card-foreground shadow-lg hover:bg-muted`}
+          >
+            <MapPin aria-hidden className="size-4" />
+            {t("changePlace")}
+          </button>
+        )}
+        {picking && (
+          <>
+            <MapPin
+              aria-hidden
+              data-map-place-pin
+              className="pointer-events-none absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-full fill-primary text-primary-foreground drop-shadow-lg"
+            />
+            <div className="absolute bottom-3 left-3 right-12 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-3 py-2 text-sm text-card-foreground shadow-lg">
+              <p role="status" className="min-w-[12rem] flex-1">{t("placeHint")}</p>
+              <button type="button" data-map-place-use onClick={keepPlace} className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
+                {t("usePlace")}
+              </button>
+              <button type="button" data-map-place-cancel onClick={stopPicking} className={`${button} text-muted-foreground hover:text-foreground`}>
+                {t("cancelPlace")}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </section>

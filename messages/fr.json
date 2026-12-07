@@ -317,7 +317,11 @@
     "popupClose": "Fermer la bulle",
     "gestureMobile": "Utilisez deux doigts pour déplacer la carte",
     "gestureWindows": "Utilisez Ctrl + molette pour zoomer",
-    "gestureMac": "Utilisez ⌘ + molette pour zoomer"
+    "gestureMac": "Utilisez ⌘ + molette pour zoomer",
+    "changePlace": "Changer de lieu",
+    "placeHint": "Déplacez la carte jusqu’à ce que l’épingle marque votre lieu, puis appuyez sur « Utiliser ce lieu ».",
+    "usePlace": "Utiliser ce lieu",
+    "cancelPlace": "Annuler"
   },
   "footer": {
     "generatedBy": "Généré par Tokenwise AI",
@@ -366,7 +370,6 @@
     "signIn": "Se connecter avec Google et enregistrer",
     "save": "Enregistrer et ouvrir mon portail",
     "working": "Enregistrement de votre site…",
-    "limit": "Vous gardez déjà dix sites. Ouvrez l'un d'eux depuis votre portail et enregistrez-le à nouveau.",
     "failed": "Nous n'avons pas pu enregistrer votre site. Réessayez dans une minute.",
     "versionWorking": "Enregistrement d'une nouvelle version de votre site…",
     "versionSaved": "Enregistré ✓ C'est désormais la version la plus récente dans votre portail.",

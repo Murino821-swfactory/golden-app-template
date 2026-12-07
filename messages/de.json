@@ -317,7 +317,11 @@
     "popupClose": "Popup schließen",
     "gestureMobile": "Verschieben Sie die Karte mit zwei Fingern",
     "gestureWindows": "Zoomen Sie mit Strg + Mausrad",
-    "gestureMac": "Zoomen Sie mit ⌘ + Mausrad"
+    "gestureMac": "Zoomen Sie mit ⌘ + Mausrad",
+    "changePlace": "Ort ändern",
+    "placeHint": "Verschieben Sie die Karte, bis die Nadel Ihren Ort markiert, und tippen Sie dann auf „Diesen Ort verwenden“.",
+    "usePlace": "Diesen Ort verwenden",
+    "cancelPlace": "Abbrechen"
   },
   "footer": {
     "generatedBy": "Erstellt von Tokenwise AI",
@@ -366,7 +370,6 @@
     "signIn": "Mit Google anmelden und speichern",
     "save": "Speichern und mein Portal öffnen",
     "working": "Ihre Website wird gespeichert…",
-    "limit": "Sie haben bereits zehn Websites gespeichert. Öffnen Sie eine davon im Portal und speichern Sie sie erneut.",
     "failed": "Die Website konnte nicht gespeichert werden. Versuchen Sie es in einer Minute erneut.",
     "versionWorking": "Eine neue Version Ihrer Website wird gespeichert…",
     "versionSaved": "Gespeichert ✓ Das ist jetzt die neueste Version in Ihrem Portal.",
