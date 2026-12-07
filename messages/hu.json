@@ -444,5 +444,17 @@
     "mobile": "Mobil",
     "imageScale": "Képkivágás nagyítása",
     "uploadOnlyCards": "Fájlfeltöltés a funkciókártyákhoz érhető el. Más képekhez használjon kép-URL-t."
+  },
+  "cookies": {
+    "region": "Cookie-hozzájárulás",
+    "description": "A szükséges tárolás működteti a bejelentkezést és a választásait. A Google Analytics csak az Ön hozzájárulásával méri a látogatásokat és a kattintásokat — hirdetési jelek nélkül —, és itt bármikor visszavonhatja.",
+    "accept": "Analitika elfogadása",
+    "reject": "Analitika elutasítása",
+    "withdraw": "Analitikai hozzájárulás visszavonása",
+    "close": "Bezárás",
+    "enabled": "Az analitika be van kapcsolva.",
+    "disabled": "Az analitika ki van kapcsolva.",
+    "preferences": "Cookie-beállítások",
+    "notice": "A választása erre a böngészőre vonatkozik."
   }
 }

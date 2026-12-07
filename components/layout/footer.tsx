@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { navFor } from "@tokenwise/shared-ui";
 import { BRAND_SITE } from "@/lib/editorial";
 import { AppName } from "@/components/app-name";
+import { CookiePreferences } from "@/components/cookie-consent";
 
 /** tokenwise.sk's public nav, every link absolute to the site — the list the header used to
  * carry (founder decision 2026-10-26), read from the package so the site's nav still exists
@@ -30,6 +31,8 @@ export function Footer() {
             {item.label}
           </a>
         ))}
+        {/* Only on a build that measures (`MEASUREMENT_ID`): the consent banner again. */}
+        <CookiePreferences className={NAV_LINK} />
       </nav>
       <p>
         &copy; {new Date().getFullYear()} <AppName />

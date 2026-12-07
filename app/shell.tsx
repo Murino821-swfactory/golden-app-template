@@ -15,6 +15,7 @@ import { config, initialButtonStyle } from "@/lib/prototype-config";
 import { landingMetadata } from "@/lib/seo";
 import { htmlAppearance } from "@/lib/theme-appearance";
 import { DEFAULT_IMAGE_TRANSPARENCY, DEFAULT_IMAGE_VEIL, ThemeBootstrap } from "@tokenwise/shared-ui";
+import { CookieConsent } from "@/components/cookie-consent";
 
 /**
  * The document every page of a prototype is rendered into, in one language.
@@ -138,6 +139,9 @@ export async function PrototypeShell({
                 portal. A customer's own page is never saved from the page. */}
             {tryIt && <SaveWeb />}
           </AuthProvider>
+          {/* Google Analytics behind the visitor's consent (2026-12-07): nothing is asked or
+              loaded unless the build names a measurement ID (`lib/analytics.ts`). */}
+          <CookieConsent />
         </NextIntlClientProvider>
       </body>
     </html>
