@@ -317,7 +317,11 @@
     "popupClose": "Buborék bezárása",
     "gestureMobile": "A térképet két ujjal mozgassa",
     "gestureWindows": "Nagyításhoz használja a Ctrl + görgőt",
-    "gestureMac": "Nagyításhoz használja a ⌘ + görgőt"
+    "gestureMac": "Nagyításhoz használja a ⌘ + görgőt",
+    "changePlace": "Helyszín módosítása",
+    "placeHint": "Mozgassa a térképet, amíg a tű az Ön helyét jelöli, majd nyomja meg az „Ez legyen a hely” gombot.",
+    "usePlace": "Ez legyen a hely",
+    "cancelPlace": "Mégse"
   },
   "footer": {
     "generatedBy": "A Tokenwise AI által generálva",
@@ -366,7 +370,6 @@
     "signIn": "Bejelentkezés Google-fiókkal és mentés",
     "save": "Mentés és a portálom megnyitása",
     "working": "A weboldal mentése…",
-    "limit": "Már tíz weboldalt tárol. Nyisson meg egyet a portálon, és mentse újra.",
     "failed": "Nem sikerült menteni a weboldalt. Próbálja újra egy perc múlva.",
     "versionWorking": "A weboldal új verziójának mentése…",
     "versionSaved": "Mentve ✓ Ez most a legújabb verzió a portálján.",

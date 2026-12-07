@@ -249,7 +249,7 @@ test.describe("saveView", () => {
 
   test("while it is saving the action waits; what went wrong is said and can be tried again", () => {
     expect(saveView(true, true, "working")).toEqual({ action: "save", enabled: false, busy: true, note: null });
-    for (const status of ["blocked", "escaping", "limit", "failed"] as const) {
+    for (const status of ["blocked", "escaping", "failed"] as const) {
       expect(saveView(false, true, status)).toEqual({ action: "signIn", enabled: true, busy: false, note: status });
     }
   });
@@ -312,9 +312,10 @@ test.describe("sendSave", () => {
     expect(await run(SAVED, null)).toEqual({ result: "failed", posted: [], went: [] });
   });
 
-  test("an account that keeps its ten webs is told so; any other refusal is a failure to try again", async () => {
-    expect((await run({ status: 409, body: { status: "limit", max: 10 } })).result).toBe("limit");
-    for (const answer of [{ status: 409, body: { status: "owned" } }, { status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
+  // factory-web, 2026-12-07: a full account is never refused — the oldest saved web gives way. A `limit`
+  // from an older factory is a failure like any other.
+  test("any refusal is a failure to try again", async () => {
+    for (const answer of [{ status: 409, body: { status: "limit", max: 10 } }, { status: 409, body: { status: "owned" } }, { status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
       const { result, went } = await run(answer);
       expect(result).toBe("failed");
       expect(went).toEqual([]);
@@ -529,9 +530,8 @@ test.describe("sendVersion", () => {
     expect((await run({ status: 400, body: { status: "terms" } })).result).toEqual({ status: "dialog" });
   });
 
-  test("a full account is told so; any other refusal is a failure to try again", async () => {
-    expect((await run({ status: 409, body: { status: "limit", max: 10 } })).result).toEqual({ status: "limit" });
-    for (const answer of [{ status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
+  test("any other refusal is a failure to try again", async () => {
+    for (const answer of [{ status: 409, body: { status: "limit", max: 10 } }, { status: 401, body: { status: "signed-out" } }, { status: 503, body: null }, new Error("offline")]) {
       expect((await run(answer)).result).toEqual({ status: "failed" });
     }
   });

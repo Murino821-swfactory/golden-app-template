@@ -46,6 +46,7 @@ import { PREVIEW_TOKEN } from "./customer-texts";
 import type { PrototypeConfig } from "./prototype-config";
 import type { HeroLayout } from "./hero-layout";
 import { sanitizeVisualEdits, type VisualEdit } from "./visual-edits";
+import type { MapPlace } from "./map-place";
 import type { TryPictures } from "./try-pictures";
 
 export const TERMS_URL = "https://tokenwise.sk/terms";
@@ -135,6 +136,8 @@ export interface SavedLook {
   hero?: HeroLayout;
   /** Deterministic preview property overrides saved with the page. */
   visual?: VisualEdit[];
+  /** The map's place the visitor picked (2026-12-07, `lib/map-place.ts`). */
+  map?: MapPlace;
 }
 
 /** What `savedLook` reads of a brand put in with "My brand" (`lib/brand-try.ts` `BrandTry`). */
@@ -154,9 +157,10 @@ const HEX = /^#?[0-9A-Fa-f]{6}$/;
  * headline's weight whenever it is on the page — its picture stays on the page under another
  * palette too, so that palette is kept beside it. The film and the cards' pictures are kept only
  * where the visitor changed them, and the hero's sectors only where the visitor arranged them
- * (`heroArrange.toSave()`, nothing for the hero as it opens).
+ * (`heroArrange.toSave()`, nothing for the hero as it opens), and the map's place only where the
+ * visitor moved it (`mapPlace.toSave()`).
  */
-export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pictures?: TryPictures, hero?: HeroLayout, visual?: readonly VisualEdit[]): SavedLook {
+export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pictures?: TryPictures, hero?: HeroLayout, visual?: readonly VisualEdit[], map?: MapPlace): SavedLook {
   const look: SavedLook = { appearance: oneOf(APPEARANCES, screen.appearance) ?? "dark" };
   const scheme = oneOf(COLOR_SCHEME_IDS, screen.scheme);
   const font = oneOf(FONT_IDS, screen.font);
@@ -180,6 +184,7 @@ export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pic
   if (hero) look.hero = hero;
   const visualEdits = sanitizeVisualEdits(visual);
   if (visualEdits.length) look.visual = visualEdits;
+  if (map) look.map = map;
   return look;
 }
 
@@ -319,8 +324,9 @@ export function savedAnswer(value: unknown): { portal: string; skipped: number }
 // ── The dialog ─────────────────────────────────────────────────────────────────────────────
 
 /** `blocked`: the browser kept the Google window shut; `escaping`: an app's built-in browser,
- * where Google signs nobody in; `limit`: the account keeps its ten webs already. */
-export type SaveStatus = "idle" | "working" | "blocked" | "escaping" | "limit" | "failed";
+ * where Google signs nobody in. A full account is never refused (factory-web, 2026-12-07): the
+ * oldest saved web gives way. */
+export type SaveStatus = "idle" | "working" | "blocked" | "escaping" | "failed";
 
 export interface SaveView {
   /** A visitor signs in with Google to save; one who is signed in saves. */
@@ -453,7 +459,7 @@ async function withUploadedGallery<T extends { page: SavedPage }>(upload: SendDe
  * The second half: the gallery's photos go up, then the page goes to the factory with the
  * visitor's token, and the portal opens.
  */
-export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" | "limit" | "failed"> {
+export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" | "failed"> {
   try {
     const idToken = await deps.idToken();
     if (!idToken) return "failed";
@@ -463,7 +469,7 @@ export async function sendSave(deps: SendDeps, body: SaveBody): Promise<"saved" 
       deps.go(answer.portal);
       return "saved";
     }
-    return response.status === 409 && isRecord(response.body) && response.body.status === "limit" ? "limit" : "failed";
+    return "failed";
   } catch {
     return "failed";
   }
@@ -502,7 +508,7 @@ export function versionBody(page: SavedPage, locale: string, preview: string, pi
 }
 
 /** `dialog`: not the visitor's web, or no agreement on record — the dialog asks after all. */
-export type VersionOutcome = { status: "saved"; preview: string; portal: string } | { status: "dialog" | "limit" | "failed" };
+export type VersionOutcome = { status: "saved"; preview: string; portal: string } | { status: "dialog" | "failed" };
 
 /** Pure: the factory's answer to a new version → the new web's token and the portal, both on this site. */
 export function versionAnswer(value: unknown): { preview: string; portal: string } | null {
@@ -521,7 +527,7 @@ export async function sendVersion(deps: Omit<SendDeps<VersionBody>, "go">, body:
     if (answer) return { status: "saved", ...answer };
     const refusal = isRecord(response.body) ? response.body.status : null;
     if ((response.status === 409 && refusal === "not-yours") || (response.status === 400 && refusal === "terms")) return { status: "dialog" };
-    return { status: response.status === 409 && refusal === "limit" ? "limit" : "failed" };
+    return { status: "failed" };
   } catch {
     return { status: "failed" };
   }
@@ -538,7 +544,7 @@ export function withPreview(href: string, token: string): string {
 }
 
 /** What the page says while and after it saves a version: the note at the window's foot. */
-export type VersionSaveState = { status: "idle" | "working" | "limit" | "failed" } | { status: "saved"; portal: string };
+export type VersionSaveState = { status: "idle" | "working" | "failed" } | { status: "saved"; portal: string };
 
 let versionState: VersionSaveState = { status: "idle" };
 const versionListeners = new Set<() => void>();

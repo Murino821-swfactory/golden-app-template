@@ -8,6 +8,7 @@ import { lookToShow, savedBrandToShow, savedPicturesToShow } from "@/lib/save-we
 import { tryPictures } from "@/lib/try-pictures";
 import { heroArrange } from "@/lib/hero-arrange";
 import { visualEdits } from "@/lib/visual-edits";
+import { mapPlace } from "@/lib/map-place";
 import {
   CUSTOMER_TEXTS_TIMEOUT_MS,
   customerTexts,
@@ -63,6 +64,8 @@ export function CustomerTexts() {
         const hero = saved && typeof saved === "object" ? (saved as { hero?: unknown }).hero : undefined;
         if (active && hero !== undefined) heroArrange.show(hero);
         if (active && saved && typeof saved === "object") visualEdits.show((saved as { visual?: unknown }).visual);
+        // The map's place the customer picked (2026-12-07, `lib/map-place.ts`).
+        if (active && saved && typeof saved === "object") mapPlace.show((saved as { map?: unknown }).map);
         // The gallery's photos the customer saved with the web (`lib/gallery.ts`), in their places.
         const gallery = shown ? (words as { gallery?: unknown }).gallery : undefined;
         if (active && gallery !== undefined) galleryStore.show(gallery);

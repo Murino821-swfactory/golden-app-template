@@ -17,6 +17,7 @@ import { picturesFor } from "@/lib/save-pictures";
 import { tryPictures } from "@/lib/try-pictures";
 import { heroArrange } from "@/lib/hero-arrange";
 import { visualEdits } from "@/lib/visual-edits";
+import { mapPlace } from "@/lib/map-place";
 import {
   PRIVACY_URL,
   TERMS_URL,
@@ -190,7 +191,7 @@ export function SaveWeb() {
   const saveVersion = useEffectEvent(async (preview: string) => {
     if (versionSave.get().status === "working") return;
     versionSave.set({ status: "working" });
-    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave(), visualEdits.toSave());
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave(), visualEdits.toSave(), mapPlace.toSave());
     const page = savedPage(shown, locale, textChanges.get(), look);
     const sent = await picturesFor(brandTry.get()).catch(() => undefined);
     const outcome = await sendVersion(
@@ -231,7 +232,7 @@ export function SaveWeb() {
 
   async function act() {
     if (!view.enabled) return;
-    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave(), visualEdits.toSave());
+    const look = savedLook(lookOf(document.documentElement), brandTry.get(), tryPictures.get(), heroArrange.toSave(), visualEdits.toSave(), mapPlace.toSave());
     const page = savedPage(shown, locale, textChanges.get(), look);
     const preview = previewTokenFrom(window.location.search);
     const body = (sent: SavePictures | undefined) => saveBody(page, locale, preview, news, sent);
@@ -322,7 +323,6 @@ export function SaveWeb() {
             <p role="status" aria-live="polite" data-save-note={view.note ?? undefined} className="min-h-5 text-sm text-muted-foreground">
               {view.note === "blocked" && auth("popupBlocked")}
               {view.note === "escaping" && auth("inAppEscaping")}
-              {view.note === "limit" && t("limit")}
               {view.note === "failed" && t("failed")}
             </p>
           </div>
@@ -346,12 +346,11 @@ function VersionNote() {
       role="status"
       aria-live="polite"
       data-save-version={state.status}
-      className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm text-card-foreground shadow-lg"
+      className="fixed inset-x-4 bottom-6 z-[95] mx-auto flex max-w-xl [html[data-visual-editor-device]_&]:bottom-[var(--visual-editor-panel-bottom)] flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm text-card-foreground shadow-lg"
     >
       <span>
         {state.status === "working" && t("versionWorking")}
         {state.status === "saved" && t("versionSaved")}
-        {state.status === "limit" && t("limit")}
         {state.status === "failed" && t("failed")}
       </span>
       {state.status === "saved" && (
