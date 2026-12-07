@@ -444,5 +444,17 @@
     "mobile": "Mobile",
     "imageScale": "Zoom du recadrage",
     "uploadOnlyCards": "L'importation de fichiers est disponible pour les cartes de fonctionnalités. Pour les autres images, utilisez une URL."
+  },
+  "cookies": {
+    "region": "Consentement aux cookies",
+    "description": "Le stockage nécessaire fait fonctionner votre connexion et vos choix. Google Analytics mesure les visites et les clics uniquement avec votre consentement — sans signaux publicitaires — et vous pouvez le retirer ici à tout moment.",
+    "accept": "Accepter l'analyse",
+    "reject": "Refuser l'analyse",
+    "withdraw": "Retirer le consentement à l'analyse",
+    "close": "Fermer",
+    "enabled": "L'analyse est activée.",
+    "disabled": "L'analyse est désactivée.",
+    "preferences": "Préférences cookies",
+    "notice": "Votre choix s'applique à ce navigateur."
   }
 }
