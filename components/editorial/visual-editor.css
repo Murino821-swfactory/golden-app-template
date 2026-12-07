@@ -1,7 +1,7 @@
 /* The editor is a local preview tool: no generated source and no AI call. */
 /* The toolbar stands at the foot of the window at every width, above the idea chat's launcher,
    and the panel stands above the toolbar: neither may lie over the sticky header, whose colour,
-   menu and sign-in stay pressable while the editor is open (PR #156's CI: below 1024px the
+   menu and sign-in stay pressable while the editor is open (the visual editor PR's CI: below 1024px the
    toolbar stood at the top, over the header). */
 :root {
   --visual-editor-toolbar-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 5rem));
@@ -191,7 +191,16 @@ html[data-visual-editor-device="tablet"] [data-visual-editor-canvas] .grid {
   }
 }
 @media (max-width: 640px) {
+  /* A phone's first screen ends on the hero's "Save this web": the toolbar goes down to the
+     window's foot, beside the idea chat's launcher (bottom-4 right-4, size-12), not over either. */
+  :root {
+    --visual-editor-toolbar-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
   .visual-editor-toolbar {
+    left: .5rem;
+    right: 4.5rem;
+    transform: none;
+    max-width: none;
     flex-wrap: nowrap;
     justify-content: flex-start;
     border-radius: 1rem;

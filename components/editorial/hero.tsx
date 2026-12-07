@@ -60,7 +60,8 @@ import { DisplayText, Eyebrow, TwoTone } from "./ui";
  * still owns the hero. On the Golden demo, `patterns.landing.tryIt` exposes one floating
  * control panel in `visual-editor.tsx`: it owns image, text, palette, CTA style, brand import,
  * layout arrangement, Save Web and responsive preview. The hero itself keeps no second set of
- * visitor controls; the controls edit the hero and the rest of the landing through shared stores.
+ * visitor controls, and no product frame either (founder, 2026-12-07): the editor's preview
+ * shows the page itself on a desktop, a tablet and a phone.
  */
 
 const listings = config.patterns.listings;
@@ -181,7 +182,7 @@ export function HeroSection() {
 
   const samples = config.patterns.dataGrid ? (content.dataGrid?.sampleRecords?.length ?? 0) : 0;
   const offers = listings ? listingCards(listings, content.listings).slice(0, 3) : [];
-  const kind = heroObjectKind({ samples, offers: offers.length });
+  const kind = heroObjectKind({ samples, offers: offers.length, tryIt });
   const hasFrame = kind !== "none";
   const name = heroNamePlacement({ hasFrame, customEyebrow: Boolean(eyebrow) });
 
@@ -254,8 +255,6 @@ export function HeroSection() {
       </Link>
     </Button>
   ) : null;
-  /* The visitor's own hands (T-460). With a product frame the controls are its control pad
-     (below); a hero without a frame keeps them under its action. */
   const objectNode = object ? (
     <HeroObject
       src={object}
@@ -268,7 +267,8 @@ export function HeroSection() {
   ) : null;
   /* The fold cuts the frame: the mask fades it into the page below. It rises on load and tilts
      flat as the first scroll brings it up (.editorial-frame); the device switcher narrows it to a
-     tablet or a phone (data-device). */
+     tablet or a phone (data-device). The golden demo has none (`heroObjectKind`, 2026-12-07): its
+     visual editor previews the whole page on the three devices. */
   const frameNode = hasFrame ? (
     <div data-device={device} className="editorial-fold editorial-enter relative mt-14 overflow-clip sm:mt-16">
       <div data-hero-frame data-device={device} className="editorial-frame mx-auto w-full rounded-t-3xl">
@@ -283,22 +283,20 @@ export function HeroSection() {
           <span data-frame-meta suppressHydrationWarning className="ml-auto hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
             {built}
           </span>
-          {!tryIt && (
-            <div data-device-tabs role="tablist" aria-label={t("deviceLabel")} className="editorial-device-tabs ml-3 hidden shrink-0 sm:flex">
-              {DEVICES.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  role="tab"
-                  aria-selected={device === d}
-                  onClick={() => setDevice(d)}
-                  className="editorial-device-tab"
-                >
-                  {deviceLabel[d]}
-                </button>
-              ))}
-            </div>
-          )}
+          <div data-device-tabs role="tablist" aria-label={t("deviceLabel")} className="editorial-device-tabs ml-3 hidden shrink-0 sm:flex">
+            {DEVICES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                aria-selected={device === d}
+                onClick={() => setDevice(d)}
+                className="editorial-device-tab"
+              >
+                {deviceLabel[d]}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="editorial-frame-screen px-3 pb-3 sm:px-4 sm:pb-4">{kind === "preview" ? <ProductPreview /> : <HeroOffers cards={offers} />}</div>
       </div>
@@ -332,8 +330,8 @@ export function HeroSection() {
 
       {tryIt ? (
         // The golden demo's hero in sectors the visitor arranges (founder, 2026-12-03,
-        // `hero-arrange.tsx`): the copy, the action, the picture and the control panel are cells of
-        // one grid; the frame stands in it too, so it can move like the rest.
+        // `hero-arrange.tsx`): the copy, the action and the picture are cells of one grid. The
+        // golden demo's hero carries no frame since 2026-12-07, so the `frame` sector is absent.
         <HeroGrid
           className="editorial-hero-stage mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24"
           copyStyle={background || showPicture ? { textShadow: HERO_TEXT_SHADOW } : undefined}

@@ -41,6 +41,18 @@ for (const width of [390, 768, 1023, 1440]) {
   });
 }
 
+// The funnel's one way on, "Save this web", stands at the foot of a phone's first screen: the
+// toolbar must not lie over it, nor over the idea chat's launcher.
+test("on a phone the toolbar leaves the hero's Save this web and the idea chat's launcher free", async ({ page }) => {
+  test.skip(!TRY, "The visual editor is enabled only in the Golden Demo config");
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("./");
+  const toolbar = await boxOf(page.locator("[data-visual-editor-toolbar]"));
+  expect(overlaps(toolbar, await boxOf(page.locator("[data-save-web]")))).toBe(false);
+  expect(overlaps(toolbar, await boxOf(page.locator("[data-idea-launcher]")))).toBe(false);
+  expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(664);
+});
+
 test("Golden Demo exposes the visual editor and responsive preview controls", async ({ page }) => {
   await page.goto("/");
   const toolbar = page.locator(".visual-editor-toolbar");

@@ -75,8 +75,13 @@ export type HeroObjectKind = "preview" | "offers" | "none";
  * What the lit frame under the headline holds: the product itself — the sample records the
  * grid will show, else the first offers of the catalogue — and nothing when the prototype
  * has neither (a concept presentation reads as typography and light alone).
+ *
+ * The golden demo (`tryIt`) has no frame at all (founder, 2026-12-07): its visual editor
+ * previews the whole page on a desktop, a tablet and a phone, so the frame's picture of a device
+ * went with the control pad that stood in it.
  */
-export function heroObjectKind(input: { samples: number; offers: number }): HeroObjectKind {
+export function heroObjectKind(input: { samples: number; offers: number; tryIt?: boolean }): HeroObjectKind {
+  if (input.tryIt) return "none";
   if (input.samples > 0) return "preview";
   if (input.offers > 0) return "offers";
   return "none";
