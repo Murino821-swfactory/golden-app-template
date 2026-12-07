@@ -51,10 +51,12 @@ test.describe("the language icon and its popup", () => {
     expect(box.height).toBeGreaterThanOrEqual(44);
 
     const banner = page.getByRole("banner");
-    const font = (await banner.locator('[data-shared-control="font"]').boundingBox())!;
     const cart = (await banner.locator('[data-shared-control="cart"]').boundingBox())!;
-    expect(font.x).toBeLessThan(box.x);
     expect(box.x).toBeLessThan(cart.x);
+    // The golden demo's font is the editor's "Look" panel's (2026-12-07): its bar opens on the
+    // language. Elsewhere the font stands before it.
+    if (TRY) await expect(banner.locator('[data-shared-control="font"]')).toHaveCount(0);
+    else expect((await banner.locator('[data-shared-control="font"]').boundingBox())!.x).toBeLessThan(box.x);
   });
 
   test("a click opens a popup: its title, every declared language named in itself, the one on screen marked", async ({ page }) => {

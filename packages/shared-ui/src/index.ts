@@ -1,4 +1,5 @@
 export { Header, type HeaderProps } from "./header/Header";
+export { LookControls } from "./switchers/LookControls";
 export { DEFAULT_LABELS, format, type HeaderLabels } from "./header/labels";
 export { navFor, type HeaderVariant, type NavItem } from "./header/nav";
 export { Wordmark, type LogoProps } from "./brand/Wordmark";

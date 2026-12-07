@@ -13,6 +13,8 @@ export interface HeaderLabels {
   /** Accessible name of the full-screen menu dialog. */
   menu: string;
   changeColour: string;
+  /** The palette's row in a panel of looks (`LookControls`, 0.14.0): "Colour: ◎ Tokenwise". */
+  colour: string;
   /** `{name}`, `{position}`, `{total}`. Must start with `changeColour` (WCAG 2.5.3). */
   changeColourLabel: string;
   font: string;
@@ -55,6 +57,7 @@ export const DEFAULT_LABELS: HeaderLabels = {
   closeMenu: "Close menu",
   menu: "Site menu",
   changeColour: "Change colour",
+  colour: "Colour",
   changeColourLabel: "Change colour — {name}, {position} of {total}",
   font: "Font",
   changeFontLabel: "Change font: {name} ({position} of {total})",

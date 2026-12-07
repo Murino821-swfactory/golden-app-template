@@ -5,6 +5,7 @@ import { FONT_FAMILIES, FONT_IDS, fontById, nextFontId } from "@tokenwise/shared
 import sharedUiPackage from "../packages/shared-ui/package.json";
 import { config } from "../lib/prototype-config";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
+import { GOLDEN, looks } from "./visual-editor-keys";
 
 /**
  * The header is `@tokenwise/shared-ui`'s (sw-factory spec 2026-09-25-shared-header-design.md).
@@ -32,8 +33,12 @@ function sources(dir: string): string[] {
   });
 }
 
-function fontButton(page: Page) {
-  return page.getByRole("banner").getByRole("button", { name: labelPrefix(uiCopy.common.changeFontLabel!.split("{name}")[0]!) });
+const FONT_NAME = labelPrefix(uiCopy.common.changeFontLabel!.split("{name}")[0]!);
+
+/** The font switcher: the header's, or on the golden demo the editor's "Look" panel's (2026-12-07,
+ * founder: one place for the page's look) — the same switcher, the same name. */
+async function fontButton(page: Page) {
+  return (await looks(page)).getByRole("button", { name: FONT_NAME });
 }
 
 // AC 1. Stated as landmarks, not as "no <header> in the source": a <header> inside <main>
@@ -95,12 +100,14 @@ test.describe("at 390px", () => {
 
   test("font and languages live in the menu, and Escape returns focus to the toggle", async ({ page }) => {
     await page.goto("./");
-    await expect(fontButton(page)).toBeHidden();
+    await expect(page.getByRole("banner").getByRole("button", { name: FONT_NAME })).toBeHidden();
     const toggle = page.getByRole("button", { name: uiCopy.common.openMenu! });
     await toggle.click();
     const dialog = page.getByRole("dialog", { name: uiCopy.common.menu! });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: labelPrefix(uiCopy.common.changeFontLabel!.split("{name}")[0]!) })).toBeVisible();
+    // The golden demo's font is the editor's "Look" panel's: its menu keeps the languages.
+    if (GOLDEN) await expect(dialog.getByRole("button", { name: FONT_NAME })).toHaveCount(0);
+    else await expect(dialog.getByRole("button", { name: FONT_NAME })).toBeVisible();
     if (config.locales.length > 1) {
       await expect(dialog.getByRole("navigation", { name: uiCopy.common.language! })).toBeVisible();
     }
@@ -124,10 +131,12 @@ test.describe("font", () => {
   // On the sign-in page, like the palette walk in header.spec.ts: the cycle is the header's, and
   // re-setting the landing in every face is the slow part, not the thing under test (T-384).
   test("one click steps to the next face, the whole cycle wraps", async ({ page }) => {
-    await page.goto("login");
+    // The golden demo's font is on its landing only (the editor's "Look" panel).
+    if (GOLDEN) test.slow();
+    await page.goto(GOLDEN ? "./" : "login");
     let expected: (typeof FONT_IDS)[number] = DEFAULT_FONT;
     for (let i = 0; i < FONT_IDS.length; i++) {
-      await fontButton(page).click();
+      await (await fontButton(page)).click();
       expected = nextFontId(expected);
       await expect(page.locator("html")).toHaveAttribute("data-font", expected);
     }
@@ -136,15 +145,15 @@ test.describe("font", () => {
 
   test("its accessible name says which face is on screen and where it sits", async ({ page }) => {
     await page.goto("./");
-    await expect(fontButton(page)).toHaveAttribute("aria-label", formatLabel(uiCopy.common.changeFontLabel!, { name: fontById(DEFAULT_FONT).name, position: DEFAULT_POSITION, total: FONT_IDS.length }));
-    await fontButton(page).click();
+    await expect(await fontButton(page)).toHaveAttribute("aria-label", formatLabel(uiCopy.common.changeFontLabel!, { name: fontById(DEFAULT_FONT).name, position: DEFAULT_POSITION, total: FONT_IDS.length }));
+    await (await fontButton(page)).click();
     const next = FONT_FAMILIES.find((f) => f.id === nextFontId(DEFAULT_FONT))!;
-    await expect(fontButton(page)).toHaveAttribute("aria-label", formatLabel(uiCopy.common.changeFontLabel!, { name: next.name, position: (DEFAULT_POSITION % FONT_IDS.length) + 1, total: FONT_IDS.length }));
+    await expect(await fontButton(page)).toHaveAttribute("aria-label", formatLabel(uiCopy.common.changeFontLabel!, { name: next.name, position: (DEFAULT_POSITION % FONT_IDS.length) + 1, total: FONT_IDS.length }));
   });
 
   test("the choice survives a reload and is in place before the header is parsed", async ({ page }) => {
     await page.goto("./");
-    await fontButton(page).click();
+    await (await fontButton(page)).click();
     const next = nextFontId(DEFAULT_FONT);
     await expect(page.locator("html")).toHaveAttribute("data-font", next);
 

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { LOCALES, config, contentFor } from "../lib/prototype-config";
 import { uiCopy, labelPrefix } from "./ui-copy";
 import { localePath, routeFromPathname } from "../lib/locale-routing";
+import { GOLDEN, looks } from "./visual-editor-keys";
 
 /**
  * A prototype must render every language it was paid to write.
@@ -164,10 +165,13 @@ test("the Change colour button speaks the page's language", async ({ page }) => 
   test.skip(!config.locales.includes("sk"), "this config has no Slovak");
   await page.goto(pathFor("sk"));
   // A colour wheel with no words since 2026-09-28, so the language is in its accessible
-  // name — which is what this locator matches on.
-  const button = page.getByRole("banner").getByRole("button", { name: /^Zmeniť farbu/ });
+  // name — which is what this locator matches on. On the golden demo the control is the editor's
+  // "Look" panel's row since 2026-12-07 (one place for the page's look), spelled out in Slovak.
+  const controls = GOLDEN ? await looks(page) : page.getByRole("banner");
+  const button = controls.getByRole("button", { name: /^Zmeniť farbu/ });
   await expect(button).toHaveCount(1);
-  await expect(button).toHaveText("");
+  if (GOLDEN) await expect(button).toContainText("Farba");
+  else await expect(button).toHaveText("");
 });
 
 test.describe("v2 chrome keys", () => {

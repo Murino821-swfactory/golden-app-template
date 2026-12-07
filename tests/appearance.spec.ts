@@ -10,6 +10,7 @@ import {
   type Appearance,
 } from "@tokenwise/shared-ui/theming";
 import { LOCALES, landingPresentation, parsePrototypeConfig, config } from "../lib/prototype-config";
+import { GOLDEN, editorKey, looks, selectInEditor } from "./visual-editor-keys";
 import { htmlAppearance } from "../lib/theme-appearance";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 
@@ -103,8 +104,10 @@ function labelFor(appearance: Appearance): string {
 
 const SWITCH_NAME = labelPrefix(uiCopy.common.changeAppearanceLabel?.split("{name}")[0] ?? "\u0000");
 
-function appearanceButton(page: Page) {
-  return page.getByRole("banner").getByRole("button", { name: SWITCH_NAME });
+/** The dark/light switch: the header's, or on the golden demo the editor's "Look" panel's
+ * (2026-12-07, founder: one place for the page's look) — the same switcher, the same name. */
+async function appearanceButton(page: Page) {
+  return (await looks(page)).getByRole("button", { name: SWITCH_NAME });
 }
 
 function read(page: Page, name: string): Promise<string> {
@@ -135,11 +138,11 @@ test.describe("the visitor's switch", () => {
 
   test("is one button in the bar, beside colour and font", async ({ page }) => {
     await page.goto("./");
-    await expect(appearanceButton(page)).toHaveCount(1);
-    await expect(appearanceButton(page)).toBeVisible();
-    // Font, then appearance: the three things a visitor restyles sit together.
-    const order = await page
-      .getByRole("banner")
+    await expect(await appearanceButton(page)).toHaveCount(1);
+    await expect(await appearanceButton(page)).toBeVisible();
+    // Font, then appearance: the three things a visitor restyles sit together (in the bar, or in
+    // the golden demo's "Look" panel).
+    const order = await (await looks(page))
       .locator("[data-shared-control]:visible")
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-shared-control")));
     expect(order.slice(0, 3)).toEqual(["palette", "font", "appearance"]);
@@ -152,30 +155,27 @@ test.describe("the visitor's switch", () => {
 
   test("a click turns the whole page over, a second click turns it back", async ({ page }) => {
     await page.goto("./");
-    await appearanceButton(page).click();
+    await (await appearanceButton(page)).click();
     await expectAppearance(page, OTHER);
     // Whichever side is up, the page is lighter or darker than its own words, and they read.
     const light = rolesFor(SCHEME, "light");
     expect(contrastRatio(light.foreground, light.background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
 
-    await appearanceButton(page).click();
+    await (await appearanceButton(page)).click();
     await expectAppearance(page, START);
   });
 
   test("its accessible name says which appearance is on screen", async ({ page }) => {
     await page.goto("./");
-    await expect(appearanceButton(page)).toHaveAttribute("aria-label", labelFor(START));
-    await appearanceButton(page).click();
-    await expect(appearanceButton(page)).toHaveAttribute("aria-label", labelFor(OTHER));
+    await expect(await appearanceButton(page)).toHaveAttribute("aria-label", labelFor(START));
+    await (await appearanceButton(page)).click();
+    await expect(await appearanceButton(page)).toHaveAttribute("aria-label", labelFor(OTHER));
   });
 
   test("Change colour keeps working on the other side: the next palette arrives in the same appearance", async ({ page }) => {
     await page.goto("./");
-    await appearanceButton(page).click();
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: labelPrefix(uiCopy.common.changeColour!) })
-      .click();
+    await (await appearanceButton(page)).click();
+    await (await looks(page)).getByRole("button", { name: labelPrefix(uiCopy.common.changeColour!) }).click();
     const next = nextSchemeId(SCHEME);
     await expect(page.locator("html")).toHaveAttribute("data-scheme", next);
     await expectAppearance(page, OTHER, next);
@@ -183,7 +183,7 @@ test.describe("the visitor's switch", () => {
 
   test("the choice survives a reload and is in place before the header is parsed", async ({ page }) => {
     await page.goto("./");
-    await appearanceButton(page).click();
+    await (await appearanceButton(page)).click();
     await expectAppearance(page, OTHER);
 
     // Records the document's theming at the moment the parser inserts the <header> — before
@@ -210,22 +210,24 @@ test.describe("the visitor's switch", () => {
         () => (window as unknown as { __appearanceAtHeader: string }).__appearanceAtHeader
       )
     ).toBe(`${OTHER}|${OTHER === "dark"}`);
-    await expect(appearanceButton(page)).toHaveAttribute("aria-label", labelFor(OTHER));
+    await expect(await appearanceButton(page)).toHaveAttribute("aria-label", labelFor(OTHER));
   });
 
   test("an unknown stored appearance falls back to the project's", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("appearance", "sepia"));
     await page.goto("./");
     await expectAppearance(page, START);
-    await expect(appearanceButton(page)).toHaveAttribute("aria-label", labelFor(START));
+    await expect(await appearanceButton(page)).toHaveAttribute("aria-label", labelFor(START));
   });
 
   test("the sign-in page carries the switch too, and keeps the visitor's side", async ({ page }) => {
     test.skip(!config.patterns.authGoogle, "authGoogle not enabled in this config");
     await page.goto("./");
-    await appearanceButton(page).click();
+    await (await appearanceButton(page)).click();
     await page.goto("./login");
-    await expect(appearanceButton(page)).toBeVisible();
+    // The golden demo's switch is its editor's, on the landing: its sign-in page keeps the side.
+    if (GOLDEN) await expect(page.getByRole("banner").getByRole("button", { name: SWITCH_NAME })).toHaveCount(0);
+    else await expect(await appearanceButton(page)).toBeVisible();
     await expectAppearance(page, OTHER);
   });
 });
@@ -250,7 +252,7 @@ test.describe("a hero film on the light side", () => {
     await page.goto("./");
     const line = page.locator('[data-section="hero"] .editorial-hero-copy > p').first();
     await expect(line).toHaveCSS("color", inkOn(START));
-    await appearanceButton(page).click();
+    await (await appearanceButton(page)).click();
     await expect(line).toHaveCSS("color", inkOn(OTHER));
   });
 });
@@ -274,7 +276,7 @@ test.describe("the cards' pictures on the light side", () => {
     await page.goto("./");
     const picture = page.locator('[data-section="features"] [data-bento] > li').first().locator("[data-card-light]");
     for (const side of [START, OTHER]) {
-      if (side !== START) await appearanceButton(page).click();
+      if (side !== START) await (await appearanceButton(page)).click();
       await expectAppearance(page, side);
       await expect(picture, side).toBeVisible();
       await expect(picture, side).toHaveCSS("mix-blend-mode", side === "dark" ? "screen" : "multiply");
@@ -284,14 +286,16 @@ test.describe("the cards' pictures on the light side", () => {
   test("on the light side a card's own key gives it a picture the visitor can see, and the next press another", async ({ page }) => {
     test.skip(config.patterns.landing?.tryIt !== true, "no try-it keys in this config");
     await page.goto("./");
-    if (START !== "light") await appearanceButton(page).click();
+    if (START !== "light") await (await appearanceButton(page)).click();
     await expectAppearance(page, "light");
     // The second card: it wears no picture until the visitor gives it one.
     const card = page.locator('[data-section="features"] [data-bento] > li').nth(1);
     const picture = card.locator("[data-card-light]");
     await expect(picture).toHaveCount(0);
-    // Its "Change image" key (since 2026-12-03 a card also has "Insert photo", the gallery's).
-    const key = card.locator("button[data-try='image']");
+    // Selected in the visual editor (since 2026-12-07 it holds what the card's own key did), the
+    // toolbar's "Change image" gives it one.
+    await selectInEditor(page, card.locator("h3"));
+    const key = editorKey(page, "image");
     await key.click();
     await expect(picture).toBeVisible();
     const first = await picture.getAttribute("data-loop");
@@ -304,7 +308,7 @@ test.describe("the cards' pictures on the light side", () => {
   // across a whole dark section, not a picture in a card, and still stand down on a light page.
   test("the hero's backlight and the closing ribbons still stand down on the light side", async ({ page }) => {
     await page.goto("./");
-    if (START !== "light") await appearanceButton(page).click();
+    if (START !== "light") await (await appearanceButton(page)).click();
     await expectAppearance(page, "light");
     for (const light of await page.locator("[data-hero-light], [data-closing-light]").all()) await expect(light).toBeHidden();
   });
@@ -318,10 +322,15 @@ test.describe("the switch at 390px", () => {
   // font does: in the menu, spelled out.
   test("it lives in the menu with the font, spelled out, and works from there", async ({ page }) => {
     await page.goto("./");
-    await expect(appearanceButton(page)).toBeHidden();
+    await expect(page.getByRole("banner").getByRole("button", { name: SWITCH_NAME })).toBeHidden();
 
-    await page.getByRole("button", { name: uiCopy.common.openMenu! }).click();
-    const dialog = page.getByRole("dialog", { name: uiCopy.common.menu! });
+    // On the golden demo the rows are the editor's "Look" panel's, not the menu's (2026-12-07).
+    let dialog;
+    if (GOLDEN) dialog = await looks(page);
+    else {
+      await page.getByRole("button", { name: uiCopy.common.openMenu! }).click();
+      dialog = page.getByRole("dialog", { name: uiCopy.common.menu! });
+    }
     const row = dialog.getByRole("button", { name: SWITCH_NAME });
     await expect(row).toBeVisible();
     await expect(row).toContainText(uiCopy.common.appearance!);
