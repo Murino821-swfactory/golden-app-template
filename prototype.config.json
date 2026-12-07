@@ -19,12 +19,16 @@
       "sections": [
         "hero",
         "features",
+        "services",
         "useCases",
         "comparison",
         "howItWorks",
+        "team",
+        "logos",
         "faq",
         "listings",
         "blog",
+        "locations",
         "contact",
         "cta"
       ],
@@ -153,7 +157,11 @@
           "date": "2026-12-01"
         }
       ]
-    }
+    },
+    "services": {},
+    "team": {},
+    "locations": {},
+    "logos": {}
   },
   "content": {
     "en": {
@@ -368,6 +376,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "What can you offer here?",
+        "intro": "Your services as cards: what each one solves and what it includes, with one link to the contact form.",
+        "items": [
+          {
+            "title": "Consultation",
+            "summary": "A first conversation about what the customer needs, and an honest answer whether you can help.",
+            "includes": [
+              "One hour, online or in person",
+              "A written summary afterwards"
+            ]
+          },
+          {
+            "title": "Project delivery",
+            "summary": "The work itself, from the first draft to the finished result, with one person who answers your questions.",
+            "includes": [
+              "A plan with dates",
+              "Regular updates",
+              "A handover at the end"
+            ]
+          },
+          {
+            "title": "Care and support",
+            "summary": "Help after the delivery: small changes, questions and checks, so the result keeps working.",
+            "includes": [
+              "Changes on request",
+              "Questions answered by e-mail"
+            ]
+          }
+        ],
+        "askLabel": "Ask about a service"
+      },
+      "team": {
+        "heading": "Who will the customer meet?",
+        "intro": "Your team as cards: a monogram, a name, a role and one line about each person.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Management",
+            "bio": "Talks to every new customer and makes sure the work fits what they asked for."
+          },
+          {
+            "name": "Sam",
+            "role": "Design",
+            "bio": "Turns an idea into screens and pages a customer understands at first sight."
+          },
+          {
+            "name": "Jordan",
+            "role": "Customer care",
+            "bio": "Answers questions after the delivery and keeps the small changes moving."
+          },
+          {
+            "name": "Robin",
+            "role": "Development",
+            "bio": "Builds what was designed and checks it on a phone, a tablet and a desktop."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Where can people find you?",
+        "intro": "Your places with their address and opening hours; each one opens in a map app.",
+        "places": [
+          {
+            "name": "Main office",
+            "address": "Your street and number, your town",
+            "hours": [
+              "Mon–Fri 9:00–17:00",
+              "Sat by appointment"
+            ]
+          },
+          {
+            "name": "Branch",
+            "address": "Another street, your town",
+            "hours": [
+              "Tue–Sat 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Open in maps"
+      },
+      "logos": {
+        "heading": "Who do you work with?",
+        "intro": "Your partners and clients as wordmarks: their names now, their logos when you add them.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "sk": {
@@ -582,6 +684,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Čo tu môžete ponúknuť?",
+        "intro": "Vaše služby ako karty: čo každá rieši a čo obsahuje, s jedným odkazom na kontaktný formulár.",
+        "items": [
+          {
+            "title": "Konzultácia",
+            "summary": "Prvý rozhovor o tom, čo zákazník potrebuje, a úprimná odpoveď, či mu viete pomôcť.",
+            "includes": [
+              "Hodina online alebo osobne",
+              "Písomné zhrnutie po stretnutí"
+            ]
+          },
+          {
+            "title": "Realizácia projektu",
+            "summary": "Samotná práca od prvého návrhu po hotový výsledok, s jedným človekom, ktorý odpovedá na vaše otázky.",
+            "includes": [
+              "Plán s termínmi",
+              "Pravidelné správy o postupe",
+              "Odovzdanie na konci"
+            ]
+          },
+          {
+            "title": "Starostlivosť a podpora",
+            "summary": "Pomoc po odovzdaní: drobné zmeny, otázky a kontroly, aby výsledok fungoval aj ďalej.",
+            "includes": [
+              "Zmeny na požiadanie",
+              "Odpovede na otázky e-mailom"
+            ]
+          }
+        ],
+        "askLabel": "Opýtať sa na službu"
+      },
+      "team": {
+        "heading": "S kým sa zákazník stretne?",
+        "intro": "Váš tím ako karty: monogram, meno, rola a jedna veta o každom človeku.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Vedenie firmy",
+            "bio": "Hovorí s každým novým zákazníkom a dbá na to, aby práca zodpovedala tomu, čo chcel."
+          },
+          {
+            "name": "Sam",
+            "role": "Dizajn",
+            "bio": "Mení nápad na obrazovky a stránky, ktorým zákazník porozumie na prvý pohľad."
+          },
+          {
+            "name": "Jordan",
+            "role": "Starostlivosť o zákazníkov",
+            "bio": "Odpovedá na otázky po odovzdaní a stará sa, aby drobné zmeny nestáli."
+          },
+          {
+            "name": "Robin",
+            "role": "Vývoj",
+            "bio": "Stavia, čo bolo navrhnuté, a skúša to na telefóne, tablete aj počítači."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Kde vás ľudia nájdu?",
+        "intro": "Vaše miesta s adresou a otváracími hodinami; každé sa otvorí v aplikácii s mapou.",
+        "places": [
+          {
+            "name": "Hlavná kancelária",
+            "address": "Vaša ulica a číslo, vaše mesto",
+            "hours": [
+              "Po–Pi 9:00–17:00",
+              "So po dohode"
+            ]
+          },
+          {
+            "name": "Pobočka",
+            "address": "Iná ulica, vaše mesto",
+            "hours": [
+              "Ut–So 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Otvoriť v mapách"
+      },
+      "logos": {
+        "heading": "S kým spolupracujete?",
+        "intro": "Vaši partneri a klienti ako slovné logá: teraz ich mená, neskôr ich logá.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "cs": {
@@ -796,6 +992,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Co tu můžete nabídnout?",
+        "intro": "Vaše služby jako karty: co každá řeší a co obsahuje, s jedním odkazem na kontaktní formulář.",
+        "items": [
+          {
+            "title": "Konzultace",
+            "summary": "První rozhovor o tom, co zákazník potřebuje, a upřímná odpověď, zda mu umíte pomoci.",
+            "includes": [
+              "Hodina online nebo osobně",
+              "Písemné shrnutí po schůzce"
+            ]
+          },
+          {
+            "title": "Realizace projektu",
+            "summary": "Samotná práce od prvního návrhu po hotový výsledek, s jedním člověkem, který odpovídá na vaše otázky.",
+            "includes": [
+              "Plán s termíny",
+              "Pravidelné zprávy o postupu",
+              "Předání na konci"
+            ]
+          },
+          {
+            "title": "Péče a podpora",
+            "summary": "Pomoc po předání: drobné změny, otázky a kontroly, aby výsledek fungoval i dál.",
+            "includes": [
+              "Změny na požádání",
+              "Odpovědi na otázky e-mailem"
+            ]
+          }
+        ],
+        "askLabel": "Zeptat se na službu"
+      },
+      "team": {
+        "heading": "S kým se zákazník setká?",
+        "intro": "Váš tým jako karty: monogram, jméno, role a jedna věta o každém člověku.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Vedení firmy",
+            "bio": "Mluví s každým novým zákazníkem a dbá na to, aby práce odpovídala tomu, co chtěl."
+          },
+          {
+            "name": "Sam",
+            "role": "Design",
+            "bio": "Mění nápad na obrazovky a stránky, kterým zákazník porozumí na první pohled."
+          },
+          {
+            "name": "Jordan",
+            "role": "Péče o zákazníky",
+            "bio": "Odpovídá na otázky po předání a stará se, aby drobné změny nestály."
+          },
+          {
+            "name": "Robin",
+            "role": "Vývoj",
+            "bio": "Staví, co bylo navrženo, a zkouší to na telefonu, tabletu i počítači."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Kde vás lidé najdou?",
+        "intro": "Vaše místa s adresou a otevírací dobou; každé se otevře v aplikaci s mapou.",
+        "places": [
+          {
+            "name": "Hlavní kancelář",
+            "address": "Vaše ulice a číslo, vaše město",
+            "hours": [
+              "Po–Pá 9:00–17:00",
+              "So po domluvě"
+            ]
+          },
+          {
+            "name": "Pobočka",
+            "address": "Jiná ulice, vaše město",
+            "hours": [
+              "Út–So 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Otevřít v mapách"
+      },
+      "logos": {
+        "heading": "S kým spolupracujete?",
+        "intro": "Vaši partneři a klienti jako slovní loga: teď jejich jména, později jejich loga.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "de": {
@@ -1010,6 +1300,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Was können Sie hier anbieten?",
+        "intro": "Ihre Leistungen als Karten: was jede löst und was sie umfasst, mit einem Link zum Kontaktformular.",
+        "items": [
+          {
+            "title": "Beratung",
+            "summary": "Ein erstes Gespräch darüber, was der Kunde braucht, und eine ehrliche Antwort, ob Sie helfen können.",
+            "includes": [
+              "Eine Stunde, online oder vor Ort",
+              "Eine schriftliche Zusammenfassung danach"
+            ]
+          },
+          {
+            "title": "Projektumsetzung",
+            "summary": "Die Arbeit selbst, vom ersten Entwurf bis zum fertigen Ergebnis, mit einer Person, die Ihre Fragen beantwortet.",
+            "includes": [
+              "Ein Plan mit Terminen",
+              "Regelmäßige Updates",
+              "Eine Übergabe am Ende"
+            ]
+          },
+          {
+            "title": "Betreuung und Support",
+            "summary": "Hilfe nach der Übergabe: kleine Änderungen, Fragen und Prüfungen, damit das Ergebnis weiter funktioniert.",
+            "includes": [
+              "Änderungen auf Anfrage",
+              "Antworten auf Fragen per E-Mail"
+            ]
+          }
+        ],
+        "askLabel": "Nach einer Leistung fragen"
+      },
+      "team": {
+        "heading": "Wen trifft der Kunde?",
+        "intro": "Ihr Team als Karten: ein Monogramm, ein Name, eine Rolle und ein Satz zu jeder Person.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Geschäftsführung",
+            "bio": "Spricht mit jedem neuen Kunden und achtet darauf, dass die Arbeit dem entspricht, was er wollte."
+          },
+          {
+            "name": "Sam",
+            "role": "Design",
+            "bio": "Macht aus einer Idee Bildschirme und Seiten, die ein Kunde auf den ersten Blick versteht."
+          },
+          {
+            "name": "Jordan",
+            "role": "Kundenbetreuung",
+            "bio": "Beantwortet Fragen nach der Übergabe und sorgt dafür, dass kleine Änderungen vorankommen."
+          },
+          {
+            "name": "Robin",
+            "role": "Entwicklung",
+            "bio": "Baut, was entworfen wurde, und prüft es auf Telefon, Tablet und Desktop."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Wo findet man Sie?",
+        "intro": "Ihre Standorte mit Adresse und Öffnungszeiten; jeder öffnet sich in einer Karten-App.",
+        "places": [
+          {
+            "name": "Hauptbüro",
+            "address": "Ihre Straße und Hausnummer, Ihre Stadt",
+            "hours": [
+              "Mo–Fr 9:00–17:00",
+              "Sa nach Vereinbarung"
+            ]
+          },
+          {
+            "name": "Filiale",
+            "address": "Eine andere Straße, Ihre Stadt",
+            "hours": [
+              "Di–Sa 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "In Karten öffnen"
+      },
+      "logos": {
+        "heading": "Mit wem arbeiten Sie?",
+        "intro": "Ihre Partner und Kunden als Wortmarken: jetzt ihre Namen, später ihre Logos.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "pl": {
@@ -1224,6 +1608,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Co możesz tu zaoferować?",
+        "intro": "Twoje usługi jako karty: co każda rozwiązuje i co obejmuje, z jednym linkiem do formularza kontaktowego.",
+        "items": [
+          {
+            "title": "Konsultacja",
+            "summary": "Pierwsza rozmowa o tym, czego klient potrzebuje, i szczera odpowiedź, czy możesz pomóc.",
+            "includes": [
+              "Godzina online lub na miejscu",
+              "Pisemne podsumowanie po spotkaniu"
+            ]
+          },
+          {
+            "title": "Realizacja projektu",
+            "summary": "Sama praca, od pierwszego szkicu do gotowego efektu, z jedną osobą, która odpowiada na twoje pytania.",
+            "includes": [
+              "Plan z terminami",
+              "Regularne informacje o postępach",
+              "Przekazanie na końcu"
+            ]
+          },
+          {
+            "title": "Opieka i wsparcie",
+            "summary": "Pomoc po przekazaniu: drobne zmiany, pytania i kontrole, żeby efekt działał dalej.",
+            "includes": [
+              "Zmiany na życzenie",
+              "Odpowiedzi na pytania e-mailem"
+            ]
+          }
+        ],
+        "askLabel": "Zapytaj o usługę"
+      },
+      "team": {
+        "heading": "Kogo spotka klient?",
+        "intro": "Twój zespół jako karty: monogram, imię, rola i jedno zdanie o każdej osobie.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Zarząd",
+            "bio": "Rozmawia z każdym nowym klientem i dba o to, żeby praca odpowiadała temu, o co prosił."
+          },
+          {
+            "name": "Sam",
+            "role": "Projektowanie",
+            "bio": "Zamienia pomysł w ekrany i strony, które klient rozumie od pierwszego spojrzenia."
+          },
+          {
+            "name": "Jordan",
+            "role": "Obsługa klienta",
+            "bio": "Odpowiada na pytania po przekazaniu i pilnuje, żeby drobne zmiany szły do przodu."
+          },
+          {
+            "name": "Robin",
+            "role": "Programowanie",
+            "bio": "Buduje to, co zaprojektowano, i sprawdza to na telefonie, tablecie i komputerze."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Gdzie można cię znaleźć?",
+        "intro": "Twoje miejsca z adresem i godzinami otwarcia; każde otwiera się w aplikacji z mapą.",
+        "places": [
+          {
+            "name": "Biuro główne",
+            "address": "Twoja ulica i numer, twoje miasto",
+            "hours": [
+              "Pn–Pt 9:00–17:00",
+              "Sob. po umówieniu"
+            ]
+          },
+          {
+            "name": "Oddział",
+            "address": "Inna ulica, twoje miasto",
+            "hours": [
+              "Wt–Sob 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Otwórz w mapach"
+      },
+      "logos": {
+        "heading": "Z kim współpracujesz?",
+        "intro": "Twoi partnerzy i klienci jako logotypy słowne: teraz ich nazwy, później ich logo.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "hu": {
@@ -1438,6 +1916,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Mit kínálhat itt?",
+        "intro": "Szolgáltatásai kártyákon: mit old meg mindegyik és mit tartalmaz, egy hivatkozással a kapcsolatfelvételi űrlapra.",
+        "items": [
+          {
+            "title": "Konzultáció",
+            "summary": "Egy első beszélgetés arról, mire van szüksége az ügyfélnek, és őszinte válasz arra, hogy tud-e segíteni.",
+            "includes": [
+              "Egy óra online vagy személyesen",
+              "Írásos összefoglaló utána"
+            ]
+          },
+          {
+            "title": "Projektmegvalósítás",
+            "summary": "Maga a munka az első vázlattól a kész eredményig, egy emberrel, aki válaszol a kérdéseire.",
+            "includes": [
+              "Ütemterv határidőkkel",
+              "Rendszeres beszámolók",
+              "Átadás a végén"
+            ]
+          },
+          {
+            "title": "Gondozás és támogatás",
+            "summary": "Segítség az átadás után: apró módosítások, kérdések és ellenőrzések, hogy az eredmény tovább is működjön.",
+            "includes": [
+              "Módosítások kérésre",
+              "Válaszok a kérdésekre e-mailben"
+            ]
+          }
+        ],
+        "askLabel": "Érdeklődés egy szolgáltatásról"
+      },
+      "team": {
+        "heading": "Kivel találkozik az ügyfél?",
+        "intro": "Csapata kártyákon: monogram, név, szerep és egy mondat mindenkiről.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Vezetés",
+            "bio": "Minden új ügyféllel beszél, és ügyel arra, hogy a munka megfeleljen annak, amit kért."
+          },
+          {
+            "name": "Sam",
+            "role": "Tervezés",
+            "bio": "Az ötletből képernyőket és oldalakat készít, amelyeket az ügyfél első ránézésre megért."
+          },
+          {
+            "name": "Jordan",
+            "role": "Ügyfélszolgálat",
+            "bio": "Az átadás után válaszol a kérdésekre, és gondoskodik róla, hogy az apró módosítások haladjanak."
+          },
+          {
+            "name": "Robin",
+            "role": "Fejlesztés",
+            "bio": "Megépíti, amit megterveztek, és kipróbálja telefonon, táblagépen és számítógépen."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Hol találják meg Önt?",
+        "intro": "Helyszínei címmel és nyitvatartással; mindegyik egy térképalkalmazásban nyílik meg.",
+        "places": [
+          {
+            "name": "Központi iroda",
+            "address": "Az Ön utcája és házszáma, az Ön városa",
+            "hours": [
+              "H–P 9:00–17:00",
+              "Szo előzetes egyeztetéssel"
+            ]
+          },
+          {
+            "name": "Fióktelep",
+            "address": "Egy másik utca, az Ön városa",
+            "hours": [
+              "K–Szo 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Megnyitás térképen"
+      },
+      "logos": {
+        "heading": "Kikkel dolgozik együtt?",
+        "intro": "Partnerei és ügyfelei szóvédjegyként: most a nevük, később a logójuk.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     },
     "fr": {
@@ -1652,6 +2224,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "Que pouvez-vous proposer ici ?",
+        "intro": "Vos services sous forme de cartes : ce que chacun résout et ce qu'il comprend, avec un lien vers le formulaire de contact.",
+        "items": [
+          {
+            "title": "Consultation",
+            "summary": "Un premier échange sur les besoins du client, et une réponse honnête : pouvez-vous l'aider ?",
+            "includes": [
+              "Une heure, en ligne ou sur place",
+              "Un compte rendu écrit ensuite"
+            ]
+          },
+          {
+            "title": "Réalisation du projet",
+            "summary": "Le travail lui-même, de la première ébauche au résultat final, avec une seule personne qui répond à vos questions.",
+            "includes": [
+              "Un planning avec des dates",
+              "Des points d'étape réguliers",
+              "Une remise à la fin"
+            ]
+          },
+          {
+            "title": "Suivi et assistance",
+            "summary": "De l'aide après la remise : petites modifications, questions et vérifications, pour que le résultat continue de fonctionner.",
+            "includes": [
+              "Modifications sur demande",
+              "Réponses aux questions par e-mail"
+            ]
+          }
+        ],
+        "askLabel": "Se renseigner sur un service"
+      },
+      "team": {
+        "heading": "Qui le client va-t-il rencontrer ?",
+        "intro": "Votre équipe sous forme de cartes : un monogramme, un nom, un rôle et une phrase sur chaque personne.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Direction",
+            "bio": "Échange avec chaque nouveau client et veille à ce que le travail corresponde à sa demande."
+          },
+          {
+            "name": "Sam",
+            "role": "Design",
+            "bio": "Transforme une idée en écrans et en pages qu'un client comprend au premier coup d'œil."
+          },
+          {
+            "name": "Jordan",
+            "role": "Service client",
+            "bio": "Répond aux questions après la remise et fait avancer les petites modifications."
+          },
+          {
+            "name": "Robin",
+            "role": "Développement",
+            "bio": "Construit ce qui a été conçu et le teste sur téléphone, tablette et ordinateur."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Où vous trouver ?",
+        "intro": "Vos adresses avec leurs horaires d'ouverture ; chacune s'ouvre dans une application de cartes.",
+        "places": [
+          {
+            "name": "Bureau principal",
+            "address": "Votre rue et numéro, votre ville",
+            "hours": [
+              "Lun–ven 9h00–17h00",
+              "Sam. sur rendez-vous"
+            ]
+          },
+          {
+            "name": "Agence",
+            "address": "Une autre rue, votre ville",
+            "hours": [
+              "Mar–sam 10h00–18h00"
+            ]
+          }
+        ],
+        "mapLabel": "Voir sur la carte"
+      },
+      "logos": {
+        "heading": "Avec qui travaillez-vous ?",
+        "intro": "Vos partenaires et clients sous forme de logotypes : leurs noms maintenant, leurs logos plus tard.",
+        "items": [
+          "Partenaire 1",
+          "Partenaire 2",
+          "Partenaire 3",
+          "Partenaire 4",
+          "Partenaire 5",
+          "Partenaire 6",
+          "Partenaire 7",
+          "Partenaire 8"
+        ]
       }
     },
     "es": {
@@ -1866,6 +2532,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "¿Qué puedes ofrecer aquí?",
+        "intro": "Tus servicios como tarjetas: qué resuelve cada uno y qué incluye, con un enlace al formulario de contacto.",
+        "items": [
+          {
+            "title": "Consulta",
+            "summary": "Una primera conversación sobre lo que necesita el cliente y una respuesta sincera sobre si puedes ayudarle.",
+            "includes": [
+              "Una hora, en línea o en persona",
+              "Un resumen por escrito después"
+            ]
+          },
+          {
+            "title": "Ejecución del proyecto",
+            "summary": "El trabajo en sí, del primer borrador al resultado final, con una sola persona que responde a tus preguntas.",
+            "includes": [
+              "Un plan con fechas",
+              "Novedades periódicas",
+              "Una entrega al final"
+            ]
+          },
+          {
+            "title": "Atención y soporte",
+            "summary": "Ayuda después de la entrega: pequeños cambios, preguntas y revisiones, para que el resultado siga funcionando.",
+            "includes": [
+              "Cambios a petición",
+              "Respuestas a preguntas por e-mail"
+            ]
+          }
+        ],
+        "askLabel": "Preguntar por un servicio"
+      },
+      "team": {
+        "heading": "¿A quién conocerá el cliente?",
+        "intro": "Tu equipo como tarjetas: un monograma, un nombre, un rol y una frase sobre cada persona.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Dirección",
+            "bio": "Habla con cada cliente nuevo y se asegura de que el trabajo encaje con lo que pidió."
+          },
+          {
+            "name": "Sam",
+            "role": "Diseño",
+            "bio": "Convierte una idea en pantallas y páginas que un cliente entiende a primera vista."
+          },
+          {
+            "name": "Jordan",
+            "role": "Atención al cliente",
+            "bio": "Responde a las preguntas tras la entrega y hace avanzar los pequeños cambios."
+          },
+          {
+            "name": "Robin",
+            "role": "Desarrollo",
+            "bio": "Construye lo diseñado y lo prueba en el móvil, la tableta y el ordenador."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "¿Dónde pueden encontrarte?",
+        "intro": "Tus sedes con su dirección y horario; cada una se abre en una aplicación de mapas.",
+        "places": [
+          {
+            "name": "Oficina principal",
+            "address": "Tu calle y número, tu ciudad",
+            "hours": [
+              "Lun–vie 9:00–17:00",
+              "Sáb. con cita previa"
+            ]
+          },
+          {
+            "name": "Sucursal",
+            "address": "Otra calle, tu ciudad",
+            "hours": [
+              "Mar–sáb 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Abrir en mapas"
+      },
+      "logos": {
+        "heading": "¿Con quién trabajas?",
+        "intro": "Tus socios y clientes como logotipos de texto: ahora sus nombres, más adelante sus logos.",
+        "items": [
+          "Socio 1",
+          "Socio 2",
+          "Socio 3",
+          "Socio 4",
+          "Socio 5",
+          "Socio 6",
+          "Socio 7",
+          "Socio 8"
+        ]
       }
     }
   }

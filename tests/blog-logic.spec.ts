@@ -222,7 +222,8 @@ test.describe("the golden demo's blog", () => {
     expect(config.patterns.blog?.articles).toHaveLength(3);
     const sections = config.patterns.landing?.sections ?? [];
     expect(sections.indexOf("blog")).toBe(sections.indexOf("listings") + 1);
-    expect(sections.indexOf("contact")).toBe(sections.indexOf("blog") + 1);
+    // The places stand between the blog and the form since 2026-12-07 (business sections).
+    expect(sections.indexOf("contact")).toBeGreaterThan(sections.indexOf("blog"));
     for (const locale of config.locales) {
       const articles = blogArticles(config, locale);
       expect(articles, locale).toHaveLength(3);
