@@ -174,6 +174,18 @@ rules (it throws, as the build does, on colours that cannot be made readable) an
 `BRAND_SCHEME_ID` names the scheme. `<ThemeBootstrap brand={colors} />` ships them. A host that
 passes nothing is unchanged; "Change colour" still cycles the thirty-one.
 
+## The looks outside the header (0.14.0)
+
+The golden demo keeps the page's looks in its editor's toolbar, not in the header (founder,
+2026-12-07: the same settings in two places were a duplicate). `<LookControls>` renders the same
+switchers as full-width rows that spell out what is on screen — colour, font, dark/light, the
+action's look, the picture's transparency, its veil — each optional, with the same stores and
+`data-shared-control` names, so a pick is stored and brought back exactly as one in the header.
+A host that uses it leaves those props out of `<Header>` (`font` is optional since 0.14.0, as the
+others already were) and mounts `<LookControls>` for the whole page view (hidden while closed):
+with `button` it installs the action's answer to the click, as `<Header>` does. The menu below
+1024px shows only the rows the header was given. New label: `colour` ("Colour", the palette's row).
+
 ## Adding a font
 
 One entry in `src/theming/font-families.ts`, then

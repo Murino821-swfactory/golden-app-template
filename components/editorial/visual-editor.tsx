@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Image as ImageIcon, LayoutGrid, MousePointerClick, Palette, PenLine, Stamp } from "lucide-react";
+import { Image as ImageIcon, LayoutGrid, Palette, PenLine, Stamp } from "lucide-react";
+import { LookControls } from "@tokenwise/shared-ui";
+import { pageLooks, useHeaderLabels } from "@/components/layout/header";
 import { BRAND_ACCEPT, insertBrand } from "@/lib/brand-try";
 import { changeCardLoop, initialCardLoop } from "@/lib/editorial";
 import { GALLERY_ACCEPT, GALLERY_MAX_PHOTOS, galleryStore } from "@/lib/gallery";
@@ -119,8 +121,12 @@ function pickElement(target: EventTarget | null): HTMLElement | null {
 export function VisualEditor() {
   const t = useTranslations("visualEditor");
   const tl = useTranslations("landing");
-  const tc = useTranslations("common");
   const [active, setActive] = useState(false);
+  // The page's look in one place (founder, 2026-12-07): the header's six controls of the look live
+  // in this panel on the golden demo (`components/layout/header.tsx` leaves them out).
+  const [lookOpen, setLookOpen] = useState(false);
+  const lookId = useId();
+  const headerLabels = useHeaderLabels();
   const [device, setDevice] = useState<Device>("desktop");
   const [selection, setSelection] = useState<Selection | null>(null);
   const notice = useSyncExternalStore(editorNote.subscribe, editorNote.get, () => "");
@@ -282,8 +288,24 @@ export function VisualEditor() {
     }
     textEdit.stop();
     heroArrange.stop();
+    setLookOpen(false);
     setActive(true);
   }
+
+  // One panel at a time: the look's stands where the inspector does.
+  function toggleLook() {
+    if (!lookOpen) closeEditor();
+    setLookOpen(!lookOpen);
+  }
+
+  useEffect(() => {
+    if (!lookOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLookOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lookOpen]);
 
   function toggleTextEditing() {
     if (textState.editing) {
@@ -440,11 +462,8 @@ export function VisualEditor() {
         <button type="button" data-try="texts" aria-pressed={textState.editing} className={textState.editing ? "is-active" : ""} onClick={toggleTextEditing}>
           <PenLine aria-hidden className="size-4" />{textState.editing ? tl("tryTextsDone") : tl("tryTexts")}
         </button>
-        <button type="button" data-try="colour" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="palette"]')?.click()}>
-          <Palette aria-hidden className="size-4" />{tc("changeColour")}
-        </button>
-        <button type="button" data-try="button" onClick={() => document.querySelector<HTMLButtonElement>('[data-shared-control="button"]')?.click()}>
-          <MousePointerClick aria-hidden className="size-4" />{tc("changeButton")}
+        <button type="button" data-try="look" aria-expanded={lookOpen} aria-controls={lookId} className={lookOpen ? "is-active" : ""} onClick={toggleLook}>
+          <Palette aria-hidden className="size-4" />{t("look")}
         </button>
         <button type="button" data-try="brand" onClick={() => brandInput.current?.click()}>
           <Stamp aria-hidden className="size-4" />{tl("tryBrand")}
@@ -475,6 +494,16 @@ export function VisualEditor() {
         {notice && !active && <span data-try-hint className="visual-editor-toolbar-note" role="status">{notice}</span>}
         {active && <button type="button" data-try="done" className="visual-editor-done" onClick={closeEditor}>{t("done")}</button>}
       </div>
+
+      {/* Mounted for the whole page view, hidden while closed: the action's answer to the click
+          (`installActionPress`) is installed by `LookControls` and must hold all the time. */}
+      <aside id={lookId} data-visual-editor-ui data-visual-editor-look hidden={!lookOpen} className="visual-editor-look" aria-label={t("look")}>
+        <div className="visual-editor-panel-head">
+          <div><h2>{t("look")}</h2></div>
+          <button type="button" aria-label={t("close")} onClick={() => setLookOpen(false)}>×</button>
+        </div>
+        <LookControls {...pageLooks()} labels={headerLabels} />
+      </aside>
 
       {active && (
         <aside data-visual-editor-ui data-visual-editor-panel className="visual-editor-panel" aria-label={t("panelTitle")}>

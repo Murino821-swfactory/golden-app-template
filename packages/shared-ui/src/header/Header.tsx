@@ -37,8 +37,9 @@ export interface HeaderProps {
   siteOrigin?: string;
   /** The palette the host renders first. Absent: no palette switcher (tokenwise.sk, wave 1). */
   palette?: ColorSchemeId;
-  /** The font the host renders first — the same id it puts on `<html data-font>`. */
-  font: FontId;
+  /** The font the host renders first — the same id it puts on `<html data-font>`. Absent (0.14.0):
+   * no font switcher here — a host that keeps its looks elsewhere (`LookControls`). */
+  font?: FontId;
   /** The side the host renders first — what it themes `<html>` with (the `.dark` class, or
    * `data-appearance="light"`). Absent: no dark/light switch — a host with one fixed look. */
   appearance?: Appearance;
@@ -170,9 +171,11 @@ export function Header({
             below it. Measured on tokenwise.sk (2026-09-25): the full row overflows by 213px
             at 640 and 113px at 768, and fits from 900 — so the bar/menu swap is `lg`, not
             `sm`. */}
-        <div className="hidden lg:flex">
-          <FontSwitcher defaultFont={font} labels={labels} />
-        </div>
+        {font && (
+          <div className="hidden lg:flex">
+            <FontSwitcher defaultFont={font} labels={labels} />
+          </div>
+        )}
         {appearance && (
           <div className="hidden lg:flex">
             <AppearanceSwitcher defaultAppearance={appearance} labels={labels} />

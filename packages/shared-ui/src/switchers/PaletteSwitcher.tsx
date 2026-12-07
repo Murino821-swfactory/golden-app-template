@@ -23,24 +23,48 @@ const HOLLOW = "radial-gradient(farthest-side, transparent calc(100% - 3px), #00
 export function PaletteSwitcher({
   defaultScheme,
   labels,
+  layout = "inline",
 }: {
   defaultScheme: ColorSchemeId;
-  labels: Pick<HeaderLabels, "changeColour" | "changeColourLabel">;
+  labels: Pick<HeaderLabels, "changeColour" | "changeColourLabel" | "colour">;
+  /** `row` (0.14.0): a full-width row of a panel of looks (`LookControls`), "Colour: ◎ Tokenwise". */
+  layout?: "inline" | "row";
 }) {
   const active = schemeStore.use(defaultScheme);
+  // With no visible text this is the control's only name, so it says everything a
+  // sighted visitor gets from the page: which palette, and where in the cycle it is.
+  const ariaLabel = format(labels.changeColourLabel, {
+    name: PALETTES[active].name,
+    position: COLOR_SCHEME_IDS.indexOf(active) + 1,
+    total: COLOR_SCHEME_IDS.length,
+  });
+  const onClick = () => schemeStore.select(nextSchemeId(active));
+
+  if (layout === "row") {
+    return (
+      <button
+        type="button"
+        data-shared-control="palette"
+        onClick={onClick}
+        aria-label={ariaLabel}
+        className="flex min-h-14 w-full items-center justify-between border-b border-[var(--shared-rule)] text-left text-[15px] uppercase tracking-[0.12em] text-[var(--shared-ink)] transition-colors hover:text-[var(--shared-accent)]"
+        style={{ fontFamily: "var(--shared-font-mono)" }}
+      >
+        <span>{labels.colour}</span>
+        <span className="flex items-center gap-2 normal-case tracking-normal">
+          <span aria-hidden className="h-[18px] w-[18px] rounded-full" style={{ background: WHEEL, WebkitMask: HOLLOW, mask: HOLLOW }} />
+          {PALETTES[active].name}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
       data-shared-control="palette"
-      onClick={() => schemeStore.select(nextSchemeId(active))}
-      // With no visible text this is the control's only name, so it says everything a
-      // sighted visitor gets from the page: which palette, and where in the cycle it is.
-      aria-label={format(labels.changeColourLabel, {
-        name: PALETTES[active].name,
-        position: COLOR_SCHEME_IDS.indexOf(active) + 1,
-        total: COLOR_SCHEME_IDS.length,
-      })}
+      onClick={onClick}
+      aria-label={ariaLabel}
       className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--shared-accent)]"
     >
       {/* A quarter turn on hover: the button cycles, and the wheel says so without a word. */}

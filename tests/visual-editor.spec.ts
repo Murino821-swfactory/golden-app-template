@@ -34,9 +34,9 @@ for (const width of [390, 768, 1023, 1440]) {
       await page.getByRole("button", { name: "Open menu" }).click();
       await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
     } else {
-      const scheme = await page.locator("html").getAttribute("data-scheme");
-      await header.locator("[data-shared-control='palette']").click();
-      await expect(page.locator("html")).not.toHaveAttribute("data-scheme", scheme ?? "");
+      // The language is the header's own on the golden demo (the looks are the editor's).
+      await header.getByRole("button", { name: /^Language:/ }).click();
+      await expect(header.getByRole("navigation", { name: "Language" })).toBeVisible();
     }
   });
 }
@@ -66,6 +66,65 @@ for (const [width, height] of [[390, 664], [390, 844], [768, 1024], [1280, 720],
   });
 }
 
+// One place for the page's look (founder, 2026-12-07: "duplicita v týchto nastaveniach … zjednotíme to
+// na jedno miesto do plávajúcej lišty"): on the golden demo the header keeps the logo, the
+// language, the cart and the sign-in; colour, font, dark/light, the action's look, the picture's
+// transparency and its veil are the toolbar's "Look" key and its panel. A customer's prototype and
+// tokenwise.sk keep them in the header.
+const LOOK_CONTROLS = ["palette", "font", "appearance", "button", "image", "veil"];
+for (const width of [390, 1280]) {
+  test(`at ${width}px the page's look lives in one place: the toolbar's Look panel, not the header`, async ({ page }) => {
+    test.skip(!TRY, "The visual editor is enabled only in the Golden Demo config");
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./");
+    const header = page.getByRole("banner");
+    for (const name of LOOK_CONTROLS) await expect(header.locator(`[data-shared-control="${name}"]`)).toHaveCount(0);
+    for (const name of ["language", "cart", "user"]) await expect(header.locator(`[data-shared-control="${name}"]`)).toHaveCount(1);
+    if (width < 1024) {
+      // Nor in the phone's menu: the menu keeps the languages.
+      await header.getByRole("button", { name: "Open menu" }).click();
+      const menu = page.getByRole("dialog", { name: "Menu" });
+      await expect(menu).toBeVisible();
+      for (const name of LOOK_CONTROLS) await expect(menu.locator(`[data-shared-control="${name}"]`)).toHaveCount(0);
+      await page.keyboard.press("Escape");
+    }
+
+    const toolbar = page.locator("[data-visual-editor-toolbar]");
+    await expect(toolbar.locator("button[data-try='colour'], button[data-try='button']")).toHaveCount(0);
+    const key = toolbar.locator("button[data-try='look']");
+    await expect(key).toHaveText("Look");
+    expect((await key.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(key).toHaveAttribute("aria-expanded", "false");
+    await key.click();
+    await expect(key).toHaveAttribute("aria-expanded", "true");
+    const panel = page.locator("[data-visual-editor-look]");
+    await expect(panel).toBeVisible();
+    expect(await panel.locator("[data-shared-control]").evaluateAll((els) => els.map((el) => el.getAttribute("data-shared-control")))).toEqual(LOOK_CONTROLS);
+    // Free of the header and of the toolbar.
+    expect(overlaps(await boxOf(panel), await boxOf(header))).toBe(false);
+    expect(overlaps(await boxOf(panel), await boxOf(toolbar))).toBe(false);
+    // Each row steps its own look, as the header's control did.
+    const html = page.locator("html");
+    const scheme = await html.getAttribute("data-scheme");
+    await panel.locator('[data-shared-control="palette"]').click();
+    await expect(html).not.toHaveAttribute("data-scheme", scheme!);
+    const font = await html.getAttribute("data-font");
+    await panel.locator('[data-shared-control="font"]').click();
+    await expect(html).not.toHaveAttribute("data-font", font!);
+    const look = await html.getAttribute("data-button");
+    await panel.locator('[data-shared-control="button"]').click();
+    await expect(html).not.toHaveAttribute("data-button", look!);
+    // The key again, or Escape, closes it.
+    await key.click();
+    await expect(panel).toBeHidden();
+    await key.click();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(key).toHaveAttribute("aria-expanded", "false");
+  });
+}
+
 test("Golden Demo exposes the visual editor and responsive preview controls", async ({ page }) => {
   await page.goto("/");
   const toolbar = page.locator(".visual-editor-toolbar");
@@ -73,7 +132,7 @@ test("Golden Demo exposes the visual editor and responsive preview controls", as
   await expect(toolbar).toBeVisible();
   await expect(toolbar).toHaveCount(1);
   await expect(toolbar.getByRole("button", { name: "Edit page" })).toBeVisible();
-  for (const label of ["Change image", "Change texts", "Change colour", "Change button", "My brand", "Add photos", "Save web", "Desktop", "Tablet", "Mobile"]) {
+  for (const label of ["Change image", "Change texts", "Look", "My brand", "Add photos", "Save web", "Desktop", "Tablet", "Mobile"]) {
     await expect(toolbar.getByRole("button", { name: label })).toBeVisible();
   }
   // "Arrange" drags the hero's sectors with a mouse on a wide window: not on a phone (2026-12-03).

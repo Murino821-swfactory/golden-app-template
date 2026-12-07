@@ -85,6 +85,38 @@ html[data-visual-editor-device] body {
   color: var(--card-foreground);
   box-shadow: 0 18px 60px color-mix(in oklab, var(--foreground) 22%, transparent);
 }
+/* The page's look (founder, 2026-12-07): the panel of the toolbar's "Look" key stands where the
+   inspector does — above the toolbar, never over the header. Hidden while closed, never unmounted. */
+.visual-editor-look {
+  position: fixed;
+  z-index: 89;
+  right: 1rem;
+  bottom: var(--visual-editor-panel-bottom);
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100vh - var(--visual-editor-panel-bottom) - 6rem);
+  overflow: auto;
+  padding: 0 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 18px 60px color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.visual-editor-look[hidden] { display: none; }
+.visual-editor-look .visual-editor-panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 1rem;
+  background: var(--card);
+}
+@media (max-width: 1023px) {
+  .visual-editor-look {
+    left: .5rem;
+    right: .5rem;
+    width: auto;
+  }
+}
 .visual-editor-panel-head {
   display: flex;
   align-items: flex-start;
