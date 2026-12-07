@@ -444,5 +444,17 @@
     "mobile": "Telefon",
     "imageScale": "Powiększenie kadru",
     "uploadOnlyCards": "Przesyłanie plików jest dostępne dla kart funkcji. W przypadku innych obrazów użyj adresu URL."
+  },
+  "cookies": {
+    "region": "Zgoda na cookies",
+    "description": "Niezbędna pamięć utrzymuje logowanie i twoje wybory. Google Analytics mierzy wizyty i kliknięcia tylko za twoją zgodą — bez sygnałów reklamowych — a tutaj możesz ją w każdej chwili wycofać.",
+    "accept": "Akceptuj analitykę",
+    "reject": "Odrzuć analitykę",
+    "withdraw": "Wycofaj zgodę na analitykę",
+    "close": "Zamknij",
+    "enabled": "Analityka jest włączona.",
+    "disabled": "Analityka jest wyłączona.",
+    "preferences": "Ustawienia cookies",
+    "notice": "Twój wybór dotyczy tej przeglądarki."
   }
 }

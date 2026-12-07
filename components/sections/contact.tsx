@@ -17,6 +17,7 @@ import { config } from "@/lib/prototype-config";
 import { localePath } from "@/lib/locale-routing";
 import { cardIsEmpty, fullName, mapsHref, telHref, websiteHref, websiteText, type OwnerCard } from "@/lib/owner-contact";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "success" | "error" | "tooMany";
 
@@ -156,6 +157,8 @@ export function ContactSection() {
       if (!res.ok || !body?.ok) throw new Error(`prototype-contact responded ${res.status}`);
       selectInquiry(null);
       setStatus("success");
+      // A lead, counted only where the visitor accepted analytics (`lib/analytics.ts`).
+      trackEvent("generate_lead", { form: "contact" });
     } catch (err) {
       console.error("[contact] failed to send:", err);
       setStatus("error");

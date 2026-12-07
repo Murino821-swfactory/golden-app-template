@@ -444,5 +444,17 @@
     "mobile": "Mobile",
     "imageScale": "Crop zoom",
     "uploadOnlyCards": "File uploads are available for feature cards. For other images, use an image URL."
+  },
+  "cookies": {
+    "region": "Cookie consent",
+    "description": "Necessary storage keeps your sign-in and choices working. Google Analytics measures visits and clicks only with your consent — no advertising signals — and you can withdraw it here at any time.",
+    "accept": "Accept analytics",
+    "reject": "Reject analytics",
+    "withdraw": "Withdraw analytics consent",
+    "close": "Close",
+    "enabled": "Analytics is enabled.",
+    "disabled": "Analytics is disabled.",
+    "preferences": "Cookie preferences",
+    "notice": "Your choice applies to this browser."
   }
 }
