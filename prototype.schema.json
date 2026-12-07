@@ -33,6 +33,18 @@
       "blog": {
         "purpose": "The business's own blog: a section of article cards on the landing, each article on its own page in every language, listed in the sitemap and marked up as a BlogPosting for search and AI engines. Pick it whenever the business has something to explain or teach its customers — advice, how-tos, news about the product. The articles say only what the idea supports: no invented customers, results, prices, quotes or dates of events."
       },
+      "services": {
+        "purpose": "What the business does for its customers, one card per service with what it includes, and a way to ask about it through the contact form. Pick it for services, trades, agencies, studios and anything sold as work rather than as goods. No prices."
+      },
+      "team": {
+        "purpose": "The people behind the business: a card per person with a monogram, a name, a role and one line about them. Pick it when the idea is personal or sold on trust — consultants, clinics, agencies, family businesses. Never a real person the idea does not name."
+      },
+      "locations": {
+        "purpose": "Where to find the business: each place with its address, opening hours and a link that opens it in a map app. Pick it for anything a customer visits — a shop, an office, a studio, a clinic. Never a real address the idea does not give."
+      },
+      "logos": {
+        "purpose": "A wall of the business's partners and clients, set as wordmarks until their logos are added. Pick it only when the idea says the business works with other companies; the names are placeholders the owner replaces, never a real company the idea does not name."
+      },
       "mapBase": {
         "purpose": "A map centred on the place the idea serves, with every offer that has a location pinned on it. Pick it only when place is part of the idea itself, not merely mentioned — offers that stand somewhere or are visited (properties, venues, rentals), routes, coverage, territory. Leave it out otherwise: a map with nothing to pin is noise. When picked, choose the centre and zoom of the city or region the idea names, or the customer's country when it names none."
       }
@@ -46,6 +58,10 @@
         "comparison",
         "listings",
         "blog",
+        "services",
+        "team",
+        "locations",
+        "logos",
         "faq",
         "contact",
         "cta"
@@ -61,6 +77,10 @@
         "comparison": "comparison",
         "listings": "listings",
         "blog": "blog",
+        "services": "services",
+        "team": "team",
+        "locations": "locations",
+        "logos": "logos",
         "pricing": null,
         "testimonials": null
       },
@@ -90,6 +110,28 @@
           "blog.heading",
           "blog.intro",
           "blog.articles"
+        ],
+        "services": [
+          "services.heading",
+          "services.intro",
+          "services.items",
+          "services.askLabel"
+        ],
+        "team": [
+          "team.heading",
+          "team.intro",
+          "team.members"
+        ],
+        "locations": [
+          "locations.heading",
+          "locations.intro",
+          "locations.places",
+          "locations.mapLabel"
+        ],
+        "logos": [
+          "logos.heading",
+          "logos.intro",
+          "logos.items"
         ]
       }
     },
@@ -115,6 +157,28 @@
         "heading",
         "intro",
         "articles"
+      ],
+      "services": [
+        "heading",
+        "intro",
+        "items",
+        "askLabel"
+      ],
+      "team": [
+        "heading",
+        "intro",
+        "members"
+      ],
+      "locations": [
+        "heading",
+        "intro",
+        "places",
+        "mapLabel"
+      ],
+      "logos": [
+        "heading",
+        "intro",
+        "items"
       ],
       "cta": [
         "label",
@@ -160,6 +224,10 @@
               "comparison",
               "listings",
               "blog",
+              "services",
+              "team",
+              "locations",
+              "logos",
               "pricing",
               "testimonials",
               "faq",
@@ -256,6 +324,10 @@
                       "comparison",
                       "listings",
                       "blog",
+                      "services",
+                      "team",
+                      "locations",
+                      "logos",
                       "pricing",
                       "testimonials",
                       "faq",
@@ -529,6 +601,30 @@
       "properties": {},
       "description": "Requires the comparison landing section and localized comparison copy."
     },
+    "services": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "description": "Requires the services landing section and localized services copy."
+    },
+    "team": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "description": "Requires the team landing section and localized team copy."
+    },
+    "locations": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "description": "Requires the locations landing section and localized locations copy."
+    },
+    "logos": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "description": "Requires the logos landing section and localized logos copy."
+    },
     "dataGrid": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -800,6 +896,231 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "string",
       "minLength": 1
+    },
+    "services": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Heading of the services section: what the customer gets, never about building or templates."
+        },
+        "intro": {
+          "description": "One sentence under the heading: who the services are for.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "items": {
+          "minItems": 2,
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "The service's name, in the customer's words."
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "One or two sentences: what the service solves and for whom."
+              },
+              "includes": {
+                "minItems": 1,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "description": "One to four short things the service includes."
+              }
+            },
+            "required": [
+              "title",
+              "summary",
+              "includes"
+            ]
+          },
+          "description": "Two to six services the idea names or plainly implies. No invented prices, guarantees, certifications or results."
+        },
+        "askLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The link under the services that opens the contact form, e.g. 'Ask about a service'."
+        }
+      },
+      "required": [
+        "heading",
+        "items",
+        "askLabel"
+      ]
+    },
+    "team": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Heading of the team section, e.g. 'Who you will work with'."
+        },
+        "intro": {
+          "description": "One sentence under the heading about how the team works.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "members": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "The person's name as the idea gives it. When it names nobody, a first name only, as a placeholder the owner replaces — never a real person's full name."
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "What the person does in the business."
+              },
+              "bio": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240,
+                "description": "One or two sentences about what the person does for a customer. No invented degrees, awards, years of experience or employers."
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "bio"
+            ]
+          },
+          "description": "One to eight people. Never a real person the idea does not name."
+        }
+      },
+      "required": [
+        "heading",
+        "members"
+      ]
+    },
+    "locations": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Heading of the section, e.g. 'Where to find us'."
+        },
+        "intro": {
+          "description": "One sentence under the heading: how to visit or reach the business.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "places": {
+          "minItems": 1,
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "The place's name, e.g. 'Main office' or the town it is in."
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "The address as the idea gives it; when it gives none, the town or region only — never a real address, street number or postal code the idea does not give. A map app is opened by these words."
+              },
+              "hours": {
+                "minItems": 1,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "description": "Opening hours, one line per group of days, e.g. 'Mon–Fri 9:00–17:00'; 'By appointment' when the idea gives none."
+              }
+            },
+            "required": [
+              "name",
+              "address",
+              "hours"
+            ]
+          },
+          "description": "One to six places the idea names. Never a real address it does not give, never a phone number."
+        },
+        "mapLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The link on each place that opens it in a map app, e.g. 'Open in maps'."
+        }
+      },
+      "required": [
+        "heading",
+        "places",
+        "mapLabel"
+      ]
+    },
+    "logos": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Heading of the wall, e.g. 'Who we work with'."
+        },
+        "intro": {
+          "description": "One sentence under the heading.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "items": {
+          "minItems": 3,
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "Three to twelve partners' or clients' names, set as wordmarks. Only names the idea gives; otherwise numbered placeholders such as 'Partner 1' — never a real company the idea does not name."
+        }
+      },
+      "required": [
+        "heading",
+        "items"
+      ]
     },
     "useCases": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1574,6 +1895,10 @@
                     "comparison",
                     "listings",
                     "blog",
+                    "services",
+                    "team",
+                    "locations",
+                    "logos",
                     "pricing",
                     "testimonials",
                     "faq",
@@ -1670,6 +1995,10 @@
                             "comparison",
                             "listings",
                             "blog",
+                            "services",
+                            "team",
+                            "locations",
+                            "logos",
                             "pricing",
                             "testimonials",
                             "faq",
@@ -2197,6 +2526,26 @@
               "articles"
             ],
             "description": "Requires the blog landing section and localized blog copy."
+          },
+          "services": {
+            "type": "object",
+            "properties": {},
+            "description": "Requires the services landing section and localized services copy."
+          },
+          "team": {
+            "type": "object",
+            "properties": {},
+            "description": "Requires the team landing section and localized team copy."
+          },
+          "locations": {
+            "type": "object",
+            "properties": {},
+            "description": "Requires the locations landing section and localized locations copy."
+          },
+          "logos": {
+            "type": "object",
+            "properties": {},
+            "description": "Requires the logos landing section and localized logos copy."
           }
         }
       },
@@ -2772,6 +3121,227 @@
               "required": [
                 "heading",
                 "articles"
+              ]
+            },
+            "services": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Heading of the services section: what the customer gets, never about building or templates."
+                },
+                "intro": {
+                  "description": "One sentence under the heading: who the services are for.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "items": {
+                  "minItems": 2,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The service's name, in the customer's words."
+                      },
+                      "summary": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "One or two sentences: what the service solves and for whom."
+                      },
+                      "includes": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "description": "One to four short things the service includes."
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "summary",
+                      "includes"
+                    ]
+                  },
+                  "description": "Two to six services the idea names or plainly implies. No invented prices, guarantees, certifications or results."
+                },
+                "askLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The link under the services that opens the contact form, e.g. 'Ask about a service'."
+                }
+              },
+              "required": [
+                "heading",
+                "items",
+                "askLabel"
+              ]
+            },
+            "team": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Heading of the team section, e.g. 'Who you will work with'."
+                },
+                "intro": {
+                  "description": "One sentence under the heading about how the team works.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "members": {
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's name as the idea gives it. When it names nobody, a first name only, as a placeholder the owner replaces — never a real person's full name."
+                      },
+                      "role": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "What the person does in the business."
+                      },
+                      "bio": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "description": "One or two sentences about what the person does for a customer. No invented degrees, awards, years of experience or employers."
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "role",
+                      "bio"
+                    ]
+                  },
+                  "description": "One to eight people. Never a real person the idea does not name."
+                }
+              },
+              "required": [
+                "heading",
+                "members"
+              ]
+            },
+            "locations": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Heading of the section, e.g. 'Where to find us'."
+                },
+                "intro": {
+                  "description": "One sentence under the heading: how to visit or reach the business.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "places": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The place's name, e.g. 'Main office' or the town it is in."
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The address as the idea gives it; when it gives none, the town or region only — never a real address, street number or postal code the idea does not give. A map app is opened by these words."
+                      },
+                      "hours": {
+                        "minItems": 1,
+                        "maxItems": 7,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "description": "Opening hours, one line per group of days, e.g. 'Mon–Fri 9:00–17:00'; 'By appointment' when the idea gives none."
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "address",
+                      "hours"
+                    ]
+                  },
+                  "description": "One to six places the idea names. Never a real address it does not give, never a phone number."
+                },
+                "mapLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The link on each place that opens it in a map app, e.g. 'Open in maps'."
+                }
+              },
+              "required": [
+                "heading",
+                "places",
+                "mapLabel"
+              ]
+            },
+            "logos": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Heading of the wall, e.g. 'Who we work with'."
+                },
+                "intro": {
+                  "description": "One sentence under the heading.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "items": {
+                  "minItems": 3,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "description": "Three to twelve partners' or clients' names, set as wordmarks. Only names the idea gives; otherwise numbered placeholders such as 'Partner 1' — never a real company the idea does not name."
+                }
+              },
+              "required": [
+                "heading",
+                "items"
               ]
             }
           },

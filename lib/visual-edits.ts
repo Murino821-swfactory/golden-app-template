@@ -1,5 +1,7 @@
 "use client";
 
+import { SECTION_IDS as LANDING_SECTION_IDS } from "./prototype-config";
+
 /** Deterministic, typed visual overrides for the Golden Demo. */
 export interface VisualEditTarget {
   section: string;
@@ -36,7 +38,9 @@ export interface VisualEdit {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const SECTION_IDS = new Set(["hero", "features", "howItWorks", "useCases", "comparison", "listings", "blog", "pricing", "testimonials", "faq", "contact", "cta"]);
+// The landing's sections, from the one list that renders them: a section added there is
+// editable the day it renders (it was a copy here, which missed every new section).
+const SECTION_IDS: ReadonlySet<string> = new Set(LANDING_SECTION_IDS);
 const SECTION = /^[a-z][a-zA-Z0-9-]{0,40}$/;
 const LAYOUTS: readonly VisualLayout[] = ["default", "grid", "split", "bento", "carousel", "masonry"];
 const bounded = (value: unknown, min: number, max: number): number | undefined =>

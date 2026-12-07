@@ -49,6 +49,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Idea chat (floating launcher → a task for the owner) | `components/idea-chat.tsx`, `lib/idea-chat.ts`; texts `ideaChat` in all 8 bundles — see "Idea chat" |
 | Offers catalogue (`listings`) | `components/sections/listings.tsx`, `lib/listings.ts`, `lib/listing-inquiry.ts` — see "Listings, required patterns, phone and profile" |
 | Blog (`blog`) — article cards on the landing, every article on its own page `/blog/<slug>` in every language (founder, 2026-12-03) | Config: `patterns.blog.articles[] {slug, date}` + `content.<locale>.blog {heading, intro, articles.<slug> {title, excerpt, body[]}}`; `components/sections/blog.tsx`, `components/blog/article.tsx`, `app/[locale]/blog/[slug]/page.tsx` (+ the `(default)` re-export), `lib/blog.ts` (pure), `lib/seo.ts` (`articleMetadata`, `articleJsonLd`, sitemap, llms.txt); texts `blog` in all 8 bundles — see "The blog" |
+| Services, team, places and partners (`services`, `team`, `locations`, `logos`) — four business sections, each a pattern and a landing section at once with nothing to configure, every word copy (founder, 2026-12-07) | Config: `patterns.<id>: {}` + `content.<locale>.services {heading, intro, items[] {title, summary, includes[]}, askLabel}`, `.team {heading, intro, members[] {name, role, bio}}`, `.locations {heading, intro, places[] {name, address, hours[]}, mapLabel}`, `.logos {heading, intro, items[]}`; `components/sections/{services,team,locations,logos}.tsx`, `lib/business-sections.ts` (pure: initials, the map link, the wordmarks' looks); no texts in the bundles — see "The business sections" |
 | Google sign-in (popup in the tap, in-app escape, redirect fallback) | `contexts/auth-context.tsx`, `app/[locale]/login/page.tsx`, `lib/sign-in-policy.ts`, `lib/auth-browser.ts` — see "Google sign-in"; MUST pattern in sw-factory `docs/factory/GOOGLE_SIGN_IN.md` |
 
 ## Critical Rules for Fast Implementation
@@ -1386,6 +1387,32 @@ each article on its own page. Pattern `blog`, section `blog` (enabled together, 
   metadata, JSON-LD, llms.txt, the demo's translations, previews written before the blog),
   `tests/blog.spec.ts` (the cards, the click, the article, back to the section, another language,
   the switcher, a preview link, a build without a blog).
+
+## The business sections (2026-12-07)
+
+Founder, 2026-12-07 (golden template extension C, chosen from an outside proposal): services, team,
+places and partners. Each is a pattern and a landing section enabled together, like `useCases`:
+`patterns.<id>` is `{}` and every word is `content.<locale>.<id>`, so "Change texts" reaches all of
+it and "Save this web" keeps it. Structure a visitor could not rewrite — a price, an opening time
+as data, coordinates — is deliberately absent.
+
+- **Nothing is made up** (the reason pricing and testimonials stay locked): no prices on services;
+  the team has monograms, never a photograph, and names only people the idea names (a first name as
+  a placeholder otherwise); places name the address the idea gives, never a street, number or
+  postal code it does not, and open in a map app by those words (`mapsHref`, Google Maps URLs) —
+  nothing is loaded from a map service with the page; partners are names set as wordmarks
+  (`wordmarkStyle`), numbered placeholders on the demo, never a real company. The schema's
+  descriptions tell the content call the same.
+- **Discovery:** llms.txt carries the services (the business's own description, like features);
+  the team, the places and the partners stay out of it and out of JSON-LD.
+- **Services** link once to `#contact` when the page renders the contact section (`askLabel`).
+- **The golden demo:** services after features, team and partners after how it works, places
+  before the contact form, in all eight languages. Words saved before 2026-12-07 have none of
+  their slices: `SECTIONS_ADDED_LATER` leaves each missing section out on its own.
+- **The visual editor** takes edits of every section `SECTION_IDS` names (`lib/visual-edits.ts`
+  reads that list; it kept a copy that missed new sections). factory-web keeps a list of its own
+  (`preview-want.ts`) that must name the four for their edits to be saved.
+- Tests: `tests/business-sections-logic.spec.ts`, `tests/business-sections.spec.ts`.
 
 ## Listings, required patterns, phone and profile (2026-10-09)
 
