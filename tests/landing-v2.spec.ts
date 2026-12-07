@@ -46,7 +46,8 @@ test.describe("landing v2 — hero, how it works, faq", () => {
 
   test("the hero previews the app iff the grid has sample records", async ({ page }) => {
     test.skip(!sections.includes("hero"), "no hero");
-    const expected = Boolean(config.patterns.dataGrid && copy.dataGrid?.sampleRecords?.length);
+    // Not on the golden demo, whose hero carries no frame (founder, 2026-12-07).
+    const expected = Boolean(config.patterns.dataGrid && copy.dataGrid?.sampleRecords?.length) && config.patterns.landing?.tryIt !== true;
     await page.goto("./");
     await expect(page.locator("[data-product-preview]")).toHaveCount(expected ? 1 : 0);
     if (expected) await expect(page.locator("[data-product-preview] li")).toHaveCount(3);

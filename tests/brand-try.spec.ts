@@ -1,9 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import { config, landingPresentation } from "../lib/prototype-config";
 import { uiCopy } from "./ui-copy";
+import { TOOLBAR } from "./visual-editor-keys";
 
 /**
- * "My brand" on the golden demo's control pad (founder, 2026-11-27: the prototype must take a
+ * "My brand" on the golden demo's controls (the control pad until 2026-12-07, the visual editor's
+ * toolbar since) (founder, 2026-11-27: the prototype must take a
  * customer's brand from one picture — its palette, typeface, button and image). The visitor drops
  * a picture; the page takes on that brand at once, in this browser only, as every try-it key does
  * (T-460): nothing is sent and nothing is stored.
@@ -14,9 +16,10 @@ import { uiCopy } from "./ui-copy";
 
 const sections: readonly string[] = config.patterns.landing?.sections ?? [];
 const TRY = config.patterns.landing?.tryIt === true && landingPresentation(config) === "editorial" && sections.includes("hero");
-const KEY = "[data-try-pad] button[data-try='brand']";
-const INPUT = "[data-try-pad] input[data-try-brand-input]";
-const HINT = "[data-try-pad] [data-try-hint]";
+// The visual editor's toolbar since 2026-12-07 (PR #156; tests/visual-editor-keys.ts).
+const KEY = `${TOOLBAR} button[data-try='brand']`;
+const INPUT = `${TOOLBAR} input[data-try-input='brand']`;
+const HINT = `${TOOLBAR} [data-try-hint]`;
 
 interface Board {
   background: string;

@@ -49,7 +49,8 @@ export function MenuPanel({
   logo: LogoProps;
   items: readonly NavItem[];
   onContact?: () => void;
-  defaultFont: FontId;
+  /** Absent: the host keeps its font elsewhere (`LookControls`), so the menu has no row for it. */
+  defaultFont?: FontId;
   /** Absent: the host has no dark/light switch, so the menu shows no row for it. */
   defaultAppearance?: Appearance;
   /** Absent: the host has no button switcher, so the menu has no row for it. */
@@ -153,7 +154,7 @@ export function MenuPanel({
             )}
           </nav>
         )}
-        <FontSwitcher defaultFont={defaultFont} labels={labels} layout="row" />
+        {defaultFont && <FontSwitcher defaultFont={defaultFont} labels={labels} layout="row" />}
         {defaultAppearance && (
           <AppearanceSwitcher defaultAppearance={defaultAppearance} labels={labels} layout="row" />
         )}

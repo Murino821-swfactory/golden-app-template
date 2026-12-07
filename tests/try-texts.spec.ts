@@ -18,16 +18,18 @@ const sections: readonly string[] = config.patterns.landing?.sections ?? [];
 const editorial = landingPresentation(config) === "editorial";
 const TRY = config.patterns.landing?.tryIt === true;
 const EDITABLE = "[contenteditable='plaintext-only']";
-const TEXTS = "[data-hero-try] button[data-try='texts']";
+// The golden demo's controls are the visual editor's toolbar since 2026-12-07 (PR #156): its
+// "Change texts" key starts the editing, reads "Done" while it lasts and ends it.
+const TOOLBAR = "[data-visual-editor-toolbar]";
+const TEXTS = `${TOOLBAR} button[data-try='texts']`;
 
 /** The words the page shows that the visitor cannot type into. The test's own reading of "any
- * text on the page": every rendered run of words outside the controls — the try-it keys (the two
- * bars and each feature card's own picture key) and the dock, the header's tools, dialogs, form
- * fields, the map. */
+ * text on the page": every rendered run of words outside the controls — the visual editor's
+ * toolbar and panel, the header's tools, dialogs, form fields, the map. */
 function outOfReach(page: Page): Promise<string[]> {
   return page.evaluate((editable) => {
     const CONTROLS =
-      "[data-try-bar], [data-try-key], [data-try-dock], [data-shared-control], header button, [role='dialog'], [data-pattern='map-base'], input, textarea, select, script, style, noscript, svg, .sr-only";
+      "[data-visual-editor-ui], [data-shared-control], header button, [role='dialog'], [data-pattern='map-base'], input, textarea, select, script, style, noscript, svg, .sr-only";
     const missed: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -73,44 +75,29 @@ test.describe("\"Change texts\" — every text on the page", () => {
       await expect(answer).toBeVisible();
       await expect(answer).toHaveAttribute("contenteditable", "plaintext-only");
     }
-    // The page's own controls stay controls: the keys that started this, and the header's tools.
-    await expect(page.locator(`[data-try-bar] ${EDITABLE}`)).toHaveCount(0);
+    // The page's own controls stay controls: the editor that started this, and the header's tools.
+    await expect(page.locator(`[data-visual-editor-ui] ${EDITABLE}, [data-visual-editor-ui]${EDITABLE}`)).toHaveCount(0);
     await expect(page.locator(`[data-shared-control] ${EDITABLE}, [data-shared-control]${EDITABLE}`)).toHaveCount(0);
-    // So does each feature card's own "Change image" key: a try-it key, not a text of the page.
-    if (sections.includes("features")) {
-      const keys = page.locator('[data-section="features"] [data-bento] button[data-try="image"]');
-      await expect(keys).not.toHaveCount(0);
-      await expect(page.locator(`[data-bento] button[data-try="image"]${EDITABLE}, [data-bento] button[data-try="image"] ${EDITABLE}`)).toHaveCount(0);
-    }
   });
 
-  test("both buttons show the one state, and the dock is the way out once the keys are out of sight", async ({ page }) => {
+  test("the toolbar's key shows the editing and is the way out anywhere on the page, and it hides no line", async ({ page }) => {
     test.skip(!TRY, "no try-it buttons in this config");
     await page.goto("./");
-    const dock = page.locator("[data-try-dock]");
-    const hero = page.locator(TEXTS);
-    await expect(dock).toHaveCount(0);
-    await hero.click();
-    await expect(hero).toHaveAttribute("aria-pressed", "true");
-    if (sections.includes("features")) {
-      await expect(page.locator('[data-section="features"] button[data-try="texts"]')).toHaveAttribute("aria-pressed", "true");
-    }
-    // Beside the key that was just pressed the dock would only say the same twice.
-    await expect(hero).toBeInViewport();
-    await expect(dock).toHaveCount(0);
-    // Far from the keys, at the foot of the page, it is the way out — and it hides no line: the
+    const key = page.locator(TEXTS);
+    await expect(page.locator("[data-try-dock]")).toHaveCount(0);
+    await key.click();
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+    await expect(key).toHaveText(uiCopy.landing!.tryTextsDone!);
+    // At the foot of the page the toolbar is still there, the way out — and it hides no line: the
     // last text of the page scrolls clear of it.
     const last = page.locator(`footer ${EDITABLE}`).last();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(dock).toBeInViewport();
-    await expect(dock).toContainText(uiCopy.landing!.tryTextsDock!);
+    await expect(key).toBeInViewport();
     const line = (await last.boundingBox())!;
-    expect(line.y + line.height).toBeLessThanOrEqual((await dock.boundingBox())!.y);
-    const done = dock.getByRole("button", { name: uiCopy.landing!.tryTextsDone! });
-    expect((await done.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await done.click();
-    await expect(dock).toHaveCount(0);
-    await expect(hero).toHaveAttribute("aria-pressed", "false");
+    expect(line.y + line.height).toBeLessThanOrEqual((await page.locator(TOOLBAR).boundingBox())!.y);
+    await key.click();
+    await expect(key).toHaveAttribute("aria-pressed", "false");
+    await expect(key).toHaveText(uiCopy.landing!.tryTexts!);
     await expect(page.locator("[contenteditable]")).toHaveCount(0);
   });
 
@@ -165,7 +152,7 @@ test.describe("\"Change texts\" — every text on the page", () => {
       await expect(answer).not.toBeFocused();
     }
 
-    await page.locator("[data-try-dock] button").click();
+    await page.locator(TEXTS).click();
     await expect(page.locator("[contenteditable]")).toHaveCount(0);
     // What the visitor wrote stays; the page is a page again.
     await expect(link).toHaveText("Our menu");
@@ -223,7 +210,7 @@ test.describe("\"Change texts\" — every text on the page", () => {
       expect(await map.evaluate((el) => el.firstElementChild?.tagName.toLowerCase() === "svg" && el.firstChild === el.firstElementChild)).toBe(true);
     }
 
-    await page.locator("[data-try-dock] button").click();
+    await page.locator(TEXTS).click();
     if (mapped) {
       // The button acts again, and its new label is written by the page into its own node:
       // the typing left no second copy of the words beside it.

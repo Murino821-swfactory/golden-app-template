@@ -1,12 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import { config } from "../lib/prototype-config";
+import { editorKey } from "./visual-editor-keys";
 
 /**
  * The hero's sectors on the golden demo (founder, 2026-12-03: "rozdeľ mi hero sekciu na jednotlivé
  * sektory, ktoré sú samostatne ovládateľné, ťahom myšou ich vieš premiestňovať"; chosen: a grid the
  * sectors snap to, hide and put back, a phone stacks them in the same order, "Save this web" keeps
- * the layout). The rules are `tests/hero-layout-logic.spec.ts`; here the page: the pad's "Arrange"
- * key, the mouse, the keyboard, hiding, the dock, and a saved layout coming back.
+ * the layout). The rules are `tests/hero-layout-logic.spec.ts`; here the page: the "Arrange" key
+ * (the control pad's until 2026-12-07, the visual editor's toolbar's since), the mouse, the
+ * keyboard, hiding, the dock, and a saved layout coming back. The golden demo's hero has no product
+ * frame since 2026-12-07, so it has no `frame` sector either.
  */
 
 const TRY = config.patterns.landing?.tryIt === true;
@@ -14,7 +17,7 @@ const TOKEN = "Pw7_previewToken-0001x";
 
 const hero = (page: Page) => page.locator("[data-section='hero']");
 const sector = (page: Page, id: string) => hero(page).locator(`[data-hero-sector='${id}']`);
-const arrangeKey = (page: Page) => hero(page).locator("[data-try-pad] button[data-try='arrange']");
+const arrangeKey = (page: Page) => editorKey(page, "arrange");
 const dock = (page: Page) => page.locator("[data-hero-arrange-dock]");
 const html = (page: Page) => page.locator("html");
 
@@ -43,13 +46,13 @@ async function drag(page: Page, id: string, to: { x: number; y: number }) {
 test.describe("the hero in sectors", () => {
   test.skip(!TRY, "the golden demo only: a customer's page has no sectors to arrange");
 
-  test("the copy, the action and the control panel are sectors of one grid; at rest nothing of the arranging shows", async ({ page }) => {
+  test("the copy and the action are sectors of one grid; at rest nothing of the arranging shows", async ({ page }) => {
     await page.goto("./");
     const ids = await hero(page).locator("[data-hero-sector]").evaluateAll((els) => els.map((el) => el.getAttribute("data-hero-sector")));
-    expect(ids).toEqual(["logo", "headline", "lead", "action", "frame"]);
+    expect(ids).toEqual(["logo", "headline", "lead", "action"]);
     await expect(sector(page, "headline").locator("h1")).toHaveCount(1);
     await expect(sector(page, "action").locator("[data-save-web]")).toHaveCount(1);
-    await expect(sector(page, "frame").locator("[data-hero-frame]")).toHaveCount(1);
+    await expect(hero(page).locator("[data-hero-frame]")).toHaveCount(0);
     await expect(hero(page).locator("[data-hero-tools], [data-hero-guide]")).toHaveCount(0);
     await expect(dock(page)).toHaveCount(0);
     // Read top to bottom as it was before it had sectors.
@@ -61,7 +64,7 @@ test.describe("the hero in sectors", () => {
     test.skip(info.project.name !== "mobile", "the phone");
     await page.goto("./");
     await expect(arrangeKey(page)).toBeHidden();
-    const ids = ["logo", "headline", "lead", "action", "frame"];
+    const ids = ["logo", "headline", "lead", "action"];
     const ys = await Promise.all(ids.map((id) => box(page, id).then((b) => b.y)));
     expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   });
@@ -75,10 +78,10 @@ test.describe("arranging the hero with the mouse", () => {
     await startArranging(page);
     await expect(arrangeKey(page)).toHaveAttribute("aria-pressed", "true");
     await expect(hero(page).locator("[data-hero-guide]")).toHaveCount(12);
-    for (const id of ["logo", "headline", "lead", "action", "frame"]) await expect(sector(page, id).locator("[data-hero-grip]")).toHaveCount(1);
+    for (const id of ["logo", "headline", "lead", "action"]) await expect(sector(page, id).locator("[data-hero-grip]")).toHaveCount(1);
     for (const id of ["logo", "headline", "lead"]) await expect(sector(page, id).locator("[data-hero-hide]")).toHaveCount(1);
-    // "Save this web" and the panel with the page's keys always stay.
-    for (const id of ["action", "frame"]) await expect(sector(page, id).locator("[data-hero-hide]")).toHaveCount(0);
+    // "Save this web", the funnel's way on, always stays.
+    await expect(sector(page, "action").locator("[data-hero-hide]")).toHaveCount(0);
     await expect(dock(page)).toBeVisible();
     await expect(dock(page).locator("[data-hero-reset]")).toBeDisabled();
     await dock(page).locator("[data-hero-arrange-done]").click();
@@ -142,7 +145,7 @@ test.describe("arranging the hero with the mouse", () => {
     await expect(html(page)).not.toHaveAttribute("data-hero-arranging", "");
     await arrangeKey(page).click();
     await expect(html(page)).toHaveAttribute("data-hero-arranging", "");
-    await hero(page).locator("[data-try-pad] button[data-try='texts']").click();
+    await editorKey(page, "texts").click();
     await expect(html(page)).not.toHaveAttribute("data-hero-arranging", "");
     await expect(html(page)).toHaveAttribute("data-try-editing", "");
   });
@@ -160,6 +163,8 @@ test.describe("arranging the hero with the mouse", () => {
 test.describe("a saved web's layout", () => {
   test.skip(!TRY, "the golden demo only");
 
+  // Saved before 2026-12-07, a layout names the product frame's sector too: the hero now has none,
+  // and the rest of the layout still comes back.
   test("comes back on the saved web's link", async ({ page }, info) => {
     test.skip(info.project.name === "mobile", "the grid: a phone stacks the sectors in the same order anyway");
     const hero = {

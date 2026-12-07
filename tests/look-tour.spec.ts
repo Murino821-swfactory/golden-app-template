@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { COLOR_SCHEME_IDS, PALETTES, type ColorSchemeId } from "@tokenwise/shared-ui/theming";
 import { config } from "../lib/prototype-config";
 import { formatLabel, uiCopy } from "./ui-copy";
+import { GOLDEN, LOOK, TOOLBAR, looks } from "./visual-editor-keys";
 
 /**
  * The golden demo's tour of looks (founder, 2026-11-26: "as the visitor scrolls down the golden
@@ -132,9 +133,10 @@ test.describe("the tour of looks — the golden demo", () => {
     const own = await lookOnScreen(page);
     await wheelTo(page, SECTIONS[1]!);
     const shown = await changedFrom(page, own);
-    const banner = page.getByRole("banner");
-    await expect(banner.locator('[data-shared-control="palette"]')).toHaveAttribute("aria-label", paletteLabel(shown.scheme));
-    await expect(banner.locator("[data-image-icon]").first()).toHaveAttribute("data-image-icon", shown.imageTransparency);
+    // The controls follow it: the header's, or the golden demo's "Look" panel's (2026-12-07), closed.
+    const controls = GOLDEN ? page.locator(LOOK) : page.getByRole("banner");
+    await expect(controls.locator('[data-shared-control="palette"]')).toHaveAttribute("aria-label", paletteLabel(shown.scheme));
+    await expect(controls.locator("[data-image-icon]").first()).toHaveAttribute("data-image-icon", shown.imageTransparency);
     const stored = await page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), [...KEYS]);
     expect(stored).toEqual(KEYS.map(() => null));
     await page.reload();
@@ -161,7 +163,7 @@ test.describe("the tour of looks — the golden demo", () => {
     const own = await lookOnScreen(page);
     await wheelTo(page, SECTIONS[1]!);
     const shown = await changedFrom(page, own);
-    await page.getByRole("banner").locator('[data-shared-control="palette"]').click();
+    await (await looks(page)).locator('[data-shared-control="palette"]').click();
     await expect(html).not.toHaveAttribute("data-look-tour", "");
     const picked = await lookOnScreen(page);
     expect(picked.scheme).not.toBe(shown.scheme);
@@ -172,12 +174,12 @@ test.describe("the tour of looks — the golden demo", () => {
   });
 
   test("the veil switch is the visitor's pick too: it ends the tour", async ({ page }) => {
-    test.skip(page.viewportSize()!.width < 1024, "the bar carries the veil from 1024px; below it the menu's row is the same control");
+    test.skip(!GOLDEN && page.viewportSize()!.width < 1024, "the bar carries the veil from 1024px; below it the menu's row is the same control");
     const html = page.locator("html");
     const own = await lookOnScreen(page);
     await wheelTo(page, SECTIONS[1]!);
     const shown = await changedFrom(page, own);
-    await page.getByRole("banner").locator('[data-shared-control="veil"]').click();
+    await (await looks(page)).locator('[data-shared-control="veil"]').click();
     await expect(html).not.toHaveAttribute("data-look-tour", "");
     await wheelTo(page, SECTIONS[2]!);
     await settle(page);
@@ -278,7 +280,7 @@ test.describe("the tour of looks — the golden demo", () => {
 
   test("at the end, the visitor's own pick still ends it: a further scroll keeps the picked look", async ({ page }) => {
     await wheelToTheEnd(page);
-    await page.getByRole("banner").locator('[data-shared-control="palette"]').click();
+    await (await looks(page)).locator('[data-shared-control="palette"]').click();
     await expect(page.locator("html")).not.toHaveAttribute("data-look-tour", "");
     const picked = await lookOnScreen(page);
     await page.waitForTimeout(400);
@@ -288,8 +290,9 @@ test.describe("the tour of looks — the golden demo", () => {
   });
 });
 
-const BRAND_KEY = "[data-try-pad] button[data-try='brand']";
-const BRAND_INPUT = "[data-try-pad] input[data-try-brand-input]";
+// The visual editor's toolbar since 2026-12-07 (PR #156; tests/visual-editor-keys.ts).
+const BRAND_KEY = `${TOOLBAR} button[data-try='brand']`;
+const BRAND_INPUT = `${TOOLBAR} input[data-try-input='brand']`;
 
 /** A dark brand board drawn in the page (the dark case of `tests/brand-try.spec.ts`), as a file. */
 async function brandBoard(page: Page) {
