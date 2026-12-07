@@ -444,5 +444,17 @@
     "mobile": "Mobil",
     "imageScale": "Přiblížení ořezu",
     "uploadOnlyCards": "Nahrávání souborů je dostupné pro karty funkcí. U ostatních obrázků použijte URL."
+  },
+  "cookies": {
+    "region": "Souhlas s cookies",
+    "description": "Nezbytné úložiště zajišťuje přihlášení a vaše volby. Google Analytics měří návštěvy a kliknutí jen s vaším souhlasem — bez reklamních signálů — a zde ho můžete kdykoli odvolat.",
+    "accept": "Přijmout analytiku",
+    "reject": "Odmítnout analytiku",
+    "withdraw": "Odvolat souhlas s analytikou",
+    "close": "Zavřít",
+    "enabled": "Analytika je zapnutá.",
+    "disabled": "Analytika je vypnutá.",
+    "preferences": "Nastavení cookies",
+    "notice": "Volba platí pro tento prohlížeč."
   }
 }
