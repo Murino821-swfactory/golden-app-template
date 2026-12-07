@@ -444,5 +444,17 @@
     "mobile": "Mobil",
     "imageScale": "Zoom des Bildausschnitts",
     "uploadOnlyCards": "Datei-Uploads sind für Feature-Karten verfügbar. Für andere Bilder verwenden Sie eine Bild-URL."
+  },
+  "cookies": {
+    "region": "Cookie-Einwilligung",
+    "description": "Notwendiger Speicher hält Ihre Anmeldung und Ihre Auswahl am Laufen. Google Analytics misst Besuche und Klicks nur mit Ihrer Einwilligung — ohne Werbesignale — und Sie können sie hier jederzeit widerrufen.",
+    "accept": "Analyse akzeptieren",
+    "reject": "Analyse ablehnen",
+    "withdraw": "Einwilligung zur Analyse widerrufen",
+    "close": "Schließen",
+    "enabled": "Die Analyse ist aktiviert.",
+    "disabled": "Die Analyse ist deaktiviert.",
+    "preferences": "Cookie-Einstellungen",
+    "notice": "Ihre Wahl gilt für diesen Browser."
   }
 }

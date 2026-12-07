@@ -42,9 +42,11 @@ export type CustomerTextsResult = { ok: true; config: PrototypeConfig } | { ok: 
  * Sections the golden demo gained after customers' words were first written for it — previews
  * and saved webs ("Save this web") since 2026-11-27. Their words have no slice for such a section,
  * so the page leaves the section out for them rather than refuse every word they have: the blog,
- * 2026-12-03. Each id is a section and its pattern at once.
+ * 2026-12-03; services, team, locations and logos, 2026-12-07. Each id is a section and its
+ * pattern at once, and each is left out on its own: words with the services but no team show the
+ * services.
  */
-export const SECTIONS_ADDED_LATER = ["blog"] as const;
+export const SECTIONS_ADDED_LATER = ["blog", "services", "team", "locations", "logos"] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

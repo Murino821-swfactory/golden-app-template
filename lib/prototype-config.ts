@@ -64,6 +64,10 @@ export const SECTION_IDS = [
   "comparison",
   "listings",
   "blog",
+  "services",
+  "team",
+  "locations",
+  "logos",
   "pricing",
   "testimonials",
   "faq",
@@ -444,6 +448,10 @@ export const PATTERN_SCHEMAS = {
   }),
   useCases: z.object({}).describe("Requires the useCases landing section and localized useCases copy."),
   comparison: z.object({}).describe("Requires the comparison landing section and localized comparison copy."),
+  services: z.object({}).describe("Requires the services landing section and localized services copy."),
+  team: z.object({}).describe("Requires the team landing section and localized team copy."),
+  locations: z.object({}).describe("Requires the locations landing section and localized locations copy."),
+  logos: z.object({}).describe("Requires the logos landing section and localized logos copy."),
   dataGrid: z.object({
     entity: z.object({
       key: z.string().min(1),
@@ -553,6 +561,22 @@ export const PATTERN_PURPOSE: Record<PatternId, string> = {
     "search and AI engines. Pick it whenever the business has something to explain or teach " +
     "its customers — advice, how-tos, news about the product. The articles say only what the " +
     "idea supports: no invented customers, results, prices, quotes or dates of events.",
+  services:
+    "What the business does for its customers, one card per service with what it includes, " +
+    "and a way to ask about it through the contact form. Pick it for services, trades, " +
+    "agencies, studios and anything sold as work rather than as goods. No prices.",
+  team:
+    "The people behind the business: a card per person with a monogram, a name, a role and " +
+    "one line about them. Pick it when the idea is personal or sold on trust — consultants, " +
+    "clinics, agencies, family businesses. Never a real person the idea does not name.",
+  locations:
+    "Where to find the business: each place with its address, opening hours and a link that " +
+    "opens it in a map app. Pick it for anything a customer visits — a shop, an office, a " +
+    "studio, a clinic. Never a real address the idea does not give.",
+  logos:
+    "A wall of the business's partners and clients, set as wordmarks until their logos are " +
+    "added. Pick it only when the idea says the business works with other companies; the " +
+    "names are placeholders the owner replaces, never a real company the idea does not name.",
   mapBase:
     "A map centred on the place the idea serves, with every offer that has a location " +
     "pinned on it. Pick it only when place is part of the idea itself, not merely mentioned " +
@@ -567,6 +591,56 @@ export const PATTERN_PURPOSE: Record<PatternId, string> = {
  * `mapBase` say nothing of their own, so they have no content slice at all.
  */
 export const CONTENT_SCHEMAS = {
+  services: z.object({
+    heading: z.string().min(1).max(80).describe("Heading of the services section: what the customer gets, never about building or templates."),
+    intro: z.string().min(1).max(200).optional().describe("One sentence under the heading: who the services are for."),
+    items: z
+      .array(z.object({
+        title: z.string().min(1).max(60).describe("The service's name, in the customer's words."),
+        summary: z.string().min(1).max(200).describe("One or two sentences: what the service solves and for whom."),
+        includes: z.array(z.string().min(1).max(60)).min(1).max(4).describe("One to four short things the service includes."),
+      }))
+      .min(2)
+      .max(6)
+      .describe("Two to six services the idea names or plainly implies. No invented prices, guarantees, certifications or results."),
+    askLabel: z.string().min(1).max(40).describe("The link under the services that opens the contact form, e.g. 'Ask about a service'."),
+  }),
+  team: z.object({
+    heading: z.string().min(1).max(80).describe("Heading of the team section, e.g. 'Who you will work with'."),
+    intro: z.string().min(1).max(200).optional().describe("One sentence under the heading about how the team works."),
+    members: z
+      .array(z.object({
+        name: z.string().min(1).max(60).describe("The person's name as the idea gives it. When it names nobody, a first name only, as a placeholder the owner replaces — never a real person's full name."),
+        role: z.string().min(1).max(60).describe("What the person does in the business."),
+        bio: z.string().min(1).max(240).describe("One or two sentences about what the person does for a customer. No invented degrees, awards, years of experience or employers."),
+      }))
+      .min(1)
+      .max(8)
+      .describe("One to eight people. Never a real person the idea does not name."),
+  }),
+  locations: z.object({
+    heading: z.string().min(1).max(80).describe("Heading of the section, e.g. 'Where to find us'."),
+    intro: z.string().min(1).max(200).optional().describe("One sentence under the heading: how to visit or reach the business."),
+    places: z
+      .array(z.object({
+        name: z.string().min(1).max(60).describe("The place's name, e.g. 'Main office' or the town it is in."),
+        address: z.string().min(1).max(160).describe("The address as the idea gives it; when it gives none, the town or region only — never a real address, street number or postal code the idea does not give. A map app is opened by these words."),
+        hours: z.array(z.string().min(1).max(60)).min(1).max(7).describe("Opening hours, one line per group of days, e.g. 'Mon–Fri 9:00–17:00'; 'By appointment' when the idea gives none."),
+      }))
+      .min(1)
+      .max(6)
+      .describe("One to six places the idea names. Never a real address it does not give, never a phone number."),
+    mapLabel: z.string().min(1).max(40).describe("The link on each place that opens it in a map app, e.g. 'Open in maps'."),
+  }),
+  logos: z.object({
+    heading: z.string().min(1).max(80).describe("Heading of the wall, e.g. 'Who we work with'."),
+    intro: z.string().min(1).max(200).optional().describe("One sentence under the heading."),
+    items: z
+      .array(z.string().min(1).max(40))
+      .min(3)
+      .max(12)
+      .describe("Three to twelve partners' or clients' names, set as wordmarks. Only names the idea gives; otherwise numbered placeholders such as 'Partner 1' — never a real company the idea does not name."),
+  }),
   useCases: z.object({
     heading: z.string().min(1).max(80),
     items: z.array(z.object({
@@ -711,6 +785,10 @@ export const SECTION_COPY_SOURCE: Record<SectionId, ContentPatternId | null> = {
   comparison: "comparison",
   listings: "listings",
   blog: "blog",
+  services: "services",
+  team: "team",
+  locations: "locations",
+  logos: "logos",
   pricing: null,
   testimonials: null,
 };
@@ -734,6 +812,10 @@ const CONTENT_REQUIRED_FOR: readonly ContentPatternId[] = [
   "comparison",
   "listings",
   "blog",
+  "services",
+  "team",
+  "locations",
+  "logos",
 ];
 
 /** Meta description, per language. Required, not optional: golden rule 3 (SEO+GEO) makes
@@ -755,6 +837,10 @@ const localeContentSchema = z.object({
   comparison: CONTENT_SCHEMAS.comparison.optional(),
   listings: CONTENT_SCHEMAS.listings.optional(),
   blog: CONTENT_SCHEMAS.blog.optional(),
+  services: CONTENT_SCHEMAS.services.optional(),
+  team: CONTENT_SCHEMAS.team.optional(),
+  locations: CONTENT_SCHEMAS.locations.optional(),
+  logos: CONTENT_SCHEMAS.logos.optional(),
 });
 
 export type LocaleContent = z.infer<typeof localeContentSchema>;
@@ -845,6 +931,10 @@ export const prototypeConfigSchema = z
       comparison: PATTERN_SCHEMAS.comparison.optional(),
       listings: PATTERN_SCHEMAS.listings.optional(),
       blog: PATTERN_SCHEMAS.blog.optional(),
+      services: PATTERN_SCHEMAS.services.optional(),
+      team: PATTERN_SCHEMAS.team.optional(),
+      locations: PATTERN_SCHEMAS.locations.optional(),
+      logos: PATTERN_SCHEMAS.logos.optional(),
     }),
     content: z.record(z.string(), localeContentSchema),
   })
@@ -861,7 +951,7 @@ export const prototypeConfigSchema = z
     if (new Set(sections).size !== sections.length) {
       ctx.addIssue({ code: "custom", path: ["patterns", "landing", "sections"], message: "Landing sections must be unique" });
     }
-    for (const pattern of ["useCases", "comparison", "listings", "blog"] as const) {
+    for (const pattern of ["useCases", "comparison", "listings", "blog", "services", "team", "locations", "logos"] as const) {
       if (Boolean(cfg.patterns[pattern]) !== sections.includes(pattern)) {
         ctx.addIssue({ code: "custom", path: ["patterns", pattern], message: `${pattern} pattern and landing section must be enabled together` });
       }
@@ -1005,10 +1095,18 @@ export const PRODUCTION_SECTION_COPY: Record<string, string[]> = {
   faq: ["landing.faq.heading", "landing.faq.items"],
   listings: ["listings.heading", "listings.intro", "listings.notice"],
   blog: ["blog.heading", "blog.intro", "blog.articles"],
+  services: ["services.heading", "services.intro", "services.items", "services.askLabel"],
+  team: ["team.heading", "team.intro", "team.members"],
+  locations: ["locations.heading", "locations.intro", "locations.places", "locations.mapLabel"],
+  logos: ["logos.heading", "logos.intro", "logos.items"],
 };
 export const PRODUCTION_PATTERN_COPY: Record<string, string[]> = {
   listings: ["heading", "intro", "notice", "categoryLabels", "items"],
   blog: ["heading", "intro", "articles"],
+  services: ["heading", "intro", "items", "askLabel"],
+  team: ["heading", "intro", "members"],
+  locations: ["heading", "intro", "places", "mapLabel"],
+  logos: ["heading", "intro", "items"],
   cta: ["label", "title", "subtitle"],
   contactForm: ["heading", "submitLabel", "intro"],
   dashboard: ["title", "intro"],

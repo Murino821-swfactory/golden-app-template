@@ -444,5 +444,17 @@
     "mobile": "Móvil",
     "imageScale": "Zoom del recorte",
     "uploadOnlyCards": "La carga de archivos está disponible para las tarjetas de funciones. Para otras imágenes, usa una URL."
+  },
+  "cookies": {
+    "region": "Consentimiento de cookies",
+    "description": "El almacenamiento necesario mantiene tu sesión y tus elecciones. Google Analytics mide visitas y clics solo con tu consentimiento — sin señales publicitarias — y aquí puedes retirarlo en cualquier momento.",
+    "accept": "Aceptar analítica",
+    "reject": "Rechazar analítica",
+    "withdraw": "Retirar el consentimiento de analítica",
+    "close": "Cerrar",
+    "enabled": "La analítica está activada.",
+    "disabled": "La analítica está desactivada.",
+    "preferences": "Preferencias de cookies",
+    "notice": "Tu elección se aplica a este navegador."
   }
 }

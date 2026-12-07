@@ -49,6 +49,8 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | Idea chat (floating launcher → a task for the owner) | `components/idea-chat.tsx`, `lib/idea-chat.ts`; texts `ideaChat` in all 8 bundles — see "Idea chat" |
 | Offers catalogue (`listings`) | `components/sections/listings.tsx`, `lib/listings.ts`, `lib/listing-inquiry.ts` — see "Listings, required patterns, phone and profile" |
 | Blog (`blog`) — article cards on the landing, every article on its own page `/blog/<slug>` in every language (founder, 2026-12-03) | Config: `patterns.blog.articles[] {slug, date}` + `content.<locale>.blog {heading, intro, articles.<slug> {title, excerpt, body[]}}`; `components/sections/blog.tsx`, `components/blog/article.tsx`, `app/[locale]/blog/[slug]/page.tsx` (+ the `(default)` re-export), `lib/blog.ts` (pure), `lib/seo.ts` (`articleMetadata`, `articleJsonLd`, sitemap, llms.txt); texts `blog` in all 8 bundles — see "The blog" |
+| Services, team, places and partners (`services`, `team`, `locations`, `logos`) — four business sections, each a pattern and a landing section at once with nothing to configure, every word copy (founder, 2026-12-07) | Config: `patterns.<id>: {}` + `content.<locale>.services {heading, intro, items[] {title, summary, includes[]}, askLabel}`, `.team {heading, intro, members[] {name, role, bio}}`, `.locations {heading, intro, places[] {name, address, hours[]}, mapLabel}`, `.logos {heading, intro, items[]}`; `components/sections/{services,team,locations,logos}.tsx`, `lib/business-sections.ts` (pure: initials, the map link, the wordmarks' looks); no texts in the bundles — see "The business sections" |
+| Google Analytics 4 behind the visitor's consent — a banner, "Cookie preferences" in the footer, the clicks that are told (founder, 2026-12-07) | Build env `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` (none = nothing asked, nothing loaded); `lib/analytics.ts` (pure: the consent record shared with tokenwise.sk, the banner's state, what a click tells, the cookies a withdrawal removes; in the browser: gtag.js after an accept only), `components/cookie-consent.tsx` (mounted by `app/shell.tsx`; `CookiePreferences` in the footer), `trackEvent("generate_lead")` in `components/sections/contact.tsx`; texts `cookies` in all 8 bundles — see "Analytics behind consent" |
 | Google sign-in (popup in the tap, in-app escape, redirect fallback) | `contexts/auth-context.tsx`, `app/[locale]/login/page.tsx`, `lib/sign-in-policy.ts`, `lib/auth-browser.ts` — see "Google sign-in"; MUST pattern in sw-factory `docs/factory/GOOGLE_SIGN_IN.md` |
 
 ## Critical Rules for Fast Implementation
@@ -1386,6 +1388,64 @@ each article on its own page. Pattern `blog`, section `blog` (enabled together, 
   metadata, JSON-LD, llms.txt, the demo's translations, previews written before the blog),
   `tests/blog.spec.ts` (the cards, the click, the article, back to the section, another language,
   the switcher, a preview link, a build without a blog).
+
+## The business sections (2026-12-07)
+
+Founder, 2026-12-07 (golden template extension C, chosen from an outside proposal): services, team,
+places and partners. Each is a pattern and a landing section enabled together, like `useCases`:
+`patterns.<id>` is `{}` and every word is `content.<locale>.<id>`, so "Change texts" reaches all of
+it and "Save this web" keeps it. Structure a visitor could not rewrite — a price, an opening time
+as data, coordinates — is deliberately absent.
+
+- **Nothing is made up** (the reason pricing and testimonials stay locked): no prices on services;
+  the team has monograms, never a photograph, and names only people the idea names (a first name as
+  a placeholder otherwise); places name the address the idea gives, never a street, number or
+  postal code it does not, and open in a map app by those words (`mapsHref`, Google Maps URLs) —
+  nothing is loaded from a map service with the page; partners are names set as wordmarks
+  (`wordmarkStyle`), numbered placeholders on the demo, never a real company. The schema's
+  descriptions tell the content call the same.
+- **Discovery:** llms.txt carries the services (the business's own description, like features);
+  the team, the places and the partners stay out of it and out of JSON-LD.
+- **Services** link once to `#contact` when the page renders the contact section (`askLabel`).
+- **The golden demo:** services after features, team and partners after how it works, places
+  before the contact form, in all eight languages. Words saved before 2026-12-07 have none of
+  their slices: `SECTIONS_ADDED_LATER` leaves each missing section out on its own.
+- **The visual editor** takes edits of every section `SECTION_IDS` names (`lib/visual-edits.ts`
+  reads that list; it kept a copy that missed new sections). factory-web keeps a list of its own
+  (`preview-want.ts`) that must name the four for their edits to be saved.
+- Tests: `tests/business-sections-logic.spec.ts`, `tests/business-sections.spec.ts`.
+
+## Analytics behind consent (2026-12-07)
+
+Founder, 2026-12-07 (golden template extension I, chosen from an outside proposal: "GA4 like
+tokenwise.sk"). A prototype measures with Google Analytics 4 only when its build names a
+measurement ID — `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`, its Firebase project's analytics stream —
+and only after the visitor accepts. Without the ID nothing is asked and nothing is loaded (the
+template's CI builds without one).
+
+- **One answer for tokenwise.sk and the demo:** the choice is stored exactly as factory-web's
+  `lib/cookie-consent.ts` stores it (`gdpr_cookie_consent`, `{essential, analytics, timestamp,
+  version: 1}`, event `cookie-consent-change`). tokenwise.sk/demo/golden is the same origin, so a
+  visitor who answered tokenwise.sk's banner is not asked again, and the reverse. Change the record
+  only together with factory-web's.
+- **Nothing before the answer:** the banner is never in the static HTML (the store's server
+  snapshot is "unknown"), so nobody sees it flash and no tap lands before the page can answer;
+  gtag.js comes from googletagmanager.com only after an accept, configured without Google signals
+  or ad personalisation. A reject or a withdrawal sets `ga-disable-<id>` and removes `_ga*`, `_gid`,
+  `_gat*` on every path and parent domain (`cookieDeletions`). The consent snapshot is the same
+  object for the same stored words — React's external store renders without end otherwise
+  (error #185).
+- **Where it stands:** a card at the window's foot, above the golden demo's editor toolbar while
+  the editor is mounted (`z-[95]`, `--visual-editor-panel-bottom`). "Cookie preferences" in the
+  footer opens it again (withdraw, or accept/reject).
+- **What is told** (`eventForClick`, one capture listener): the landing's action (`cta_click`,
+  by its section), an e-mail or phone link (`contact_click`, the method, never the address), a
+  section's own mark `data-analytics-event="<name>"`; and a sent contact form (`generate_lead`).
+  Page views are GA's own (enhanced measurement follows client navigation).
+- **On tokenwise.sk/demo/golden:** factory-web's staging script must pass the measurement ID for
+  the demo to measure; until it does, the demo asks nothing.
+- Tests: `tests/analytics-logic.spec.ts`, `tests/analytics.spec.ts` (each half by the build:
+  `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` set for the build and the suite runs the banner's cases).
 
 ## Listings, required patterns, phone and profile (2026-10-09)
 

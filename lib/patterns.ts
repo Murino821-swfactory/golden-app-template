@@ -57,6 +57,10 @@ export const PATTERN_IMPLEMENTATIONS: Record<PatternId, readonly string[]> = {
   cta: ["components/sections/cta.tsx"],
   useCases: ["components/sections/use-cases.tsx"],
   comparison: ["components/sections/comparison.tsx"],
+  services: ["components/sections/services.tsx", "lib/business-sections.ts"],
+  team: ["components/sections/team.tsx", "lib/business-sections.ts"],
+  locations: ["components/sections/locations.tsx", "lib/business-sections.ts"],
+  logos: ["components/sections/logos.tsx", "lib/business-sections.ts"],
   contactForm: [
     "components/sections/contact.tsx",
     "lib/owner-contact.ts",
