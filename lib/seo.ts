@@ -129,7 +129,10 @@ export function publicSitemap(): MetadataRoute.Sitemap {
 
 /** Only text from sections that actually render. No prices, testimonials, private records
  * or model-created company identity — and no `listings`: those offers are illustrative
- * until the owner publishes real ones, and discovery must not present them as facts. llms.txt is discovery content, not an access control. */
+ * until the owner publishes real ones, and discovery must not present them as facts. For the
+ * same reason the team, the places and the partners stay out (the demo's are placeholders, a
+ * model's may be too); the services are the business's own description, like its features.
+ * llms.txt is discovery content, not an access control. */
 export function llmsText(source: PrototypeConfig = config): string {
   const sections = new Set(source.patterns.landing?.sections ?? []);
   const lines = [`# ${source.appName}`, "", `> ${contentFor(source).description}`, "", "## Public pages", ""];
@@ -139,6 +142,7 @@ export function llmsText(source: PrototypeConfig = config): string {
     if (sections.has("hero")) lines.push(copy.landing?.headline ?? source.appName, "", copy.landing?.subheadline ?? "", "");
     if (sections.has("features")) for (const feature of copy.landing?.features ?? []) lines.push(`### ${feature.title}`, "", feature.description, "");
     if (sections.has("howItWorks")) for (const step of copy.landing?.howItWorks?.steps ?? []) lines.push(`### ${step.title}`, "", step.description, "");
+    if (sections.has("services")) for (const item of copy.services?.items ?? []) lines.push(`### ${item.title}`, "", item.summary, "");
     if (sections.has("useCases")) for (const item of copy.useCases?.items ?? []) lines.push(`### ${item.title}`, "", item.situation, "", item.action, "");
     if (sections.has("comparison") && copy.comparison) for (const row of copy.comparison.rows) lines.push(`### ${row.topic}`, "", `${copy.comparison.beforeLabel}: ${row.before}`, "", `${copy.comparison.afterLabel}: ${row.after}`, "");
     if (sections.has("faq")) for (const item of copy.landing?.faq?.items ?? []) lines.push(`### ${item.question}`, "", item.answer, "");

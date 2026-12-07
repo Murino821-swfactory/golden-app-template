@@ -12,12 +12,16 @@
       "sections": [
         "hero",
         "features",
+        "services",
         "useCases",
         "comparison",
         "howItWorks",
+        "team",
+        "logos",
         "faq",
         "listings",
         "blog",
+        "locations",
         "contact",
         "cta"
       ],
@@ -139,7 +143,11 @@
           "date": "2026-11-27"
         }
       ]
-    }
+    },
+    "services": {},
+    "team": {},
+    "locations": {},
+    "logos": {}
   },
   "content": {
     "en": {
@@ -316,6 +324,100 @@
             ]
           }
         }
+      },
+      "services": {
+        "heading": "What can you offer here?",
+        "intro": "Your services as cards: what each one solves and what it includes, with one link to the contact form.",
+        "items": [
+          {
+            "title": "Consultation",
+            "summary": "A first conversation about what the customer needs, and an honest answer whether you can help.",
+            "includes": [
+              "One hour, online or in person",
+              "A written summary afterwards"
+            ]
+          },
+          {
+            "title": "Project delivery",
+            "summary": "The work itself, from the first draft to the finished result, with one person who answers your questions.",
+            "includes": [
+              "A plan with dates",
+              "Regular updates",
+              "A handover at the end"
+            ]
+          },
+          {
+            "title": "Care and support",
+            "summary": "Help after the delivery: small changes, questions and checks, so the result keeps working.",
+            "includes": [
+              "Changes on request",
+              "Questions answered by e-mail"
+            ]
+          }
+        ],
+        "askLabel": "Ask about a service"
+      },
+      "team": {
+        "heading": "Who will the customer meet?",
+        "intro": "Your team as cards: a monogram, a name, a role and one line about each person.",
+        "members": [
+          {
+            "name": "Alex",
+            "role": "Management",
+            "bio": "Talks to every new customer and makes sure the work fits what they asked for."
+          },
+          {
+            "name": "Sam",
+            "role": "Design",
+            "bio": "Turns an idea into screens and pages a customer understands at first sight."
+          },
+          {
+            "name": "Jordan",
+            "role": "Customer care",
+            "bio": "Answers questions after the delivery and keeps the small changes moving."
+          },
+          {
+            "name": "Robin",
+            "role": "Development",
+            "bio": "Builds what was designed and checks it on a phone, a tablet and a desktop."
+          }
+        ]
+      },
+      "locations": {
+        "heading": "Where can people find you?",
+        "intro": "Your places with their address and opening hours; each one opens in a map app.",
+        "places": [
+          {
+            "name": "Main office",
+            "address": "Your street and number, your town",
+            "hours": [
+              "Mon–Fri 9:00–17:00",
+              "Sat by appointment"
+            ]
+          },
+          {
+            "name": "Branch",
+            "address": "Another street, your town",
+            "hours": [
+              "Tue–Sat 10:00–18:00"
+            ]
+          }
+        ],
+        "mapLabel": "Open in maps"
+      },
+      "logos": {
+        "heading": "Who do you work with?",
+        "intro": "Your partners and clients as wordmarks: their names now, their logos when you add them.",
+        "items": [
+          "Partner 1",
+          "Partner 2",
+          "Partner 3",
+          "Partner 4",
+          "Partner 5",
+          "Partner 6",
+          "Partner 7",
+          "Partner 8"
+        ]
       }
     }
   }
