@@ -17,6 +17,7 @@ import {
 } from "../lib/hero-film";
 import { CARD_LOOPS, MOTION_SMALL_QUERY, changeCardLoop, initialCardLoop, motionLoop, nextCardLoop, type CardLoopName } from "../lib/editorial";
 import en from "../messages/en.json";
+import { TOOLBAR, closeEditor, editorHint, editorKey, selectInEditor } from "./visual-editor-keys";
 
 /**
  * The hero film (T-460, 2026-11-17, after the cinematic landings of wismeo and PropCheck): real
@@ -354,6 +355,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await page.goto("./");
     await expect(page.locator("[data-hero-try]")).toHaveCount(0);
     await expect(page.locator("[data-try-bar]")).toHaveCount(0);
+    await expect(page.locator(TOOLBAR)).toHaveCount(0);
     // Nor a key on any card: only the first card wears a picture, the stage's device.
     await expect(page.locator("button[data-try]")).toHaveCount(0);
     const lights = page.locator("[data-bento] [data-card-light]");
@@ -361,7 +363,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     if (sections.includes("features")) await expect(lights).toHaveAttribute("data-loop", CARD_LOOPS[0]);
   });
 
-  test("features: the same two buttons — the cards' pictures change and every text can be retyped", async ({ page }) => {
+  test("features: the features section, selected in the editor, changes the cards' pictures, and every text can be retyped", async ({ page }) => {
     test.skip(!TRY || !sections.includes("features"), "no try-it buttons over features in this config");
     const api: string[] = [];
     page.on("request", (req) => {
@@ -369,17 +371,20 @@ test.describe("hero film — the visitor changes the page with their own hands",
     });
     await page.goto("./");
     const features = page.locator('[data-section="features"]');
-    const bar = features.locator("[data-try-bar]");
     const card = features.locator("[data-bento] > li").first();
     const light = card.locator("[data-card-light]");
     await expect(light).toHaveAttribute("data-loop", CARD_LOOPS[0]);
-    // "Change image": the first card wears the next loop of the library (and every other card
-    // its own — the next test).
-    await bar.locator("button[data-try='image']").click();
+    // "Change image" on the section (its heading selected): the first card wears the next loop of the
+    // library (and every other card its own — the next test).
+    await selectInEditor(page, features.locator("h2"));
+    const image = editorKey(page, "image");
+    expect((await image.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await image.click();
     await expect(light).toHaveAttribute("data-loop", CARD_LOOPS[1]);
     await expect(light).toHaveCount(1);
+    await closeEditor(page);
     // "Change texts": the heading and every card's title and description become editable lines.
-    const texts = bar.locator("button[data-try='texts']");
+    const texts = editorKey(page, "texts");
     expect((await texts.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await texts.click();
     await expect(features.locator("h2")).toHaveAttribute("contenteditable", "plaintext-only");
@@ -396,13 +401,13 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await texts.click();
     await expect(title).not.toHaveAttribute("contenteditable", /.+/);
     await expect(title).toHaveText("Open every day");
-    // The section's contract holds: one heading, and no svg beyond the configured icons.
+    // The section's contract holds: one heading, and no control of its own (its svgs are counted).
     await expect(features.locator("h2")).toHaveCount(1);
-    await expect(features.locator("[data-try-bar] svg")).toHaveCount(0);
+    await expect(features.locator("button[data-try]")).toHaveCount(0);
     expect(api).toEqual([]);
   });
 
-  test("features: every card has its own \"Change image\" key — a plain card gains a picture, the button under the heading changes them all", async ({ page }) => {
+  test("features: a card selected in the editor changes its own picture — a plain card gains one; the section changes them all", async ({ page }) => {
     test.skip(!TRY || !sections.includes("features"), "no try-it buttons over features in this config");
     const api: string[] = [];
     page.on("request", (req) => {
@@ -412,28 +417,22 @@ test.describe("hero film — the visitor changes the page with their own hands",
     const features = page.locator('[data-section="features"]');
     const cards = features.locator("[data-bento] > li");
     const count = await cards.count();
-    test.skip(count < 2, "a single card: the button under the heading already changes it");
+    test.skip(count < 2, "a single card: the section already changes it");
     const light = (i: number) => cards.nth(i).locator("[data-card-light]");
-    const key = (i: number) => cards.nth(i).locator("button[data-try='image']");
+    const image = editorKey(page, "image");
 
-    // One key in every card, a touch target, each saying which card it changes.
-    const keys = cards.locator("button[data-try='image']");
-    await expect(keys).toHaveCount(count);
-    for (let i = 0; i < count; i++) await expect(key(i)).toHaveCount(1);
-    for (const height of await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(height).toBeGreaterThanOrEqual(44);
-    const names = await keys.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""));
-    expect(new Set(names).size).toBe(count);
-    for (const name of names) expect(name.length).toBeGreaterThan(0);
-
-    // At rest the page is the one every prototype shows: the device in the first card only.
+    // At rest the page is the one every prototype shows: the device in the first card only, and no
+    // key on any card — the editor's toolbar is the page's one control panel.
     await expect(light(0)).toHaveAttribute("data-loop", CARD_LOOPS[0]);
     for (let i = 1; i < count; i++) await expect(light(i)).toHaveCount(0);
+    await expect(cards.locator("button")).toHaveCount(0);
 
-    // The last card's own key: that card gains a picture — drawn like the first card's (inside
-    // the card, under its words, screened onto the palette) — and no other card changes.
+    // The last card selected: that card gains a picture — drawn like the first card's (inside the
+    // card, under its words, screened onto the palette) — and no other card changes.
     const last = count - 1;
     let own = changeCardLoop(initialCardLoop(last), last);
-    await key(last).click();
+    await selectInEditor(page, cards.nth(last).locator("h3"));
+    await image.click();
     await expect(light(last)).toHaveCount(1);
     await expect(light(last)).toHaveAttribute("data-loop", own);
     await expect(light(last)).toHaveAttribute("aria-hidden", "true");
@@ -446,36 +445,31 @@ test.describe("hero film — the visitor changes the page with their own hands",
     for (let i = 1; i < last; i++) await expect(light(i)).toHaveCount(0);
     // Pressed again it walks on through the library.
     own = changeCardLoop(own, last);
-    await key(last).click();
+    await image.click();
     await expect(light(last)).toHaveAttribute("data-loop", own);
 
-    // The button under the heading changes every card at once.
-    await features.locator("[data-try-bar] button[data-try='image']").click();
+    // The section selected (its heading): every card changes at once.
+    await selectInEditor(page, features.locator("h2"));
+    await image.click();
     for (let i = 0; i < count; i++) {
       await expect(light(i)).toHaveCount(1);
       await expect(light(i)).toHaveAttribute("data-loop", changeCardLoop(i === last ? own : initialCardLoop(i), i));
     }
+    await closeEditor(page);
 
     // And the words of the last card can be retyped like the first card's.
-    const texts = features.locator("[data-try-bar] button[data-try='texts']");
+    const texts = editorKey(page, "texts");
     await texts.click();
     const words = cards.nth(last).locator("p");
     await expect(words).toHaveAttribute("contenteditable", "plaintext-only");
     await words.click();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("Baked before six");
-    // While the texts are edited every text of the page is a line (tests/try-texts.spec.ts) — but
-    // a card's key stays a key, like the two under the heading: it is not typed into, it acts.
-    await expect(cards.locator("button[data-try='image'][contenteditable], button[data-try='image'] [contenteditable]")).toHaveCount(0);
-    const worn = await light(0).getAttribute("data-loop");
-    await key(0).click();
-    await expect(light(0)).not.toHaveAttribute("data-loop", worn!);
-    await expect(key(0)).toHaveText(await key(1).innerText());
     await texts.click();
     await expect(words).not.toHaveAttribute("contenteditable", /.+/);
     await expect(words).toHaveText("Baked before six");
 
-    // Keys, not links, and no icon on them: the section's svgs are counted. Nothing left the browser.
+    // No links and no buttons in the cards: the section's svgs are counted. Nothing left the browser.
     await expect(cards.locator("a")).toHaveCount(0);
     await expect(cards.locator("button svg")).toHaveCount(0);
     await expect(features.locator("h2")).toHaveCount(1);
@@ -483,35 +477,31 @@ test.describe("hero film — the visitor changes the page with their own hands",
     expect(api).toEqual([]);
   });
 
-  test("the control pad: picture, words, colour, the action's look and the visitor's brand as touch keys in the product frame, beside the device switch", async ({ page }, info) => {
+  test("the editor's toolbar: picture, words, colour, the action's look, the visitor's brand and the rest as touch keys at the window's foot, in reach before any scroll", async ({ page }, info) => {
     test.skip(!TRY, "no try-it buttons in this config");
     await page.goto("./");
     const hero = page.locator('[data-section="hero"]');
-    const frame = hero.locator("[data-hero-frame]");
-    test.skip((await frame.count()) === 0, "this hero has no product frame: the buttons stay under its action");
-    const pad = frame.locator("[data-hero-try] [data-try-pad]");
-    await expect(pad).toHaveCount(1);
-    // One control panel: nothing left under the hero's action, and the device switch in the same frame.
-    await expect(hero.locator(".editorial-hero-copy [data-try-bar]")).toHaveCount(0);
-    if (info.project.name !== "mobile") await expect(frame.locator("[data-device-tabs]")).toBeVisible();
+    const toolbar = page.locator(TOOLBAR);
+    await expect(toolbar).toHaveCount(1);
+    // One control panel (founder, 2026-12-07): no pad, no bar, no product frame in the hero.
+    await expect(hero.locator("[data-hero-try], [data-try-bar], [data-try-pad], [data-hero-frame]")).toHaveCount(0);
     // The keys a visitor sees: "Arrange" (the hero's sectors, 2026-12-03, tests/hero-arrange.spec.ts)
     // is for a mouse and a wide window, so a phone does not show it.
-    const keys = pad.locator("button:visible");
+    const keys = toolbar.locator("button[data-try]:visible");
     const arrange = info.project.name === "mobile" ? [] : ["arrange"];
     expect(await keys.evaluateAll((els) => els.map((el) => el.getAttribute("data-try")))).toEqual(
-      // The fourth key — the look of the page's action — came on 2026-11-25 (tests/button-style.spec.ts);
-      // the fifth — "My brand", the visitor's own picture — on 2026-11-27 (tests/brand-try.spec.ts).
-      [...(FILM === null ? ["texts", "colour", "button", "brand"] : ["image", "texts", "colour", "button", "brand"]), ...arrange]
+      ["edit", "image", "texts", "colour", "button", "brand", ...arrange, "photos", "save"]
     );
     for (const box of await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
-    // In reach before any scroll: the pad starts above the fold.
-    if (FILM !== null) expect((await pad.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height - 24);
+    // In reach before any scroll: the toolbar stands inside the first screen.
+    const box = (await toolbar.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     // The colour key steps the page's palette — the header's own "Change colour".
     const before = await page.locator("html").getAttribute("data-scheme");
-    await pad.locator("button[data-try='colour']").click();
+    await editorKey(page, "colour").click();
     await expect(page.locator("html")).not.toHaveAttribute("data-scheme", before!);
-    // Keys, not links: the frame carries none and the hero keeps its one action.
-    await expect(frame.locator("a")).toHaveCount(0);
+    // Keys, not links: the toolbar carries none and the hero keeps its one action.
+    await expect(toolbar.locator("a")).toHaveCount(0);
     await expect(hero.locator("a")).toHaveCount(1);
   });
 
@@ -527,7 +517,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await page.goto("./");
     const hero = page.locator('[data-section="hero"]');
     const picture = hero.locator("[data-hero-film]");
-    const button = hero.locator("[data-hero-try] button[data-try='image']");
+    const button = editorKey(page, "image");
     await expect(button).toBeVisible();
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     // The factory's own night footage: the plain veil.
@@ -563,8 +553,8 @@ test.describe("hero film — the visitor changes the page with their own hands",
     // denser veil behind the copy — still a veil of the page's background, so it follows "Change colour".
     expect(await veil()).toContain("linear-gradient");
     expect(await veil()).not.toBe(filmVeil);
-    // The line under the keys says what the visitor is looking at: the factory's footage.
-    await expect(hero.locator("[data-hero-try] [data-try-hint]")).toHaveText(en.landing.tryImageHint);
+    // The line beside the keys says what the visitor is looking at: the factory's footage.
+    await expect(editorHint(page)).toHaveText(en.landing.tryImageHint);
     // The hero keeps its one link; the buttons are buttons; only the two films shown were fetched.
     await expect(hero.locator("a")).toHaveCount(1);
     expect(api).toEqual([]);
@@ -581,7 +571,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await page.goto("./");
     const hero = page.locator('[data-section="hero"]');
     const picture = hero.locator("[data-hero-film]");
-    const button = hero.locator("[data-hero-try] button[data-try='image']");
+    const button = editorKey(page, "image");
     let name: HeroAssetName = FILM!;
     for (let i = 0; i < HERO_ASSETS.length; i++) {
       await button.click();
@@ -589,7 +579,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
       await expect(picture).toHaveAttribute("data-hero-film", name);
       await expect.poll(() => picture.locator("picture img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: name }).toBe(true);
       await expect(picture.locator("video")).toHaveCount(1);
-      await expect(hero.locator("[data-hero-try] [data-try-hint]")).toHaveText(en.landing.tryImageHint);
+      await expect(editorHint(page)).toHaveText(en.landing.tryImageHint);
     }
     // Round the whole database and back on the film the page opened with — which plays again.
     expect(name).toBe(FILM);
@@ -606,7 +596,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await page.goto("./");
     const hero = page.locator('[data-section="hero"]');
     const h1 = hero.locator("h1");
-    const button = hero.locator("[data-hero-try] button[data-try='texts']");
+    const button = editorKey(page, "texts");
     await expect(h1).not.toHaveAttribute("contenteditable", /.+/);
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await button.click();
@@ -616,7 +606,7 @@ test.describe("hero film — the visitor changes the page with their own hands",
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("Fresh bread in Trnava");
     await expect(h1).toHaveText("Fresh bread in Trnava");
-    await expect(hero.locator("[data-hero-try] [data-try-hint]")).not.toBeEmpty();
+    await expect(editorHint(page)).not.toBeEmpty();
     // A second press closes the editing and keeps what the visitor wrote.
     await button.click();
     await expect(h1).not.toHaveAttribute("contenteditable", /.+/);

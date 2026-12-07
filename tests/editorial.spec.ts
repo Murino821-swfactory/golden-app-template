@@ -69,7 +69,9 @@ test.describe("editorial presentation", () => {
     const frame = page.locator('[data-section="hero"] [data-hero-frame]');
     const samples = config.patterns.dataGrid ? (copy.dataGrid?.sampleRecords?.length ?? 0) : 0;
     const offers = config.patterns.listings?.items.length ?? 0;
-    const kind = heroObjectKind({ samples, offers });
+    // The golden demo's hero carries no frame (founder, 2026-12-07): the visual editor previews
+    // the whole page on a desktop, a tablet and a phone, so the frame's device picture went.
+    const kind = heroObjectKind({ samples, offers, tryIt: config.patterns.landing?.tryIt === true });
     if (kind === "preview") {
       await expect(frame.locator("[data-product-preview]")).toHaveCount(1);
       await expect(frame.locator("[data-hero-offer]")).toHaveCount(0);
@@ -231,10 +233,13 @@ test.describe("editorial (pure)", () => {
     expect(splitDisplay("Clear books")).toEqual({ before: "", emphasis: "Clear books", after: "" });
   });
 
-  test("heroObjectKind prefers the records, then the offers, then nothing", () => {
+  test("heroObjectKind prefers the records, then the offers, then nothing — and nothing on the golden demo", () => {
     expect(heroObjectKind({ samples: 3, offers: 5 })).toBe("preview");
     expect(heroObjectKind({ samples: 0, offers: 5 })).toBe("offers");
     expect(heroObjectKind({ samples: 0, offers: 0 })).toBe("none");
+    expect(heroObjectKind({ samples: 3, offers: 5, tryIt: false })).toBe("preview");
+    expect(heroObjectKind({ samples: 3, offers: 5, tryIt: true })).toBe("none");
+    expect(heroObjectKind({ samples: 0, offers: 5, tryIt: true })).toBe("none");
   });
 
   test("heroNamePlacement names the app exactly once: in the frame, in the eyebrow, or hidden", () => {

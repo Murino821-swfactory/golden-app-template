@@ -12,6 +12,7 @@ import {
 import { config, initialButtonStyle, parsePrototypeConfig } from "../lib/prototype-config";
 import { landingActionHref } from "../lib/landing-action";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
+import { TOOLBAR, editorKey } from "./visual-editor-keys";
 
 /**
  * The look of the landing's action (founder, 2026-11-25: "the CTA button, the same way as the
@@ -498,8 +499,10 @@ test.describe("the action's look — at 390px", () => {
   });
 });
 
-test.describe("the action's look — the golden demo's control pad", () => {
-  test("a fourth key steps the look of the page's action, in the visitor's browser only", async ({ page }) => {
+test.describe("the action's look — the golden demo's editor toolbar", () => {
+  // The fourth key of the control pad (2026-11-25) is a key of the visual editor's toolbar since
+  // 2026-12-07 (PR #156; tests/visual-editor-keys.ts).
+  test("a key steps the look of the page's action, in the visitor's browser only", async ({ page }) => {
     test.skip(!TRY, "no try-it keys in this config");
     // What a key could send: a write, or a call to the factory. (The landing's own action
     // prefetches its page with GET/HEAD; that is not the key's doing.)
@@ -508,47 +511,37 @@ test.describe("the action's look — the golden demo's control pad", () => {
       if (!["GET", "HEAD"].includes(request.method()) || new URL(request.url()).pathname.includes("/api/")) requests.push(`${request.method()} ${request.url()}`);
     });
     await page.goto("./");
-    const frame = page.locator('[data-section="hero"] [data-hero-frame]');
-    test.skip((await frame.count()) === 0, "this hero has no product frame, so it has no pad");
     await still(page);
-    const key = frame.locator("[data-try-pad] button[data-try='button']");
+    const key = editorKey(page, "button");
     await expect(key).toHaveCount(1);
     await expect(key).toHaveText(uiCopy.common.changeButton!);
     expect((await key.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    // The pad still fits the frame: no key pushed out of it, no sideways scroll.
+    // The toolbar fits the window: no sideways scroll.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
     const before = JSON.stringify(await drawn(page));
     await key.click();
     await expect(page.locator("html")).toHaveAttribute("data-button", nextButtonStyleId(START));
     expect(JSON.stringify(await drawn(page))).not.toBe(before);
-    // The whole cycle from the pad, back to where the page opened.
+    // The whole cycle from the toolbar, back to where the page opened.
     for (let i = 1; i < BUTTON_STYLE_IDS.length; i++) await key.click();
     await expect(page.locator("html")).toHaveAttribute("data-button", START);
     // A key, not a link, and nothing was sent anywhere.
-    await expect(frame.locator("a")).toHaveCount(0);
+    await expect(page.locator(TOOLBAR).locator("a")).toHaveCount(0);
     expect(requests).toEqual([]);
   });
 
-  // The idea chat's launcher floats in the window's bottom right corner — where the pad's last
-  // key lands on a phone. With four keys in the row it lay over that key's word, so a stage that
-  // carries a pad ends a little higher (`stage.css`). Checked where the stage's own height sets
-  // the pad's place: on a shorter window the hero's copy does, and the first scroll clears the key.
-  test("on a phone the pad's last key stands clear of the idea chat's launcher", async ({ page }) => {
+  // The idea chat's launcher floats in the window's bottom right corner, where the toolbar stands
+  // too: on a phone the toolbar stops short of it (visual-editor.css).
+  test("on a phone the toolbar stands clear of the idea chat's launcher", async ({ page }) => {
     test.skip(!TRY, "no try-it keys in this config");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("./");
-    const key = page.locator("[data-hero-frame] [data-try-pad] button[data-try='button']");
-    test.skip((await key.count()) === 0, "this hero has no product frame, so it has no pad");
+    const toolbar = page.locator(TOOLBAR);
     const launcher = page.locator("[data-idea-launcher]");
     test.skip((await launcher.count()) === 0, "this page has no idea chat");
-    // At rest: the frame rises into place on load (28px, `editorial-fold`), so ask until it has.
-    await expect
-      .poll(async () => {
-        const [k, l] = [(await key.boundingBox())!, (await launcher.boundingBox())!];
-        const apart = k.x + k.width <= l.x || l.x + l.width <= k.x || k.y + k.height <= l.y || l.y + l.height <= k.y;
-        return apart ? "apart" : `key ${JSON.stringify(k)} under launcher ${JSON.stringify(l)}`;
-      })
-      .toBe("apart");
+    const [k, l] = [(await toolbar.boundingBox())!, (await launcher.boundingBox())!];
+    const apart = k.x + k.width <= l.x || l.x + l.width <= k.x || k.y + k.height <= l.y || l.y + l.height <= k.y;
+    expect(apart ? "apart" : `toolbar ${JSON.stringify(k)} under launcher ${JSON.stringify(l)}`).toBe("apart");
   });
 });

@@ -45,6 +45,7 @@ import { HERO_FILMS, type HeroFilmName } from "./hero-film";
 import { PREVIEW_TOKEN } from "./customer-texts";
 import type { PrototypeConfig } from "./prototype-config";
 import type { HeroLayout } from "./hero-layout";
+import { sanitizeVisualEdits, type VisualEdit } from "./visual-edits";
 import type { TryPictures } from "./try-pictures";
 
 export const TERMS_URL = "https://tokenwise.sk/terms";
@@ -132,6 +133,8 @@ export interface SavedLook {
   brand?: { colors: string[]; display?: { weight: number } };
   /** The hero's sectors as the visitor arranged them (founder, 2026-12-03; `lib/hero-layout.ts`). */
   hero?: HeroLayout;
+  /** Deterministic preview property overrides saved with the page. */
+  visual?: VisualEdit[];
 }
 
 /** What `savedLook` reads of a brand put in with "My brand" (`lib/brand-try.ts` `BrandTry`). */
@@ -153,7 +156,7 @@ const HEX = /^#?[0-9A-Fa-f]{6}$/;
  * where the visitor changed them, and the hero's sectors only where the visitor arranged them
  * (`heroArrange.toSave()`, nothing for the hero as it opens).
  */
-export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pictures?: TryPictures, hero?: HeroLayout): SavedLook {
+export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pictures?: TryPictures, hero?: HeroLayout, visual?: readonly VisualEdit[]): SavedLook {
   const look: SavedLook = { appearance: oneOf(APPEARANCES, screen.appearance) ?? "dark" };
   const scheme = oneOf(COLOR_SCHEME_IDS, screen.scheme);
   const font = oneOf(FONT_IDS, screen.font);
@@ -175,6 +178,8 @@ export function savedLook(screen: LookOnScreen, brand: BrandOnScreen | null, pic
     }
   }
   if (hero) look.hero = hero;
+  const visualEdits = sanitizeVisualEdits(visual);
+  if (visualEdits.length) look.visual = visualEdits;
   return look;
 }
 

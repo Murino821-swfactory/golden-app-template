@@ -9,12 +9,10 @@ import { CopyRewriteControls } from "@/components/sections/copy-rewrite-panel";
 import { ProductPreview } from "@/components/sections/product-preview";
 import { useAppName, useContent } from "@/hooks/use-content";
 import { useHeroImage } from "@/hooks/use-hero-image";
-import { insertBrand, useBrandTry } from "@/lib/brand-try";
-import { heroArrange, useHeroArrange } from "@/lib/hero-arrange";
-import { textEdit } from "@/lib/text-edit";
+import { useBrandTry } from "@/lib/brand-try";
 import { heroArchetype, heroLoop, heroNamePlacement, heroObjectKind } from "@/lib/editorial";
-import { heroFilm, nextHeroAsset, type HeroFilmName } from "@/lib/hero-film";
-import { tryPictures, useTryPictures } from "@/lib/try-pictures";
+import { heroFilm, type HeroFilmName } from "@/lib/hero-film";
+import { useTryPictures } from "@/lib/try-pictures";
 import { HERO_TEXT_SHADOW, heroOverlayBackground } from "@/lib/hero-overlay";
 import { ICONS } from "@/lib/icons";
 import { landingActionHref, landingActionPrefetch } from "@/lib/landing-action";
@@ -25,7 +23,7 @@ import { openSaveWeb } from "@/lib/save-web";
 import { cn } from "@/lib/utils";
 import { HeroFilm } from "./hero-film";
 import { LightLoop } from "./light-loop";
-import { EditableText, TryBar, TryPad, useTextEditing, type TryHint } from "./try-it";
+import { EditableText, useTextEditing } from "./try-it";
 import { HeroGrid } from "./hero-arrange";
 import { DisplayText, Eyebrow, TwoTone } from "./ui";
 
@@ -59,14 +57,11 @@ import { DisplayText, Eyebrow, TwoTone } from "./ui";
  * T-460 (after the cinematic landings of wismeo and PropCheck): a config may name a FILM
  * (`patterns.landing.film`, `lib/hero-film.ts`) — real footage across the first screen instead
  * of the light loop, with the copy above it and the frame rising from the fold. An AI image
- * still owns the hero. With `patterns.landing.tryIt` every visitor gets two buttons under the
- * action — "Change image" (the next film of the library) and "Change texts" (every text of the
- * page becomes editable in place, the caret in the headline; `lib/text-edit.ts`) — so the golden
- * demo, where a visitor from a social network lands, lets them change the page with their own
- * hands. Both stay in the browser: no request, nothing saved. Buttons, not links: the hero keeps
- * its one action. When the hero has its product frame, the buttons are the frame's control pad
- * instead (`TryPad`: picture, words, colour and the look of the action — beside the device
- * switch), the page's one control panel.
+ * still owns the hero. On the Golden demo, `patterns.landing.tryIt` exposes one floating
+ * control panel in `visual-editor.tsx`: it owns image, text, palette, CTA style, brand import,
+ * layout arrangement, Save Web and responsive preview. The hero itself keeps no second set of
+ * visitor controls, and no product frame either (founder, 2026-12-07): the editor's preview
+ * shows the page itself on a desktop, a tablet and a phone.
  */
 
 const listings = config.patterns.listings;
@@ -179,8 +174,7 @@ export function HeroSection() {
   // "Change texts": the page's one editing. The headline and the subheadline are `EditableText`,
   // so their typography is drawn again from the visitor's words; every other line is found in
   // the DOM (`lib/text-edit.ts`).
-  const { editing, here, toggle } = useTextEditing("hero");
-  const [hint, setHint] = useState<TryHint | null>(null);
+  const { editing, here } = useTextEditing("hero");
   const headline = landing?.headline ?? t("title");
   const subheadline = landing?.subheadline ?? t("subtitle");
   const eyebrow = landing?.eyebrow;
@@ -188,7 +182,7 @@ export function HeroSection() {
 
   const samples = config.patterns.dataGrid ? (content.dataGrid?.sampleRecords?.length ?? 0) : 0;
   const offers = listings ? listingCards(listings, content.listings).slice(0, 3) : [];
-  const kind = heroObjectKind({ samples, offers: offers.length });
+  const kind = heroObjectKind({ samples, offers: offers.length, tryIt });
   const hasFrame = kind !== "none";
   const name = heroNamePlacement({ hasFrame, customEyebrow: Boolean(eyebrow) });
 
@@ -206,32 +200,6 @@ export function HeroSection() {
   const built = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date());
   const deviceLabel: Record<Device, string> = { desktop: t("deviceDesktop"), tablet: t("deviceTablet"), phone: t("devicePhone") };
   const showPicture = picture !== null && !background && !object;
-  const changeImage = showPicture
-    ? () => {
-        tryPictures.setFilm(nextHeroAsset(picture));
-        setHint("tryImageHint");
-      }
-    : undefined;
-  const changeTexts = () => {
-    heroArrange.stop();
-    toggle();
-    setHint("tryTextsHint");
-  };
-  // "Arrange" (founder, 2026-12-03): the hero's sectors are dragged into place (`hero-arrange.tsx`).
-  const { arranging } = useHeroArrange();
-  const changeArrange = () => {
-    if (!arranging) textEdit.stop();
-    heroArrange.toggle();
-    setHint(arranging ? null : "tryArrangeHint");
-  };
-  const changeBrand = (files: File[]) => {
-    setHint("tryBrandWorking");
-    insertBrand(files).then(
-      () => setHint("tryBrandHint"),
-      () => setHint("tryBrandFailed")
-    );
-  };
-
   const logoNode = tried?.logo ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={tried.logo.url} alt={appName} data-brand-logo="any" className="editorial-enter h-9 w-auto max-w-[70%] object-contain sm:h-11" />
@@ -287,14 +255,6 @@ export function HeroSection() {
       </Link>
     </Button>
   ) : null;
-  /* The visitor's own hands (T-460). With a product frame the controls are its control pad
-     (below); a hero without a frame keeps them under its action. */
-  const tryBarNode =
-    tryIt && !hasFrame ? (
-      <div data-hero-try className="editorial-enter" style={{ textShadow: "none", "--d": "280ms" } as CSSProperties}>
-        <TryBar onImage={changeImage} editing={editing} onTexts={changeTexts} onArrange={changeArrange} arranging={arranging} hint={hint} />
-      </div>
-    ) : null;
   const objectNode = object ? (
     <HeroObject
       src={object}
@@ -307,7 +267,8 @@ export function HeroSection() {
   ) : null;
   /* The fold cuts the frame: the mask fades it into the page below. It rises on load and tilts
      flat as the first scroll brings it up (.editorial-frame); the device switcher narrows it to a
-     tablet or a phone (data-device). */
+     tablet or a phone (data-device). The golden demo has none (`heroObjectKind`, 2026-12-07): its
+     visual editor previews the whole page on the three devices. */
   const frameNode = hasFrame ? (
     <div data-device={device} className="editorial-fold editorial-enter relative mt-14 overflow-clip sm:mt-16">
       <div data-hero-frame data-device={device} className="editorial-frame mx-auto w-full rounded-t-3xl">
@@ -337,15 +298,6 @@ export function HeroSection() {
             ))}
           </div>
         </div>
-        {/* The page's control pad (founder, 2026-11-18): picture, words, colour, the look of the
-            action (2026-11-25), "My brand" (2026-11-27) and "Arrange" (2026-12-03) as touch keys,
-            in the same frame as the device switch — everything a visitor can change, in one place.
-            Buttons only: the frame still carries no link. */}
-        {tryIt && (
-          <div data-hero-try>
-            <TryPad onImage={changeImage} editing={editing} onTexts={changeTexts} onBrand={changeBrand} onArrange={changeArrange} arranging={arranging} hint={hint} />
-          </div>
-        )}
         <div className="editorial-frame-screen px-3 pb-3 sm:px-4 sm:pb-4">{kind === "preview" ? <ProductPreview /> : <HeroOffers cards={offers} />}</div>
       </div>
     </div>
@@ -378,30 +330,16 @@ export function HeroSection() {
 
       {tryIt ? (
         // The golden demo's hero in sectors the visitor arranges (founder, 2026-12-03,
-        // `hero-arrange.tsx`): the copy, the action, the picture and the control panel are cells of
-        // one grid; the frame stands in it too, so it can move like the rest.
+        // `hero-arrange.tsx`): the copy, the action and the picture are cells of one grid. The
+        // golden demo's hero carries no frame since 2026-12-07, so the `frame` sector is absent.
         <HeroGrid
           className="editorial-hero-stage mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24"
           copyStyle={background || showPicture ? { textShadow: HERO_TEXT_SHADOW } : undefined}
           sectors={{
             logo: logoNode,
             headline: headlineNode,
-            lead: href ? leadNode : (
-              <>
-                {leadNode}
-                {tryBarNode}
-              </>
-            ),
-            ...(href
-              ? {
-                  action: (
-                    <>
-                      {actionNode}
-                      {tryBarNode}
-                    </>
-                  ),
-                }
-              : {}),
+            lead: leadNode,
+            ...(href ? { action: actionNode } : {}),
             ...(objectNode ? { picture: objectNode } : {}),
             ...(frameNode ? { frame: frameNode } : {}),
           }}

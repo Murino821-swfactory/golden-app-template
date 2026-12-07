@@ -29,6 +29,7 @@ Context file for AI agents implementing prototypes. **READ THIS FIRST, DO NOT EX
 | "Save this web" — the golden demo kept under the visitor's account: the action in sight from the first moment, a dialog (what is kept, the terms, e-mails asked for), the Google sign-in on the page, the save and the customer portal; "Get started" opens the same dialog (founder, 2026-12-01; it replaced "Want this page" of 2026-11-27/29). Since 2026-12-02 the hero's and closing band's action IS "Save this web" (larger, no floating button), and the header's sign-in figure and a message from tokenwise.sk's chat (`SAVE_WEB_MESSAGE`) open the dialog too. Since 2026-12-03 the customer's own web, opened signed in, saves a new version at once (`saveRoute`, `sendVersion`, `VersionNote`) | `lib/save-web.ts` (pure: the visitor's edits, the look, what is sent, the dialog's table, the two halves of the save, the save put aside for a redirect), `components/editorial/save-web.tsx` (mounted by `app/shell.tsx`, `tryIt` only), `hero.tsx` and `cta.tsx` (`openSaveWeb` on the action), edits recorded by `lib/text-edit.ts` `restore` and `EditableText`, a saved look back through `customer-texts.tsx` (`data-look-saved`; the tour stops); texts `saveWeb` in all 8 bundles; the save and the portal are factory-web's — see "Save this web"; tests `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` |
 | The gallery — the features section's cards take the customer's own photos above their words, "Add photos" adds tiles after the cards, "Save this web" keeps the photos (founder, 2026-12-03) | `lib/gallery.ts` (pure: what may be put in, cards and tiles, what a save uploads and sends, a saved web's gallery back; the store), `lib/gallery-photo.ts` (made smaller in the browser, WebP), `lib/gallery-upload.ts` (Firebase Storage, loaded only by the save), `components/editorial/features.tsx`, `save-web.tsx` (`upload`), `customer-texts.tsx` (a saved web's `gallery`), `stage.css`; texts `landing.gallery*`, `saveWeb.keepsPictures` in all 8 bundles; tests `tests/gallery-logic.spec.ts`, `tests/gallery.spec.ts`, `tests/save-web-logic.spec.ts`, `tests/save-web.spec.ts` — see "The gallery" |
 | The hero in sectors — on the golden demo the hero's logo, headline, lead, action, picture and control panel are cells of one 12-column grid the visitor arranges with the mouse (pad key "Arrange"): they snap to the grid, step aside or are pushed down, four may be hidden, the layout can be reset; a phone stacks them in the same order; "Save this web" keeps the layout (founder, 2026-12-03) | `lib/hero-layout.ts` (pure: defaults, drop, step aside, push, hide/show, keyboard, rows with the spacer before the panel, snapping, what is saved and read back), `lib/hero-arrange.ts` (the store: arranging, the layout, `toSave`, `show`), `components/editorial/hero-arrange.tsx` (`HeroGrid`: the grid, the drag, the handles, the dock), `hero.tsx` (`tryIt` only — a customer's page keeps the old hero), `try-it.tsx` (`data-try='arrange'`, from 768px), `stage.css` ("The hero in sectors"), `save-web.ts` (`SavedLook.hero`), `customer-texts.tsx` (a saved layout back); texts `landing.tryArrange*`, `landing.heroSectors` in all 8 bundles; factory-web keeps `look.hero` (`preview-want.ts` `wantedHero`); tests `tests/hero-layout-logic.spec.ts`, `tests/hero-arrange.spec.ts` — see "The hero in sectors" |
+| The golden demo's controls — the visual editor: one floating toolbar (Edit page, Change image, Change texts, Change colour, Change button, My brand, Arrange, Add photos, Save web, undo/redo, Desktop/Tablet/Mobile) and an inspector panel for a selected element; edits are bounded data saved with the web as `look.visual` (2026-12-07, it replaced the control pad, the bars, the cards' own keys and the dock) | `components/editorial/visual-editor.tsx` + `.css`, `lib/visual-edits.ts` (pure: sanitize, targets, apply), `lib/editor-note.ts` (the line beside the keys), `patterns.landing.visualEdits` (a generated page's edits); factory-web keeps `look.visual` (`preview-want.ts` `wantedVisual`); texts `visualEditor` in all 8 bundles; tests `tests/visual-editor.spec.ts`, `tests/visual-edits-logic.spec.ts`, the suites through `tests/visual-editor-keys.ts` — see "The visual editor" |
 | Whether the veil lies over the hero's picture (a header button right after the transparency's, on/off, first visit on; founder 2026-11-26: "turns the layer used today on and off; it does not touch the transparency") | `packages/shared-ui/src/theming/image-veil.ts`, `ImageVeilSwitcher.tsx`, `imageVeilStore`; the rule is `components/editorial/stage.css` (`html[data-image-veil="off"] … .editorial-film::after`: only the bottom strip's fade from 80 % is left, as the AI hero image's); texts `imageVeil`, `changeImageVeilLabel`, `imageVeilOn`, `imageVeilOff` in all 8 bundles; tests `tests/image-veil.spec.ts`, `packages/shared-ui/test/image-veil.test.ts` |
 | Custom section | Create in `components/sections/`, register in `app/[locale]/page.tsx`; an editorial form of a section goes in `components/editorial/` and `EDITORIAL_SECTIONS` |
 | Landing CTA destination | `lib/landing-action.ts`: hero and closing CTA use `patterns.cta.href`; otherwise a rendered contact section, enabled auth or dashboard. With no next step they render no action link. On the golden demo (`tryIt`) the action still names `/login` but opens "Save this web" (`openSaveWeb`, 2026-12-01). The action's `<Link>` prefetches only `/login` (`landingActionPrefetch`): Next.js would otherwise download the dashboard's Firebase (~0.7 MB) on the landing for every visitor. `lib/prototype-config.ts` validates hrefs: only the exported `/`, `/login`, `/dashboard`, `/messages` routes, rendered section/chapter anchors, or absolute HTTP(S) URLs. Every section owns its stable section id with a scroll offset; `LandingStory` also owns `chapter-<section>` aliases. |
@@ -749,6 +750,41 @@ plus Reset, a phone stacks them in the same order, "Save this web" keeps the lay
   `parseSavedHeroLayout`, `fitLayout`). Not yet carried into the web built at its first change
   (factory-web `savedWebConfig`): the template has no config key for a layout.
 
+## The visual editor — the golden demo's controls (2026-12-07)
+
+PR #156 replaced every try-it control of the golden demo — the hero's control pad (`TryPad`), the
+bars under the hero and the features heading (`TryBar`), each feature card's own "Change image" and
+"Insert photo" keys and the dock of "Change texts" — with one visual editor
+(`components/editorial/visual-editor.tsx`, mounted by `app/[locale]/page.tsx` for a `tryIt` config).
+The founder chose it on 2026-12-07, and with it: **the golden demo's hero has no product frame**
+(`heroObjectKind({…, tryIt: true})` is `none`; a customer's prototype keeps its frame), because the
+editor previews the whole page on a desktop, a tablet and a phone.
+
+- **The toolbar** (`[data-visual-editor-toolbar]`, keys `button[data-try='edit' | 'image' | 'texts' |
+  'colour' | 'button' | 'brand' | 'arrange' | 'photos' | 'save' | 'done']`, devices
+  `[data-try-device]`): fixed at the window's foot at every width, in line with the idea chat's
+  launcher and short of it, never over the sticky header (its colour, menu and sign-in stay
+  pressable) nor over the hero's "Save this web" (checked from 390×664 to 1920×1080 and while the
+  hero is arranged). Keys are 44px touch targets; "Arrange" is hidden below 768px; `<body>` ends with
+  room for the toolbar, so the footer's last line scrolls clear of it.
+- **The panel** (`[data-visual-editor-panel]`): "Edit page" turns on selection; a visitor's own click
+  on an element of a section selects it (only `isTrusted` clicks — a key that presses the gallery's
+  hidden file input or the header's palette must act, not select). The panel stands above the
+  toolbar, never over the header. A card selected: the toolbar's "Change image" walks its loop, or asks
+  for a new photo when it has one; the panel uploads a photo and takes it away. The features section
+  selected: every card's loop changes. A gallery tile selected: the panel takes it away.
+- **The line beside the keys** (`[data-try-hint]`, `lib/editor-note.ts`): what the last key did or
+  what the real function does on the visitor's page — `tryImageHint`, `tryTextsHint`, the brand's
+  and the gallery's outcomes (the gallery's input and a drop on the features section write it too).
+- **Edits are data** (`lib/visual-edits.ts`): a landing section and a path of child indexes, a
+  whitelist of bounded numbers, hex colours and enums, a layout, a section order, alt, href, src;
+  at most 80. "Save this web" sends them as `look.visual`; factory-web keeps them by the same rules
+  (`wantedVisual`), except a link or a picture from another site, and the saved web's link puts
+  them back (`customer-texts.tsx`). Not yet carried into the web built at its first change.
+- Tests: `tests/visual-editor.spec.ts` (the toolbar, the panel, the header, Save this web and the
+  launcher left free), `tests/visual-edits-logic.spec.ts`; every suite reaches the keys through
+  `tests/visual-editor-keys.ts` (`editorKey`, `editorHint`, `selectInEditor`, `closeEditor`).
+
 ## The look of the landing's action (2026-11-25)
 
 Founder: "the CTA button, the same way as the font and the colour" — and, on the first five,
@@ -797,7 +833,8 @@ the look is `html[data-button]`, the pick is stored (`localStorage` `button`) an
   `glow` (`initialButtonStyle`), in every presentation. On the editorial page that is the pill
   in its glow it always was, without the arrow. Under story and document the action used to be
   the small rounded button of the shared sections; it wears the look now too.
-- **The golden demo:** the control pad carries a fourth key, "Change button", that presses the
+- **The golden demo:** the visual editor's toolbar (until 2026-12-07 the control pad) carries the key
+  "Change button", that presses the
   header's control (as the colour key presses the palette's) — the header keeps that control in
   the document at every width for it. On a phone the idea chat's launcher floats where the
   pad's last key lands, so a stage with a pad ends two rems higher (`stage.css`); on a window
@@ -1259,7 +1296,8 @@ copy contract, same `data-section` markers — the suites that read the page kee
   `li[data-lit]` (`stage.css`), and on the demo its words wear a halo of the card's ground
   (`.editorial-card-try`). The key is marked `data-try-key`, so it stays a key while the texts
   are edited (`KEYS` in `lib/text-edit.ts`). **In the hero the controls are the product frame's
-  control pad** (`TryPad`, founder 2026-11-18: "the page's control panel"): four touch keys under
+  control pad** (`TryPad`, founder 2026-11-18: "the page's control panel" — replaced on 2026-12-07 by
+  the visual editor, see "The visual editor"): four touch keys under
   the frame's title bar — picture, words, colour and, since 2026-11-25, the look of the page's
   action (see "The look of the landing's action") (the colour key presses the shared header's
   palette button, `[data-shared-control="palette"]`, so the palette keeps its one store) — beside

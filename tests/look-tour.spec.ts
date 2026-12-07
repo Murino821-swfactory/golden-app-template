@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { COLOR_SCHEME_IDS, PALETTES, type ColorSchemeId } from "@tokenwise/shared-ui/theming";
 import { config } from "../lib/prototype-config";
 import { formatLabel, uiCopy } from "./ui-copy";
+import { TOOLBAR } from "./visual-editor-keys";
 
 /**
  * The golden demo's tour of looks (founder, 2026-11-26: "as the visitor scrolls down the golden
@@ -288,8 +289,9 @@ test.describe("the tour of looks — the golden demo", () => {
   });
 });
 
-const BRAND_KEY = "[data-try-pad] button[data-try='brand']";
-const BRAND_INPUT = "[data-try-pad] input[data-try-brand-input]";
+// The visual editor's toolbar since 2026-12-07 (PR #156; tests/visual-editor-keys.ts).
+const BRAND_KEY = `${TOOLBAR} button[data-try='brand']`;
+const BRAND_INPUT = `${TOOLBAR} input[data-try-input='brand']`;
 
 /** A dark brand board drawn in the page (the dark case of `tests/brand-try.spec.ts`), as a file. */
 async function brandBoard(page: Page) {

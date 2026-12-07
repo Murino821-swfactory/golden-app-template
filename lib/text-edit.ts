@@ -20,7 +20,7 @@
  */
 import { textChanges } from "./save-web";
 
-/* ── The one state: both "Change texts" buttons and the dock show and switch the same editing ── */
+/* ── The floating editor is the one control surface for the page's text-editing state ── */
 
 export type TextEdit = {
   editing: boolean;
@@ -58,9 +58,8 @@ export const textEdit = {
 
 /* ── Which elements are lines ── */
 
-/** The try-it keys: those that start and end the editing, and a feature card's own "Change image"
- * (`data-try-key`). A line never holds them, or they could not be pressed. */
-const KEYS = "[data-try-bar], [data-try-key], [data-try-dock]";
+/** The floating toolbar and its panel stay controls while the page's copy is editable. */
+const KEYS = "[data-visual-editor-ui]";
 
 /** What stays a control while the visitor edits: those keys, the header's tools (colour, font,
  * language, sign-in), dialogs, the map (its attribution is not the page's to rewrite), form

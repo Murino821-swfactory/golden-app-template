@@ -10,6 +10,7 @@ import {
   type Appearance,
 } from "@tokenwise/shared-ui/theming";
 import { LOCALES, landingPresentation, parsePrototypeConfig, config } from "../lib/prototype-config";
+import { editorKey, selectInEditor } from "./visual-editor-keys";
 import { htmlAppearance } from "../lib/theme-appearance";
 import { uiCopy, formatLabel, labelPrefix } from "./ui-copy";
 
@@ -290,8 +291,10 @@ test.describe("the cards' pictures on the light side", () => {
     const card = page.locator('[data-section="features"] [data-bento] > li').nth(1);
     const picture = card.locator("[data-card-light]");
     await expect(picture).toHaveCount(0);
-    // Its "Change image" key (since 2026-12-03 a card also has "Insert photo", the gallery's).
-    const key = card.locator("button[data-try='image']");
+    // Selected in the visual editor (since 2026-12-07 it holds what the card's own key did), the
+    // toolbar's "Change image" gives it one.
+    await selectInEditor(page, card.locator("h3"));
+    const key = editorKey(page, "image");
     await key.click();
     await expect(picture).toBeVisible();
     const first = await picture.getAttribute("data-loop");
